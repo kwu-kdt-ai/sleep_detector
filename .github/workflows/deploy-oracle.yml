@@ -1,0 +1,35 @@
+name: Oracle VM 배포
+
+# main 에 병합되면 VM 에 SSH 로 접속해 deploy/update.sh 를 실행한다.
+# 저장소 Settings → Secrets and variables → Actions 에 아래를 넣기 전까지는 건너뛴다.
+#   - Variable DEPLOY_HOST        : VM 공인 IP
+#   - Variable DEPLOY_KNOWN_HOSTS : 내 PC 에서 실행한 ssh-keyscan <VM IP> 결과 (다른 서버로 속는 것을 막음)
+#   - Secret   DEPLOY_SSH_KEY     : VM 접속용 SSH 개인 키
+on:
+  push:
+    branches: [main]
+    paths: ['sleep_detector_api/**', 'deploy/**', '.github/workflows/deploy-oracle.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-oracle
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: ${{ vars.DEPLOY_HOST != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: VM 에서 update.sh 실행
+        env:
+          HOST: ${{ vars.DEPLOY_HOST }}
+          KNOWN_HOSTS: ${{ vars.DEPLOY_KNOWN_HOSTS }}
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: |
+          install -m 600 /dev/null key
+          printf '%s\n' "$SSH_KEY" > key
+          printf '%s\n' "$KNOWN_HOSTS" > known_hosts
+          ssh -i key -o UserKnownHostsFile=known_hosts -o StrictHostKeyChecking=yes "ubuntu@$HOST" 'bash ~/sleep_detector/deploy/update.sh'

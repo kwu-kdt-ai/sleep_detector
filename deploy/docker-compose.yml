@@ -1,0 +1,76 @@
+# 졸음 가드 서버 한 벌: API(CNN 포함) + MySQL + Caddy(HTTPS)
+#   실행: bash deploy/update.sh      설명: deploy/README.md
+name: sleep-detector
+
+services:
+  api:
+    build:
+      context: ../sleep_detector_api
+      dockerfile: ../deploy/Dockerfile
+    image: sleep-detector-api
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_USER: sleep
+      DB_NAME: sleep_detector
+      # Caddy 가 실제 접속 주소를 X-Real-IP 로 넘긴다 (관리자 사번 잠금용)
+      TRUST_X_REAL_IP: "true"
+    ports:
+      - "127.0.0.1:8000:8000"   # VM 안에서만 열림. 밖에서는 Caddy(443)로만 접속
+    volumes:
+      - uploads:/app/uploads
+      - chroma:/app/chroma_db
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      # 서버가 켜졌는지만이 아니라 CNN 이 실제로 올라왔는지까지 확인
+      test: ["CMD", "python", "-c", "import json,urllib.request as u; assert json.load(u.urlopen('http://127.0.0.1:8000/health'))['eye']['loaded']"]
+      interval: 30s
+      timeout: 5s
+      start_period: 90s
+      retries: 3
+
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: sleep_detector
+      MYSQL_USER: sleep
+      MYSQL_PASSWORD: ${DB_PASSWORD:?deploy/.env 에 DB_PASSWORD 를 넣어 주세요}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+      TZ: Asia/Seoul
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci", "--innodb-buffer-pool-size=128M", "--performance-schema=OFF"]
+    volumes:
+      - mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u sleep -p\"$$MYSQL_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 5s
+      start_period: 60s
+      retries: 12
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    profiles: ["https"]         # 80 · 443 을 이미 쓰는 VM 이면 .env 의 COMPOSE_PROFILES 를 비운다
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:-}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - api
+
+volumes:
+  uploads:
+  chroma:
+  mysql:
+  caddy-data:
+  caddy-config:
