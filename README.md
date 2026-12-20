@@ -6,7 +6,11 @@
 
 * **배포 주소**: [https://sleepdetector-production-aecd7971.up.railway.app](https://sleepdetector-production-aecd7971.up.railway.app)
 * **API 문서(Swagger)**: [https://sleepdetector-production-aecd7971.up.railway.app/docs](https://sleepdetector-production-aecd7971.up.railway.app/docs)
-* **개발 기간**: 2026.10.12 \~ 2026.11.26 (6주)
+* **웹 시연판**: [https://kwu-kdt-ai.github.io/sleep-guard/app/](https://kwu-kdt-ai.github.io/sleep-guard/app/) (설치 없이 앱 화면 체험 · 카메라 · 서버 · AI는 흉내 낸 것)
+* **팀 프로젝트 v1.1**: [https://github.com/kwu-kdt-ai/sleep_detector/tree/v1.1](https://github.com/kwu-kdt-ai/sleep_detector/tree/v1.1) · [릴리스](https://github.com/kwu-kdt-ai/sleep_detector/releases)
+* **개발 기간**: 팀 프로젝트 2026.10.12 \~ 2026.11.26 (6주) · 배포 고도화 2026.12 \~ 진행 중
+* **개발 형태**: 팀 프로젝트 (5인) ⇒ 배포 고도화 1인 개발
+* **현재 단계**: 웹 시연판 공개 완료 (2026.12.20) · Oracle 서버 이전 준비 중
 * **상세 문서**: [서버 README](sleep_detector_api/README.md) · [앱 README](sleep_detector_app/README.md) · [노트북 README](notebooks/README.md)
 
 ---
@@ -139,7 +143,36 @@ xychart-beta
 - 누적 경고
 - 시간대별 · 주간 추이
 
-## 3️⃣ 팀원 및 역할
+## 3️⃣ 배포 고도화
+
+### 고도화 배경
+
+| 문제 | 영향 |
+| --- | --- |
+| 팀 서버(Railway) 운영이 2026.12.26까지 | 서버가 멈추면 앱 로그인부터 불가 |
+| 시연에 안드로이드 폰과 APK 설치 필요 | 폰이 없으면 앱을 보여 줄 수 없음 |
+| 릴리스 파일 이름의 한글 누락 (`01_.zip`) | 어떤 파일인지 알 수 없음 |
+
+### 바뀐 점
+
+| 구분 | 팀 프로젝트 `v1.1` | 고도화 | 상태 |
+| --- | --- | --- | --- |
+| 서버 배포 | Railway | Docker 구성 (API + CNN · MySQL · HTTPS)으로 Oracle 무료 ARM VM에 배포 | 구성 · 자동 검사 완료, VM 설치 전 ([PR #3](https://github.com/kwu-kdt-ai/sleep_detector/pull/3)) |
+| 앱 시연 | 안드로이드 폰 + APK | 실제 앱 화면을 브라우저에서 실행하는 웹 시연판 | 공개 완료 ([PR #4](https://github.com/kwu-kdt-ai/sleep_detector/pull/4)) |
+| 자동 검사 | 없음 | GitHub Actions: x86 · ARM에서 서버 실행 · CNN 계산 · DB 연결 확인, 시연판 분석 · 테스트 · 빌드 | PR에서 통과 |
+| 릴리스 | 제출 zip 6개 | 설치 파일(`v1.1`)과 최종 제출본 분리 · SHA-256 확인값 제공 | 완료 |
+
+### 서버 실측 (GitHub Actions · 서버를 켠 직후)
+
+| 항목 | x86 | ARM |
+| --- | --- | --- |
+| API 메모리 (CNN 포함) | 457MB | 507MB |
+| MySQL 메모리 | 195MB | 196MB |
+| 이미지 크기 | 2.5GB | 2.2GB |
+
+## 4️⃣ 팀원 및 역할
+
+### 팀 프로젝트 (`v1.1`까지)
 
 | 이름 | 역할 | 브랜치 | 담당 업무 |
 |:---|:---|:---|:---|
@@ -149,7 +182,13 @@ xychart-beta
 | [**전지혜**](https://github.com/jihye-jeon2) | 팀원 | `c-app` | <ul><li>앱 UI/UX · 디자인 시스템</li><li>운행 · 경고 · 로그인 화면</li><li>서버 통신</li></ul> |
 | [**권덕윤**](https://github.com/dukyoon13) | 팀원 | `d-admin` | <ul><li>DB API</li><li>관리자 웹</li><li>메일 인증 · 개인정보 보호</li><li>앱 개발용 모의 서버</li></ul> |
 
-## 4️⃣ 기술 스택
+### 배포 고도화 (1인 개발)
+
+| 이름 | 역할 | 담당 업무 |
+|:---|:---|:---|
+| [**장수연**](https://github.com/syeonris72) | 1인 개발 | <ul><li>서버 Docker 배포 구성</li><li>앱 웹 시연판</li><li>자동 검사 (GitHub Actions)</li><li>릴리스 정리</li></ul> |
+
+## 5️⃣ 기술 스택
 
 ### **기사 앱(Mobile)**
 
