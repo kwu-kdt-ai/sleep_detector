@@ -215,6 +215,7 @@ flowchart LR
     classDef gray fill:#f5f7fb,stroke:#cbd5e1,stroke-width:1.5px,color:#1e293b
     classDef blue fill:#e8eefb,stroke:#5b76b8,stroke-width:1.5px,color:#1e293b
     class U,C,B,D,W gray
+    style VM fill:#f8fafc,stroke:#cbd5e1,color:#1e293b
     class S blue
 ```
 
