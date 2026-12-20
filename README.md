@@ -701,7 +701,7 @@ xychart-beta horizontal
 ## 설치 및 실행
 
 ```bash
-git clone https://github.com/eunbipark0223-max/sleep_detector.git
+git clone https://github.com/kwu-kdt-ai/sleep_detector.git
 
 # 서버
 cd sleep_detector/sleep_detector_api
