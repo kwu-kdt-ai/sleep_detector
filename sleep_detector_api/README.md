@@ -265,7 +265,7 @@ flowchart LR
 
 | 메서드 | 경로 | 설명 |
 | --- | --- | --- |
-| GET | `/` | 서버 안내 |
+| GET | `/` | 관리자 웹으로 이동 |
 | GET | `/health` | 서버 · 눈 판정 모델 · `firebase_verify` 상태 |
 | GET | `/admin` | 관리자 웹 페이지 |
 | POST | `/users/employee/check` | 가입 1단계: 사번이 명단에 있고 아직 가입 안 했는지 |

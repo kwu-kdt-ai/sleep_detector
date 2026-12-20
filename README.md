@@ -4,7 +4,7 @@
 
 > **스마트폰 카메라 1차 분석 + 서버 AI 2차 판정으로 운전자의 졸음을 감지하고, 단계별 경고 · 음성 퀴즈 · 휴게 안내 · 관리자 긴급 대응으로 졸음운전 사고를 예방하는 서비스**
 
-* **배포 주소**: [https://sleep-detector.168-110-15-196.sslip.io](https://sleep-detector.168-110-15-196.sslip.io) (관리자 웹은 주소 뒤에 `/admin`)
+* **배포 주소**: [https://sleep-detector.168-110-15-196.sslip.io](https://sleep-detector.168-110-15-196.sslip.io) (관리자 웹)
 * **API 문서(Swagger)**: [https://sleep-detector.168-110-15-196.sslip.io/docs](https://sleep-detector.168-110-15-196.sslip.io/docs)
 * **웹 시연판**: [https://kwu-kdt-ai.github.io/sleep-guard/app/](https://kwu-kdt-ai.github.io/sleep-guard/app/) (설치 없이 앱 화면 체험 · 카메라 · 서버 · AI는 흉내 낸 것)
 * **릴리스**: [v2.0 1인 고도화](https://github.com/kwu-kdt-ai/sleep_detector/releases/tag/v2.0) · [v1.1 팀 프로젝트](https://github.com/kwu-kdt-ai/sleep_detector/releases/tag/v1.1) (APK · 시연 영상 · 발표 자료)
@@ -496,7 +496,7 @@ erDiagram
 
 | 메서드 | 경로 | 설명 |
 | --- | --- | --- |
-| GET | `/` | 서버 안내 |
+| GET | `/` | 관리자 웹으로 이동 |
 | GET | `/health` | 서버 · 눈 판정 모델 · `firebase_verify` 상태 |
 | GET | `/admin` | 관리자 웹 페이지 |
 | POST | `/users/employee/check` | 가입 1단계: 사번이 명단에 있고 아직 가입 안 했는지 |
