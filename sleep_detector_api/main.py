@@ -196,7 +196,8 @@ app.mount("/static", StaticFiles(directory=os.path.join(config.BASE_DIR, "static
 
 @app.get("/", tags=["기본"])
 def root():
-    return {"message": "졸음 가드 API", "docs": "/docs", "admin": "/admin"}
+    """주소만 열어도 관리자 웹이 뜨게 한다 (API 문서는 /docs)"""
+    return RedirectResponse(url="/admin")
 
 
 @app.get("/health", tags=["기본"])
