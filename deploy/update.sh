@@ -34,7 +34,7 @@ $COMPOSE up -d --wait --wait-timeout 300
 if [ -n "$proxy_network" ]; then
   domain=$(env_value SITE_DOMAIN); sites_dir=$(env_value PROXY_SITES_DIR); proxy=$(env_value PROXY_CONTAINER)
   mkdir -p "$sites_dir"
-  sed "s/__SITE_DOMAIN__/$domain/" deploy/sleep-guard.caddy > "$sites_dir/sleep-guard.caddy"
+  sed "s/__SITE_DOMAIN__/$domain/" deploy/sleep-detector.caddy > "$sites_dir/sleep-detector.caddy"
   $DOCKER exec "$proxy" caddy reload --config /etc/caddy/Caddyfile
 fi
 $DOCKER image prune -f >/dev/null

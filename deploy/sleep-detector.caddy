@@ -4,7 +4,7 @@ __SITE_DOMAIN__ {
 	request_body {
 		max_size 12MB
 	}
-	reverse_proxy sleep-guard-api:8000 {
+	reverse_proxy sleep-detector-api:8000 {
 		header_up X-Real-IP {remote_host}
 	}
 }
