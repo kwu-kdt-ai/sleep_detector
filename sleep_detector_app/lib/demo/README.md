@@ -19,7 +19,7 @@
 
 ```bash
 cd sleep_detector_app
-bash tool/build_web_demo.sh            # 결과: build/web (주소 /sleep-guard/app/ 용)
+bash tool/build_web_demo.sh            # 결과: build/web (주소 /sleep_detector/app/ 용)
 bash tool/build_web_demo.sh /다른/경로/  # 올릴 주소가 다를 때
 ```
 
