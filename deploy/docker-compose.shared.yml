@@ -1,0 +1,13 @@
+# 다른 서비스의 Caddy 가 80 · 443 을 쓰는 VM 에서 함께 쓸 때 겹쳐 쓰는 설정 (.env 에 PROXY_NETWORK 가 있으면 update.sh 가 자동으로 붙인다)
+#   그 Caddy 와 같은 Docker 네트워크에 들어가 sleep-detector-api:8000 이라는 이름으로 연결된다.
+services:
+  api:
+    networks:
+      default:
+      proxy:
+        aliases: [sleep-detector-api]
+
+networks:
+  proxy:
+    external: true
+    name: ${PROXY_NETWORK}

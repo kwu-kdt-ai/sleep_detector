@@ -63,7 +63,19 @@ docker compose restart api
 
 ## 다른 서비스와 VM을 함께 쓸 때
 
-80 · 443을 이미 쓰고 있으면 `deploy/.env`의 `COMPOSE_PROFILES`를 비웁니다. API는 VM 안의 `127.0.0.1:8000`에서만 열리므로, 앞단(Caddy 등)에 새 도메인을 추가해 이 주소로 넘기고 `X-Real-IP` 헤더를 실제 접속 주소로 채워야 합니다.
+다른 서비스의 Caddy 컨테이너가 80 · 443을 쓰고 있으면 `deploy/.env`를 이렇게 채웁니다. 지금 운영 VM은 따릉이(`seoul_bike`)와 함께 씁니다.
+
+```env
+SITE_DOMAIN=sleep-detector.168-110-15-196.sslip.io
+COMPOSE_PROFILES=
+PROXY_NETWORK=seoul-bike-net
+PROXY_CONTAINER=seoul-bike-caddy
+PROXY_SITES_DIR=/home/ubuntu/caddy-sites
+```
+
+`update.sh`가 같은 Docker 네트워크에 연결하고, 접속 설정(`sleep-detector.caddy`)을 `PROXY_SITES_DIR`에 넣은 뒤 Caddy를 다시 읽힙니다. 상대 Caddy는 이 폴더를 `/etc/caddy/sites`로 연결하고 `Caddyfile`에서 `import /etc/caddy/sites/*.caddy`로 읽어야 합니다.
+
+이 VM에서는 `setup_oracle.sh`를 실행하지 않습니다. Docker는 이미 있으므로 `docker-compose-v2`와 `docker-buildx`만 설치합니다.
 
 ## 문제 확인
 
