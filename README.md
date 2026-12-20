@@ -9,7 +9,7 @@
 * **웹 시연판**: [https://kwu-kdt-ai.github.io/sleep-guard/app/](https://kwu-kdt-ai.github.io/sleep-guard/app/) (설치 없이 앱 화면 체험 · 카메라 · 서버 · AI는 흉내 낸 것)
 * **팀 프로젝트 v1.1**: [https://github.com/kwu-kdt-ai/sleep_detector/tree/v1.1](https://github.com/kwu-kdt-ai/sleep_detector/tree/v1.1) · [릴리스](https://github.com/kwu-kdt-ai/sleep_detector/releases)
 * **개발 기간**: 팀 프로젝트 2026.10.12 \~ 2026.11.26 (6주) · 배포 고도화 2026.12 \~ 진행 중
-* **개발 형태**: 팀 프로젝트 (5인) ⇒ 배포 고도화 1인 개발
+* **개발 형태**: [팀 프로젝트 (5인)](#3️⃣-팀-프로젝트에서-한-일-5인--v11까지) ⇒ [고도화 (장수연 1인)](#4️⃣-혼자-고도화한-일-장수연--v11-이후)
 * **현재 단계**: 웹 시연판 공개 완료 (2026.12.20) · Oracle 서버 공개 완료 (2026.12.20)
 * **상세 문서**: [서버 README](sleep_detector_api/README.md) · [앱 README](sleep_detector_app/README.md) · [노트북 README](notebooks/README.md)
 
@@ -143,36 +143,11 @@ xychart-beta
 - 누적 경고
 - 시간대별 · 주간 추이
 
-## 3️⃣ 배포 고도화
+## 3️⃣ 팀 프로젝트에서 한 일 (5인 · `v1.1`까지)
 
-### 고도화 배경
+> 2026.10.12 \~ 2026.11.26 · 기사 앱 · 서버 · 관리자 웹을 기획부터 시연까지 완성
 
-| 문제 | 영향 |
-| --- | --- |
-| 팀 서버(Railway) 운영이 2026.12.26까지 | 서버가 멈추면 앱 로그인부터 불가 |
-| 시연에 안드로이드 폰과 APK 설치 필요 | 폰이 없으면 앱을 보여 줄 수 없음 |
-| 릴리스 파일 이름의 한글 누락 (`01_.zip`) | 어떤 파일인지 알 수 없음 |
-
-### 바뀐 점
-
-| 구분 | 팀 프로젝트 `v1.1` | 고도화 | 상태 |
-| --- | --- | --- | --- |
-| 서버 배포 | Railway | Docker 구성 (API + CNN · MySQL · HTTPS)으로 Oracle 무료 ARM VM에 배포 | 공개 완료 ([PR #3](https://github.com/kwu-kdt-ai/sleep_detector/pull/3) · [PR #6](https://github.com/kwu-kdt-ai/sleep_detector/pull/6)) |
-| 앱 시연 | 안드로이드 폰 + APK | 실제 앱 화면을 브라우저에서 실행하는 웹 시연판 | 공개 완료 ([PR #4](https://github.com/kwu-kdt-ai/sleep_detector/pull/4)) |
-| 자동 검사 | 없음 | GitHub Actions: x86 · ARM에서 서버 실행 · CNN 계산 · DB 연결 확인, 시연판 분석 · 테스트 · 빌드 | PR에서 통과 |
-| 릴리스 | 제출 zip 6개 | 설치 파일(`v1.1`)과 최종 제출본 분리 · SHA-256 확인값 제공 | 완료 |
-
-### 서버 실측 (GitHub Actions · 서버를 켠 직후)
-
-| 항목 | x86 | ARM |
-| --- | --- | --- |
-| API 메모리 (CNN 포함) | 457MB | 507MB |
-| MySQL 메모리 | 195MB | 196MB |
-| 이미지 크기 | 2.5GB | 2.2GB |
-
-## 4️⃣ 팀원 및 역할
-
-### 팀 프로젝트 (`v1.1`까지)
+### 팀원 및 역할
 
 | 이름 | 역할 | 브랜치 | 담당 업무 |
 |:---|:---|:---|:---|
@@ -182,11 +157,99 @@ xychart-beta
 | [**전지혜**](https://github.com/jihye-jeon2) | 팀원 | `c-app` | <ul><li>앱 UI/UX · 디자인 시스템</li><li>운행 · 경고 · 로그인 화면</li><li>서버 통신</li></ul> |
 | [**권덕윤**](https://github.com/dukyoon13) | 팀원 | `d-admin` | <ul><li>DB API</li><li>관리자 웹</li><li>메일 인증 · 개인정보 보호</li><li>앱 개발용 모의 서버</li></ul> |
 
-### 배포 고도화 (1인 개발)
+### 팀 성과
 
-| 이름 | 역할 | 담당 업무 |
-|:---|:---|:---|
-| [**장수연**](https://github.com/syeonris72) | 1인 개발 | <ul><li>서버 Docker 배포 구성</li><li>앱 웹 시연판</li><li>자동 검사 (GitHub Actions)</li><li>릴리스 정리</li></ul> |
+| 항목 | 결과 |
+| --- | --- |
+| 기능 요구사항 | 10개 전부 구현 |
+| KPI | 6개 중 5개 달성 · 주행 소음 속 음성 인식 일부 미달 ([상세](#1️⃣-성능-평가-kpi)) |
+| 경고 지연 시간 | 평균 0.21초 (목표 0.5초) |
+| 서버 배포 | Railway 자동 배포 |
+
+### 그중 장수연 담당
+
+| 영역 | 한 일 | 결과 |
+| --- | --- | --- |
+| 눈 판정 CNN | EDA · AI-Hub 안구 움직임 영상 데이터로 학습 · 모델 비교 실험 | 반쯤 감은 눈 포함 정확도 **94.2%** |
+| LLM · RAG | 규정 문서 검색 · 근거 번호가 붙는 규정 안내 챗봇 | 정답률 16% ⇒ **94%** · 지어낸 조항 26 ⇒ **0** |
+| 음성 퀴즈 | 문장 출제 · 채점 규칙 | 틀린 문장이 통과하는 짝 36 ⇒ **0** |
+| 졸음쉼터 지도 | 카카오맵 표시 · 도로 거리순 안내 | 휴게 안내 화면에 적용 |
+
+## 4️⃣ 혼자 고도화한 일 (장수연 · `v1.1` 이후)
+
+> 2026.12 \~ 진행 중 · 팀 서버 종료 뒤에도 쓸 수 있고, 폰 없이도 볼 수 있게 만드는 작업
+
+### 고도화 배경
+
+| 문제 | 영향 |
+| --- | --- |
+| 팀 서버(Railway) 운영이 2026.12.26까지 | 서버가 멈추면 앱 로그인부터 불가 |
+| 시연에 안드로이드 폰과 APK 설치 필요 | 폰이 없으면 앱을 보여 줄 수 없음 |
+| 릴리스 파일 이름의 한글 누락 (`01_.zip`) | 어떤 파일인지 알 수 없음 |
+
+### 팀 버전과 달라진 점
+
+| 구분 | 팀 프로젝트 `v1.1` | 1인 고도화 | 작업 |
+| --- | --- | --- | --- |
+| 서버 | Railway | Oracle 무료 ARM VM · Docker Compose (API + CNN · MySQL) · HTTPS 자동 발급 | [#3](https://github.com/kwu-kdt-ai/sleep_detector/pull/3) · [#6](https://github.com/kwu-kdt-ai/sleep_detector/pull/6) |
+| 앱 시연 | 안드로이드 폰 + APK | 실제 앱 화면을 브라우저에서 실행하는 [웹 시연판](https://kwu-kdt-ai.github.io/sleep-guard/app/) · 1 \~ 3단계 경고 체험 | [#4](https://github.com/kwu-kdt-ai/sleep_detector/pull/4) |
+| 자동 검사 | 없음 | GitHub Actions로 x86 · ARM 서버 실행 · CNN 계산 · DB 연결 · 시연판 빌드 확인 | [#3](https://github.com/kwu-kdt-ai/sleep_detector/pull/3) · [#4](https://github.com/kwu-kdt-ai/sleep_detector/pull/4) |
+| 로그인 · 메일 | 팀 Firebase · 메일 설정 | 새 서버용 Firebase 프로젝트 · 허용 주소 · 인증 메일 연결 | 서버 설정 |
+| 관리자 웹 | 가입 화면 입력 칸 테두리 잘림 | 컴퓨터 · 휴대폰 너비에서 온전히 표시 | [#7](https://github.com/kwu-kdt-ai/sleep_detector/pull/7) |
+| 릴리스 | 제출 zip 6개 | 설치 파일(`v1.1`)과 [최종 제출본](https://github.com/kwu-kdt-ai/sleep_detector/releases/tag/submission-2026-12-18) 분리 · SHA-256 확인값 | [릴리스](https://github.com/kwu-kdt-ai/sleep_detector/releases) |
+
+### 고도화 서버 구조
+
+무료 VM 한 대에서 팀의 두 프로젝트(졸음 가드 · [따릉이](https://github.com/kwu-kdt-ai/seoul_bike))를 주소로 나눠 함께 운영
+
+```mermaid
+%%{init: {
+  'theme': 'base',
+  'themeVariables': {
+    'fontFamily': 'Pretendard, -apple-system, BlinkMacSystemFont, sans-serif',
+    'lineColor': '#94a3b8',
+    'edgeLabelBackground': '#ffffff',
+    'clusterBkg': '#f8fafc',
+    'clusterBorder': '#cbd5e1'
+  },
+  'flowchart': { 'wrappingWidth': 500 }
+}}%%
+flowchart LR
+    U["<b>사용자</b><br/><small>관리자 웹 · API</small>"] -->|HTTPS| C
+    subgraph VM["Oracle 무료 VM (ARM · 2코어 · 12GB)"]
+        C["<b>Caddy</b><br/><small>인증서 자동 발급 · 주소별 연결</small>"]
+        C -->|sleep-detector 주소| S["<b>졸음 가드 API</b><br/><small>FastAPI · CNN · RAG</small>"]
+        C -->|seoul-bike 주소| B["<b>따릉이</b><br/><small>별도 저장소</small>"]
+        S --> D[("<b>MySQL</b>")]
+    end
+    W["<b>웹 시연판</b><br/><small>GitHub Pages · 서버 없이 동작</small>"]
+    classDef gray fill:#f5f7fb,stroke:#cbd5e1,stroke-width:1.5px,color:#1e293b
+    classDef blue fill:#e8eefb,stroke:#5b76b8,stroke-width:1.5px,color:#1e293b
+    class U,C,B,D,W gray
+    class S blue
+```
+
+### 서버 실측 (서버를 켠 직후)
+
+| 항목 | x86 (GitHub Actions) | ARM (GitHub Actions) | 실제 Oracle VM |
+| --- | --- | --- | --- |
+| API 메모리 (CNN 포함) | 457MB | 507MB | 511MB |
+| MySQL 메모리 | 195MB | 196MB | 200MB |
+
+### 고도화 트러블슈팅
+
+| 문제 | 해결 |
+| --- | --- |
+| 무료 VM 한도를 따릉이가 이미 모두 사용 | 새 VM 대신 한 VM을 공유 · Caddy가 주소별로 연결 |
+| 카메라 · 마이크 · 서버가 없는 브라우저에서 앱 실행 | 화면 · 판정 규칙은 앱 코드 그대로 · 폰 기능과 서버만 가상으로 교체 |
+| 화면을 돌리면 시연 앱이 처음부터 다시 시작 | 휴대폰 틀이 바뀌어도 앱 상태 유지 |
+| 한 프로젝트의 설정이 다른 프로젝트를 멈출 위험 | 접속 설정을 파일로 분리 · 설정이 잘못되면 쓰던 설정 유지 |
+
+### 남은 일
+
+- 배포된 APK는 아직 Railway 서버에 연결 ⇒ 새 서버 주소로 다시 빌드 필요
+- 새 서버 DB는 빈 상태로 시작 ⇒ 팀 서버의 계정 · 기록은 옮기지 않음
+- 웹 시연판은 실제 졸음을 감지하지 않음 · 실제 휴대폰 브라우저 시험 필요
 
 ## 5️⃣ 기술 스택
 
@@ -234,7 +297,8 @@ xychart-beta
 ### **협업 및 배포**
 
 - ![GitHub](https://img.shields.io/badge/GitHub-Repo-555555?style=flat-square&logo=github&logoColor=white&labelColor=181717) — 브랜치별 개발 · 병합
-- ![Railway](https://img.shields.io/badge/Railway-Deploy-555555?style=flat-square&logo=railway&logoColor=white&labelColor=222222) — 자동 빌드 · 배포
+- ![Railway](https://img.shields.io/badge/Railway-Deploy-555555?style=flat-square&logo=railway&logoColor=white&labelColor=222222) — 자동 빌드 · 배포 (팀 프로젝트)
+- ![Oracle Cloud](https://img.shields.io/badge/Oracle%20Cloud-ARM%20VM-555555?style=flat-square&labelColor=C74634) ![Docker](https://img.shields.io/badge/Docker-Compose-555555?style=flat-square&logo=docker&logoColor=white&labelColor=2496ED) ![Caddy](https://img.shields.io/badge/Caddy-HTTPS-555555?style=flat-square&logo=caddy&logoColor=white&labelColor=1F88C0) ![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-CI-555555?style=flat-square&logo=githubactions&logoColor=white&labelColor=2088FF) — 서버 배포 · 자동 검사 (1인 고도화)
 - ![Weights & Biases](https://img.shields.io/badge/W%26B-Experiment-555555?style=flat-square&logo=weightsandbiases&logoColor=black&labelColor=FFBE00) — 실험 숫자 기록
 - ![Notion](https://img.shields.io/badge/Notion-Docs-555555?style=flat-square&logo=notion&logoColor=white&labelColor=111111) — 일정 · 회의 · 결정 기록
 - ![Slack](https://img.shields.io/badge/Slack-Chat-555555?style=flat-square&logo=slack&logoColor=white&labelColor=4264D2) — 소통
@@ -264,7 +328,7 @@ flowchart LR
         A4["<b>④ 단계별 경고</b><br/><small>경고 단계별 화면 · TTS 안내</small>"]
         A5["<b>⑤ 부가 기능</b><br/><small>졸음쉼터 지도 · 규정 도우미 채팅</small>"]
     end
-    subgraph API["API 서버 (FastAPI · Railway)"]
+    subgraph API["API 서버 (FastAPI)"]
         R["<b>라우터</b><br/><small>/detect · /drive · /quiz · /chat · /admin<br/>/events · /users · /rest-areas</small>"]
         S1["<b>① 판정</b><br/><small>face_service<br/>EAR + CNN · 눈 자르기</small>"]
         S2["<b>② 단계 관리</b><br/><small>sleep_state<br/>단계 · 운전 시간</small>"]
@@ -768,9 +832,10 @@ flutter run
 
 ## 배포 환경 및 설정
 
-- **서버 환경**: Railway — `main`에 병합되면 자동 빌드 · 배포 ([브랜치 전략 · 배포](#브랜치-전략--배포) 참고)
-- **실행 명령**: `Procfile` = `uvicorn main:app --host 0.0.0.0 --port $PORT`
-- **시스템 패키지**: `railpack.json` = OpenCV · MediaPipe 실행용 (libgl1 · libglib2.0-0 등)
+- **현재 서버 (1인 고도화)**: Oracle Cloud 무료 VM + Docker — VM에서 `deploy/update.sh`를 실행해 다시 배포 ([설치 방법](deploy/README.md))
+- **팀 서버**: Railway (2026.12.26까지 운영) — `main`에 병합되면 자동 빌드 · 배포 ([브랜치 전략 · 배포](#브랜치-전략--배포) 참고)
+- **실행 명령 (Railway)**: `Procfile` = `uvicorn main:app --host 0.0.0.0 --port $PORT`
+- **시스템 패키지 (Railway)**: `railpack.json` = OpenCV · MediaPipe 실행용 (libgl1 · libglib2.0-0 등)
 - **모델 파일**: 눈 판정 모델 2개 저장소 포함 · torch CPU 버전으로 용량 절약
 - **환경 변수**: 배포 환경에 `.env`와 같은 환경 변수 등록 · `TRUST_X_REAL_IP` 자동 (접속 주소 구분)
 
@@ -814,6 +879,8 @@ flowchart LR
 ```
 
 ### 브랜치 전략 · 배포
+
+> 팀 프로젝트 때의 방식 · 이후 고도화는 작업별 브랜치 ⇒ Pull Request ⇒ `main`
 
 ```mermaid
 %%{init: {
@@ -905,6 +972,8 @@ sleep_detector/
 │   └── tools/               KPI · 시연 스크립트
 ├── sleep_detector_app/      운전자 앱 (Flutter)
 │   └── lib/                 screens · services · models · widgets · tools
+├── deploy/                  Oracle VM 배포 (Docker Compose · Caddy)
+├── .github/workflows/       자동 검사 · 배포
 └── notebooks/               CNN 학습 · KPI 노트북 (Colab) · 데이터 준비 스크립트 (PC)
 ```
 
