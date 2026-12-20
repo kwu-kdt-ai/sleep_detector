@@ -3,7 +3,7 @@
 #   윈도우에서 "symlink support" 오류가 나면 개발자 모드를 켜거나 GitHub Actions 의 [웹 시연판 빌드] 결과를 쓴다.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-base="${1:-/sleep-guard/app/}"
+base="${1:-/sleep_detector/app/}"
 export MSYS2_ARG_CONV_EXCL="--base-href="   # Git Bash 가 /경로/ 를 C:/... 로 바꾸지 않게
 "${FLUTTER:-flutter}" build web --release --no-wasm-dry-run --no-web-resources-cdn \
   -t lib/demo/demo_main.dart "--base-href=$base" --dart-define=KAKAO_JS_KEY=demo

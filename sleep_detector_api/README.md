@@ -2,8 +2,8 @@
 
 > **졸음 의심 사진 2차 확인 · 경고 단계 결정 · AI 관리자 보고서 생성 · 관리자 웹 · 규정 도우미 챗봇 · 음성 퀴즈 채점 · 졸음쉼터 도로 거리 · 이메일 인증**
 
-* **배포 주소**: [https://sleepdetector-production-aecd7971.up.railway.app](https://sleepdetector-production-aecd7971.up.railway.app)
-* **API 문서(Swagger)**: [https://sleepdetector-production-aecd7971.up.railway.app/docs](https://sleepdetector-production-aecd7971.up.railway.app/docs)
+* **배포 주소**: [https://sleep-detector.168-110-15-196.sslip.io](https://sleep-detector.168-110-15-196.sslip.io) (Oracle 무료 VM · 관리자 웹)
+* **API 문서(Swagger)**: [https://sleep-detector.168-110-15-196.sslip.io/docs](https://sleep-detector.168-110-15-196.sslip.io/docs)
 * **관련 문서**: [전체 README](../README.md) · [앱 README](../sleep_detector_app/README.md) · [노트북 README](../notebooks/README.md)
 
 ---
@@ -84,7 +84,7 @@ python main.py
 | `GEMINI_API_KEY` · `GEMINI_BASE_URL` | ✅ | Gemini 키 · OpenAI 호환 주소 |
 | `GEMINI_MODEL` | | LLM 모델 (기본 `gemini-3.5-flash-lite`) |
 | `GEMINI_EMBEDDING_MODEL` | | 임베딩 모델 (기본 `gemini-embedding-2` · 바꾸면 `chroma_db` 재생성) |
-| `KAKAO_API_KEY` · `KAKAO_JS_KEY` | | 주소 변환 · 졸음쉼터 도로 거리 · 관리자 웹 지도 |
+| `KAKAO_API_KEY` | | 카카오 REST 키 · 관리자 웹 경고 위치 주소 변환 · 졸음쉼터 도로 거리 (`KAKAO_JS_KEY`는 서버가 쓰지 않음 · 앱 빌드 때 `--dart-define`으로 넣는 지도 키) |
 | `FIREBASE_VERIFY` | | `true` = 기사 앱 구글 로그인도 id_token 검증 (관리자는 항상 검증) |
 | `FIREBASE_PROJECT_ID` · `FIREBASE_API_KEY` · `FIREBASE_APP_ID` | | 관리자 웹 구글 로그인 |
 | `SMTP_HOST` · `SMTP_PORT` · `SMTP_USER` · `SMTP_PASSWORD` · `SMTP_FROM_NAME` | | 이메일 인증번호 발송 (Gmail · 587 STARTTLS) |
@@ -1005,7 +1005,10 @@ flowchart LR
 | `tools/requirements-cnn.txt` | CNN 도구용 torch 설치 목록 |
 | `services/photo_cleanup.py --days 7` | 사진 정리 기준 일수 바꿔 수동 실행 (시연 · 시험용) |
 
-## 2️⃣ 배포 (Railway)
+## 2️⃣ 배포
+
+- **현재 서버 (1인 고도화)**: Oracle Cloud 무료 VM + Docker Compose · VM에서 `deploy/update.sh` 실행 ([설치 방법](../deploy/README.md))
+- **팀 서버 (Railway · 2026.12.26까지)**: 아래 설정으로 `main` 병합 시 자동 배포
 
 - `Procfile`: `uvicorn main:app --host 0.0.0.0 --port $PORT`
 - `railpack.json`: OpenCV · MediaPipe 실행용 시스템 패키지 (libgl1 · libglib2.0-0 등)

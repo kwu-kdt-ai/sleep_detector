@@ -6,7 +6,7 @@
 
 * **배포 주소**: [https://sleep-detector.168-110-15-196.sslip.io](https://sleep-detector.168-110-15-196.sslip.io) (관리자 웹)
 * **API 문서(Swagger)**: [https://sleep-detector.168-110-15-196.sslip.io/docs](https://sleep-detector.168-110-15-196.sslip.io/docs)
-* **웹 시연판**: [https://kwu-kdt-ai.github.io/sleep-guard/app/](https://kwu-kdt-ai.github.io/sleep-guard/app/) (설치 없이 앱 화면 체험 · 카메라 · 서버 · AI는 흉내 낸 것)
+* **웹 시연판**: [https://kwu-kdt-ai.github.io/sleep_detector/app/](https://kwu-kdt-ai.github.io/sleep_detector/app/) (설치 없이 앱 화면 체험 · 카메라 · 서버 · AI는 흉내 낸 것)
 * **릴리스**: [v2.0 1인 고도화](https://github.com/kwu-kdt-ai/sleep_detector/releases/tag/v2.0) · [v1.1 팀 프로젝트](https://github.com/kwu-kdt-ai/sleep_detector/releases/tag/v1.1) (APK · 시연 영상 · 발표 자료)
 * **개발 기간**: 팀 프로젝트 `v1.1` 2026.10.12 \~ 2026.11.26 (6주) · 고도화 `v2.0` 2026.12 \~ 진행 중
 * **개발 형태**: [팀 프로젝트 (5인)](#3️⃣-팀-프로젝트에서-한-일-5인--v11까지) ⇒ [고도화 (장수연 1인)](#4️⃣-혼자-고도화한-일-장수연--v20)
@@ -151,11 +151,11 @@ xychart-beta
 
 | 이름 | 역할 | 브랜치 | 담당 업무 |
 |:---|:---|:---|:---|
-| [**박은비**](https://github.com/eunbipark0223-max) | 팀장 | `main` | <ul><li>서버 전체 흐름 (/detect ⇒ AI ⇒ Agent)</li><li>운행 · 퀴즈 API</li><li>TTS · STT</li><li>배포 · 병합</li></ul> |
+| [**권덕윤**](https://github.com/dukyoon13) | 팀원 | `d-admin` | <ul><li>DB API</li><li>관리자 웹</li><li>메일 인증 · 개인정보 보호</li><li>앱 개발용 모의 서버</li></ul> |
 | [**김세호**](https://github.com/ccanna95168-hash) | 팀원 | `a-face` | <ul><li>앱 ML Kit 판정</li><li>서버 EAR · CNN 확인 및 정확도 측정</li><li>졸음 단계 규칙</li></ul> |
+| [**박은비**](https://github.com/eunbipark0223-max) | 팀장 | `main` | <ul><li>서버 전체 흐름 (/detect ⇒ AI ⇒ Agent)</li><li>운행 · 퀴즈 API</li><li>TTS · STT</li><li>배포 · 병합</li></ul> |
 | [**장수연**](https://github.com/syeonris72) | 팀원 | `b-llm` | <ul><li>EDA</li><li>CNN 학습 및 실험</li><li>LLM · RAG</li><li>규정 안내 챗봇</li><li>음성 퀴즈 출제 및 채점</li><li>졸음쉼터 지도</li></ul> |
 | [**전지혜**](https://github.com/jihye-jeon2) | 팀원 | `c-app` | <ul><li>앱 UI/UX · 디자인 시스템</li><li>운행 · 경고 · 로그인 화면</li><li>서버 통신</li></ul> |
-| [**권덕윤**](https://github.com/dukyoon13) | 팀원 | `d-admin` | <ul><li>DB API</li><li>관리자 웹</li><li>메일 인증 · 개인정보 보호</li><li>앱 개발용 모의 서버</li></ul> |
 
 ### 팀 성과
 
@@ -183,7 +183,7 @@ xychart-beta
 | 구분 | 팀 프로젝트 `v1.1` | 1인 고도화 `v2.0` | 작업 |
 | --- | --- | --- | --- |
 | 서버 | Railway | Oracle 무료 ARM VM · Docker Compose (API + CNN · MySQL) · HTTPS 자동 발급 | [#3](https://github.com/kwu-kdt-ai/sleep_detector/pull/3) · [#6](https://github.com/kwu-kdt-ai/sleep_detector/pull/6) |
-| 앱 시연 | 안드로이드 폰 + APK | 실제 앱 화면을 브라우저에서 실행하는 [웹 시연판](https://kwu-kdt-ai.github.io/sleep-guard/app/) · 1 \~ 3단계 경고 체험 | [#4](https://github.com/kwu-kdt-ai/sleep_detector/pull/4) |
+| 앱 시연 | 안드로이드 폰 + APK | 실제 앱 화면을 브라우저에서 실행하는 [웹 시연판](https://kwu-kdt-ai.github.io/sleep_detector/app/) · 1 \~ 3단계 경고 체험 | [#4](https://github.com/kwu-kdt-ai/sleep_detector/pull/4) |
 | 자동 검사 | 없음 | GitHub Actions로 x86 · ARM 서버 실행 · CNN 계산 · DB 연결 · 시연판 빌드 확인 | [#3](https://github.com/kwu-kdt-ai/sleep_detector/pull/3) · [#4](https://github.com/kwu-kdt-ai/sleep_detector/pull/4) |
 | 로그인 · 메일 | 팀 Firebase · 메일 설정 | 새 서버용 Firebase 프로젝트 · 허용 주소 · 인증 메일 연결 | 서버 설정 |
 | 관리자 웹 | 가입 화면 입력 칸 테두리 잘림 | 컴퓨터 · 휴대폰 너비에서 온전히 표시 | [#7](https://github.com/kwu-kdt-ai/sleep_detector/pull/7) |
@@ -228,7 +228,7 @@ flowchart LR
 
 ### 남은 일
 
-- 배포된 APK는 아직 Railway 서버에 연결 ⇒ 새 서버 주소로 다시 빌드 필요
+- `v1.1` APK는 Railway 서버에 연결 ⇒ 새 서버 주소용 APK 빌드는 GitHub Actions에 추가 ([#10](https://github.com/kwu-kdt-ai/sleep_detector/pull/10))
 - 새 서버 DB는 빈 상태로 시작 ⇒ 팀 서버의 계정 · 기록은 옮기지 않음
 - 웹 시연판은 실제 졸음을 감지하지 않음 · 실제 휴대폰 브라우저 시험 필요
 

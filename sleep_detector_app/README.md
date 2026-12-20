@@ -81,7 +81,7 @@ dart run flutter_launcher_icons                              # 앱 아이콘 다
 | --- | --- |
 | 에뮬레이터 (기본값) | `http://10.0.2.2:8000` |
 | 실기기 + 같은 와이파이 PC 서버 | `http://(PC의 IP):8000` |
-| 배포 서버 (Railway) | `https://(배포 주소)` |
+| 배포 서버 (Oracle) | `https://sleep-detector.168-110-15-196.sslip.io` |
 
 ## 3️⃣ 앱 권한
 

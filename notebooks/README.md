@@ -61,7 +61,7 @@ flowchart LR
 | PC 스크립트 · 기록 | 담당 | 내용 |
 | --- | --- | --- |
 | `aihub_crop.py` | 장수연 | AI-Hub 졸음운전 예방을 위한 운전자 상태 정보 영상 다운로드 (filekey 6개) · 라벨 JSON + MediaPipe 눈 점 ⇒ 흑백 96×96 눈 ⇒ `crops_*.npz` |
-| `aihub548.py` | 장수연 | AI-Hub 안구 움직임 영상 데이터 다운로드 · 서버 판정 시험 · 눈 자르기 · 후보 고르기 · 최종 비교 (하위 명령 20여 개) |
+| `aihub548.py` | 장수연 | AI-Hub 안구 움직임 영상 데이터 다운로드 · 서버 판정 시험 · 눈 자르기 · 후보 고르기 · 최종 비교 (하위 명령 13개) |
 | `personal_baseline_sim.py` | 장수연 | 숫자 (CNN 확률 · EAR) 기반 개인 기준 시뮬레이션 (11/05 · 효과 없음) |
 | `rest_areas_json.py` | 장수연 | 공공데이터포털 「전국졸음쉼터표준데이터」 CSV ⇒ 앱 `assets/rest_areas.json` |
 | `new_test_rules.md` | 장수연 | 새 시험지 규칙 (결과 보기 전 커밋) · 11/07 최종 시험 결과 |
