@@ -45,6 +45,6 @@ class _DemoAppState extends State<_DemoApp> {
   @override
   Widget build(BuildContext context) => DemoShell(
         onRestart: _restart,
-        app: KeyedSubtree(key: _run, child: const SleepDetectorApp()),
+        app: KeyedSubtree(key: _run, child: const SleepDetectorApp(title: demoTitle)),
       );
 }

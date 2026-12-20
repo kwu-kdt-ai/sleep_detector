@@ -7,6 +7,8 @@ import 'demo_device.dart';
 import 'demo_driver.dart';
 import 'demo_server.dart';
 
+const demoTitle = '졸음 가드 | 웹 시연판'; // 브라우저 탭 이름
+
 class DemoShell extends StatelessWidget {
   final Widget app;
   final VoidCallback onRestart;
@@ -17,7 +19,7 @@ class DemoShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-        title: '졸음 가드 웹 시연판',
+        title: demoTitle,
         debugShowCheckedModeBanner: false,
         theme: buildAppTheme(),
         // home 이 아니라 builder: 바깥에 Navigator 를 만들지 않아야 앱의 알림창이 휴대폰 틀 안에 뜬다
@@ -74,7 +76,7 @@ class _Panel extends StatelessWidget {
   static (String, String) _guide(DemoDriver d) {
     if (d.quizSentence != null) return ('퀴즈에 답해 보세요', '두 번 답하지 않으면 3단계로 올라가요.');
     if (d.stage == 3) return ('관리자 확인을 기다려요', '관리자가 조치완료를 누르면 경고가 풀려요.');
-    if (!d.cameraOn) return ('앱에서 [운행 시작]을 누르세요', '왼쪽 휴대폰 화면을 직접 눌러 보세요.');
+    if (!d.cameraOn) return ('자유롭게 둘러보세요', '실제 휴대폰처럼 화면을 눌러 볼 수 있어요.');
     if (d.eyesClosed || d.headDown) return ('졸고 있어요', d.stage == 0 ? '2~3초 뒤 앱이 알아차려요.' : '경고 직후에는 알아차리는 데 10초쯤 걸려요.');
     return switch (d.stage) {
       0 => ('졸음을 흉내 내 보세요', '10분 안에 반복하면 단계가 올라가요.'),
@@ -121,6 +123,8 @@ class _Panel extends StatelessWidget {
                 SizedBox(
                   height: 44,
                   child: Row(children: [
+                    if (!d.cameraOn && d.stage == 0)
+                      const Text('졸음 경고를 보려면 [운행 시작]을 눌러 보세요.', style: TextStyle(fontSize: 14, color: AppColors.textSecondary)),
                     for (final (i, a) in actions.take(2).indexed)
                       Expanded(child: Padding(padding: const EdgeInsets.only(right: 8), child: _Action(a.$1, a.$2, main: i == 0))),
                   ]),
@@ -139,7 +143,9 @@ class _Panel extends StatelessWidget {
             SizedBox(
               height: 164,
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                if (!d.cameraOn && d.stage == 0)
+                if (!d.cameraOn && d.stage == 0) ...[
+                  const Text('졸음 경고를 보려면', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+                  const SizedBox(height: 14),
                   for (final (i, step) in const ['[운행 시작]', '[측정 시작] 후 5초 기다리기', '[운행 시작] 한 번 더'].indexed)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 14),
@@ -153,6 +159,7 @@ class _Panel extends StatelessWidget {
                         Text(step, style: const TextStyle(fontSize: 15, color: AppColors.textPrimary)),
                       ]),
                     ),
+                ],
                 for (final (i, a) in actions.indexed)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 8),
