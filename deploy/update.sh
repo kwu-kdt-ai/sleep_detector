@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# 최신 main 으로 이미지를 다시 만들고 서버를 교체한다.
+# VM 에서 직접 실행하거나, GitHub Actions(deploy-oracle.yml)가 SSH 로 실행한다.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+# usermod 직후처럼 docker 그룹이 아직 적용되지 않은 접속에서는 sudo 로 실행한다.
+DOCKER="docker"
+$DOCKER info >/dev/null 2>&1 || DOCKER="sudo docker"
+
+if [ ! -f deploy/.env ]; then
+  echo "deploy/.env 가 없습니다. deploy/.env.example 을 복사해 값을 채워 주세요." >&2
+  exit 1
+fi
+
+if [ -z "${UPDATE_REEXEC:-}" ]; then
+  git fetch origin main
+  git reset --hard origin/main   # 배포용 폴더라 직접 고친 코드는 두지 않는다 (.env 는 그대로 남음)
+  # 방금 받은 새 update.sh 로 다시 실행한다 (옛 버전이 끝까지 도는 것을 막음)
+  UPDATE_REEXEC=1 exec bash deploy/update.sh
+fi
+
+# 새 이미지를 다 만든 뒤에 교체하므로, 빌드가 실패하면 쓰던 서버가 그대로 남는다.
+$DOCKER compose -f deploy/docker-compose.yml build api
+$DOCKER compose -f deploy/docker-compose.yml up -d --wait --wait-timeout 300
+$DOCKER image prune -f >/dev/null
+
+echo "배포 완료 (CNN 로드 확인됨). 로그: $DOCKER compose -f deploy/docker-compose.yml logs -f api"
