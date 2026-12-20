@@ -13,6 +13,7 @@ class DemoShell extends StatelessWidget {
   const DemoShell({super.key, required this.app, required this.onRestart});
 
   static const Size _phone = Size(390, 844);
+  static final _phoneKey = GlobalKey(); // 화면을 돌려 배치가 바뀌어도 앱이 다시 시작되지 않게
 
   @override
   Widget build(BuildContext context) => MaterialApp(
@@ -24,15 +25,23 @@ class DemoShell extends StatelessWidget {
           backgroundColor: const Color(0xFFEDF1F7),
           body: LayoutBuilder(builder: (context, box) {
             final wide = box.maxWidth >= 760;
-            final phone = MediaQuery(
-              data: const MediaQueryData(size: _phone, padding: EdgeInsets.only(top: 24)),
-              child: SizedBox.fromSize(size: _phone, child: app),
+            final phone = Container(
+              key: _phoneKey,
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(color: AppColors.textPrimary, borderRadius: BorderRadius.circular(48)),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(36),
+                child: MediaQuery(
+                  data: const MediaQueryData(size: _phone, padding: EdgeInsets.only(top: 24)),
+                  child: SizedBox.fromSize(size: _phone, child: app),
+                ),
+              ),
             );
             if (!wide) {
               return SafeArea(
                 child: Column(children: [
                   Expanded(
-                    child: FittedBox(child: ClipRect(child: phone)),
+                    child: Padding(padding: const EdgeInsets.all(12), child: FittedBox(child: phone)),
                   ),
                   _Panel(wide: false, onRestart: onRestart),
                 ]),
@@ -43,11 +52,7 @@ class DemoShell extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.all(20),
                   child: FittedBox(
-                    child: Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(color: AppColors.textPrimary, borderRadius: BorderRadius.circular(48)),
-                      child: ClipRRect(borderRadius: BorderRadius.circular(36), child: phone),
-                    ),
+                    child: phone,
                   ),
                 ),
                 const SizedBox(width: 28),
