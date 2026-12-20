@@ -1,0 +1,10 @@
+# 함께 쓰는 VM 의 Caddy 가 읽는 졸음 가드 접속 설정. update.sh 가 __SITE_DOMAIN__ 을 실제 주소로 바꿔 PROXY_SITES_DIR 에 넣는다.
+__SITE_DOMAIN__ {
+	encode gzip
+	request_body {
+		max_size 12MB
+	}
+	reverse_proxy sleep-guard-api:8000 {
+		header_up X-Real-IP {remote_host}
+	}
+}
