@@ -42,12 +42,13 @@ Future<void> main() async {
 }
 
 class SleepDetectorApp extends StatelessWidget {
-  const SleepDetectorApp({super.key});
+  final String title; // 웹 시연판은 브라우저 탭 이름을 따로 쓴다
+  const SleepDetectorApp({super.key, this.title = '졸음 가드'});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: '졸음 가드',
+      title: title,
       debugShowCheckedModeBanner: false,
       theme: buildAppTheme(),
       // (11/17 사용자 요청) 화면 끝에서 더 당기면 세로로 늘어나는 효과(안드로이드 stretch) 끄기 — 앱 전체
