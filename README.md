@@ -4,13 +4,13 @@
 
 > **스마트폰 카메라 1차 분석 + 서버 AI 2차 판정으로 운전자의 졸음을 감지하고, 단계별 경고 · 음성 퀴즈 · 휴게 안내 · 관리자 긴급 대응으로 졸음운전 사고를 예방하는 서비스**
 
-* **배포 주소**: [https://sleepdetector-production-aecd7971.up.railway.app](https://sleepdetector-production-aecd7971.up.railway.app)
-* **API 문서(Swagger)**: [https://sleepdetector-production-aecd7971.up.railway.app/docs](https://sleepdetector-production-aecd7971.up.railway.app/docs)
+* **배포 주소**: [https://sleep-detector.168-110-15-196.sslip.io](https://sleep-detector.168-110-15-196.sslip.io) (관리자 웹은 주소 뒤에 `/admin`)
+* **API 문서(Swagger)**: [https://sleep-detector.168-110-15-196.sslip.io/docs](https://sleep-detector.168-110-15-196.sslip.io/docs)
 * **웹 시연판**: [https://kwu-kdt-ai.github.io/sleep-guard/app/](https://kwu-kdt-ai.github.io/sleep-guard/app/) (설치 없이 앱 화면 체험 · 카메라 · 서버 · AI는 흉내 낸 것)
 * **팀 프로젝트 v1.1**: [https://github.com/kwu-kdt-ai/sleep_detector/tree/v1.1](https://github.com/kwu-kdt-ai/sleep_detector/tree/v1.1) · [릴리스](https://github.com/kwu-kdt-ai/sleep_detector/releases)
 * **개발 기간**: 팀 프로젝트 2026.10.12 \~ 2026.11.26 (6주) · 배포 고도화 2026.12 \~ 진행 중
 * **개발 형태**: 팀 프로젝트 (5인) ⇒ 배포 고도화 1인 개발
-* **현재 단계**: 웹 시연판 공개 완료 (2026.12.20) · Oracle 서버 이전 준비 중
+* **현재 단계**: 웹 시연판 공개 완료 (2026.12.20) · Oracle 서버 공개 완료 (2026.12.20)
 * **상세 문서**: [서버 README](sleep_detector_api/README.md) · [앱 README](sleep_detector_app/README.md) · [노트북 README](notebooks/README.md)
 
 ---
@@ -157,7 +157,7 @@ xychart-beta
 
 | 구분 | 팀 프로젝트 `v1.1` | 고도화 | 상태 |
 | --- | --- | --- | --- |
-| 서버 배포 | Railway | Docker 구성 (API + CNN · MySQL · HTTPS)으로 Oracle 무료 ARM VM에 배포 | 구성 · 자동 검사 완료, VM 설치 전 ([PR #3](https://github.com/kwu-kdt-ai/sleep_detector/pull/3)) |
+| 서버 배포 | Railway | Docker 구성 (API + CNN · MySQL · HTTPS)으로 Oracle 무료 ARM VM에 배포 | 공개 완료 ([PR #3](https://github.com/kwu-kdt-ai/sleep_detector/pull/3) · [PR #6](https://github.com/kwu-kdt-ai/sleep_detector/pull/6)) |
 | 앱 시연 | 안드로이드 폰 + APK | 실제 앱 화면을 브라우저에서 실행하는 웹 시연판 | 공개 완료 ([PR #4](https://github.com/kwu-kdt-ai/sleep_detector/pull/4)) |
 | 자동 검사 | 없음 | GitHub Actions: x86 · ARM에서 서버 실행 · CNN 계산 · DB 연결 확인, 시연판 분석 · 테스트 · 빌드 | PR에서 통과 |
 | 릴리스 | 제출 zip 6개 | 설치 파일(`v1.1`)과 최종 제출본 분리 · SHA-256 확인값 제공 | 완료 |
