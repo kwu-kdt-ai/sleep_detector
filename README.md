@@ -203,26 +203,15 @@ xychart-beta
 무료 VM 한 대에서 팀의 두 프로젝트(졸음 가드 · [따릉이](https://github.com/kwu-kdt-ai/seoul_bike))를 주소로 나눠 함께 운영
 
 ```mermaid
-%%{init: {
-  'theme': 'base',
-  'themeVariables': {
-    'fontFamily': 'Pretendard, -apple-system, BlinkMacSystemFont, sans-serif',
-    'lineColor': '#94a3b8',
-    'edgeLabelBackground': '#ffffff',
-    'clusterBkg': '#f8fafc',
-    'clusterBorder': '#cbd5e1'
-  },
-  'flowchart': { 'wrappingWidth': 500 }
-}}%%
 flowchart LR
-    U["<b>사용자</b><br/><small>관리자 웹 · API</small>"] -->|HTTPS| C
-    subgraph VM["Oracle 무료 VM (ARM · 2코어 · 12GB)"]
-        C["<b>Caddy</b><br/><small>인증서 자동 발급 · 주소별 연결</small>"]
-        C -->|sleep-detector 주소| S["<b>졸음 가드 API</b><br/><small>FastAPI · CNN · RAG</small>"]
-        C -->|seoul-bike 주소| B["<b>따릉이</b><br/><small>별도 저장소</small>"]
-        S --> D[("<b>MySQL</b>")]
+    U["사용자<br/>관리자 웹 · API"] -->|"&nbsp;HTTPS&nbsp;"| C
+    subgraph VM["&nbsp;Oracle 무료 VM · ARM 2코어 · 12GB&nbsp;"]
+        C["&nbsp;Caddy&nbsp;<br/>&nbsp;인증서 발급 · 주소별 연결&nbsp;"]
+        C -->|"&nbsp;sleep-detector 주소&nbsp;"| S["&nbsp;졸음 가드 API&nbsp;<br/>&nbsp;FastAPI · CNN · RAG&nbsp;"]
+        C -->|"&nbsp;seoul-bike 주소&nbsp;"| B["&nbsp;따릉이&nbsp;<br/>&nbsp;별도 저장소&nbsp;"]
+        S --> D[("&nbsp;MySQL&nbsp;")]
     end
-    W["<b>웹 시연판</b><br/><small>GitHub Pages · 서버 없이 동작</small>"]
+    W["&nbsp;웹 시연판&nbsp;<br/>&nbsp;GitHub Pages · 서버 없이 동작&nbsp;"]
     classDef gray fill:#f5f7fb,stroke:#cbd5e1,stroke-width:1.5px,color:#1e293b
     classDef blue fill:#e8eefb,stroke:#5b76b8,stroke-width:1.5px,color:#1e293b
     class U,C,B,D,W gray
