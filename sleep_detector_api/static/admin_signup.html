@@ -54,7 +54,8 @@ static/admin_signup.html — 관리자 회원가입 화면 (11/17)
     .rule.ok { color: var(--fg-950); } .rule.ok i { background: #2E9E5B; box-shadow: none; }
     .reveal { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .45s var(--ease), opacity .3s ease; }
     .reveal.open { grid-template-rows: 1fr; opacity: 1; }
-    .reveal > .in { min-height: 0; overflow: hidden; }
+    .reveal > .in { min-height: 0; overflow: hidden; margin: 0 -6px; padding: 0 6px; }   /* 양옆 6px: 입력 칸의 파란 테두리가 잘리지 않게 */
+    .reveal.open > .in { padding-bottom: 6px; }
     button.main { display: block; width: 100%; height: 44px; margin-top: 20px; border: 0; border-radius: 999px; background: var(--pr-700); color: #fff; font: inherit; font-weight: 600; letter-spacing: inherit; cursor: pointer; transition: background .15s, opacity .2s, transform .2s var(--ease); }
     button.main:hover:not(:disabled) { background: var(--pr-800); }
     button.main:active:not(:disabled) { transform: scale(.97); }
