@@ -187,7 +187,7 @@ xychart-beta
 | 자동 검사 | 없음 | GitHub Actions로 x86 · ARM 서버 실행 · CNN 계산 · DB 연결 · 시연판 빌드 확인 | [#3](https://github.com/kwu-kdt-ai/sleep_detector/pull/3) · [#4](https://github.com/kwu-kdt-ai/sleep_detector/pull/4) |
 | 로그인 · 메일 | 팀 Firebase · 메일 설정 | 새 서버용 Firebase 프로젝트 · 허용 주소 · 인증 메일 연결 | 서버 설정 |
 | 관리자 웹 | 가입 화면 입력 칸 테두리 잘림 | 컴퓨터 · 휴대폰 너비에서 온전히 표시 | [#7](https://github.com/kwu-kdt-ai/sleep_detector/pull/7) |
-| 릴리스 | 제출 zip 6개 | 설치 파일(`v1.1`)과 [최종 제출본](https://github.com/kwu-kdt-ai/sleep_detector/releases/tag/submission-2026-12-18) 분리 · SHA-256 확인값 | [릴리스](https://github.com/kwu-kdt-ai/sleep_detector/releases) |
+| 릴리스 | 제출 zip 6개 | 설치 파일(`v1.1`)과 [최종 제출본](https://github.com/kwu-kdt-ai/sleep_detector/releases/tag/v1.1-submission) 분리 · SHA-256 확인값 | [릴리스](https://github.com/kwu-kdt-ai/sleep_detector/releases) |
 
 ### 고도화 서버 구조
 
