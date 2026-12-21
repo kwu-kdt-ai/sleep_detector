@@ -178,7 +178,8 @@ class StageMessage extends StatelessWidget {
     //   흰색 → 아주 연한 단계 색 · 얇은 테두리 / 왼쪽 위 상태 알약 · 큰 글 / 오른쪽 캐릭터
     final c = AppIllust.stageSolid[s]; // (11/23 사용자 요청) 0단계는 초록 (3단계 빨강처럼)
     const names = ['정상', '주의', '휴식 권고', '긴급'];
-    const title = TextStyle(fontSize: 22, height: 1.3, fontWeight: FontWeight.w700, letterSpacing: -0.6, color: AppleGray.label);
+    const title = TextStyle(fontSize: 24, height: 1.3, // (12/21 사용자 요청) 22 → 24 조금 크게
+        fontWeight: FontWeight.w700, letterSpacing: -0.6, color: AppleGray.label);
     return Container(
       height: 132, // (11/23 사용자 요청) 0 · 1 · 2 · 3단계 카드 크기 모두 같게
       padding: const EdgeInsets.fromLTRB(20, 14, 16, 14), // (11/24) 알약이 카드 맨 위에 붙게
@@ -198,9 +199,9 @@ class StageMessage extends StatelessWidget {
                   style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppleGray.secondaryLabel)),
             ]),
             Expanded(
-              child: Column(mainAxisAlignment: MainAxisAlignment.start, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const SizedBox(height: 4), // (12/21 사용자 요청) 네 단계 모두 큰 글 시작 위치를 같게 (2단계 쉼터 한 줄이 있어도 카드 132 안에 들어가게 작게)
-                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [ // (12/21) 한 줄 · 두 줄 모두 위에서 시작
+              // (12/21 사용자 요청) 큰 글 · 캐릭터를 카드 남은 칸의 가운데에 — 네 단계 모두 같은 규칙
+              child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [
                   Expanded( // (12/21) 캐릭터는 늘 카드 오른쪽 끝 같은 자리
                     child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
                       for (final (i, line) in lines.indexed) ...[
