@@ -190,16 +190,13 @@ class StageMessage extends StatelessWidget {
       ),
       // (11/25 사용자 요청) 캐릭터를 큰 글 두 줄 바로 옆에 — 캐릭터 세로 길이 = 두 줄 높이, 두 줄과 같은 가운데
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Container(
-              padding: const EdgeInsets.fromLTRB(9, 2, 11, 2), // (11/24 사용자 요청) 세로 조금 줄임
-              decoration: BoxDecoration(color: c.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AppRadius.pill)),
-              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                Container(width: 7, height: 7, decoration: BoxDecoration(color: c, shape: BoxShape.circle)),
-                const SizedBox(width: 5),
-                Text(names[s], // (11/23 사용자 요청) '2단계' 없이 점 + 이름
-                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color.lerp(c, AppleGray.label, 0.25))),
-              ]),
-            ),
+            // (12/21 사용자 요청) 알약 배경 없이 점 + 이름만 — 애플처럼 깔끔하게
+            Row(mainAxisSize: MainAxisSize.min, children: [
+              Container(width: 7, height: 7, decoration: BoxDecoration(color: c, shape: BoxShape.circle)),
+              const SizedBox(width: 6),
+              Text(names[s], // (11/23 사용자 요청) '2단계' 없이 점 + 이름
+                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppleGray.secondaryLabel)),
+            ]),
             Expanded(
               child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [

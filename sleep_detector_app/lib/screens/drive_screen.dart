@@ -998,7 +998,6 @@ class _DriveScreenState extends State<DriveScreen> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     // (11/16 R안) 바탕 = 지금 단계의 연한 색 (부엉이 · 글자가 잘 보이게), 글자는 검정.
     //   틀은 경고 화면과 같음 (StageLayout: 머리 → 카메라 → 글 → 버튼, 카메라 크기 · 위치 고정)
-    final bg = AppColors.stagePastel(_stage);
     const fg = AppColors.textPrimary;
 
     return PopScope(
@@ -1006,11 +1005,15 @@ class _DriveScreenState extends State<DriveScreen> with WidgetsBindingObserver {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _confirmEnd();
       },
-      child: Scaffold(
-        backgroundColor: bg,
+      // (12/21 사용자 요청) 유리창 명암 바탕 — 단계 색 그대로, 아래로 살짝 깊게
+      child: DecoratedBox(
+        decoration: BoxDecoration(gradient: AppColors.stageGlass(_stage)),
+        child: Scaffold(
+        backgroundColor: Colors.transparent,
         bottomNavigationBar: ServerCancelText(cancelled: _cancelNote, color: AppColors.textSecondary),
         appBar: AppBar(
-          backgroundColor: bg,
+          backgroundColor: Colors.transparent,
+          surfaceTintColor: Colors.transparent,
           foregroundColor: fg,
           elevation: 0,
           toolbarHeight: 34, // (11/24 사용자 요청) 상태 줄을 더 위로
@@ -1131,6 +1134,7 @@ class _DriveScreenState extends State<DriveScreen> with WidgetsBindingObserver {
           ),
         ),
       ),
+      ), // DecoratedBox (유리창 명암)
     );
   }
 

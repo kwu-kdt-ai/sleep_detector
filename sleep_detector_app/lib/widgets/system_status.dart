@@ -185,18 +185,12 @@ class DriveStatusStrip extends StatelessWidget {
       height: 32,
       child: FractionallySizedBox(
         widthFactor: 0.94,
-        child: Container(
+        // (12/21 사용자 요청 · 애플 느낌) 알약 바탕 · 세로선 없이 아이콘 + 글만 한 줄로
+        child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.82), // 애플 반투명 알약
-            borderRadius: BorderRadius.circular(AppRadius.pill),
-          ),
-          // (11/24 사용자 요청 · 애플 느낌) 칸 사이 짧은 세로선 — 꽉 차지 않게 (높이 14 · 옅은 회색)
           child: Row(children: [
-            for (var i = 0; i < cells.length; i++) ...[
-              if (i > 0) Container(width: 1, height: 14, decoration: BoxDecoration(color: const Color(0x261C2033), borderRadius: BorderRadius.circular(1))),
+            for (var i = 0; i < cells.length; i++)
               Expanded(child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: cells[i]))),
-            ],
           ]),
         ),
       ),
