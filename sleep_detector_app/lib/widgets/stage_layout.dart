@@ -198,9 +198,10 @@ class StageMessage extends StatelessWidget {
                   style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppleGray.secondaryLabel)),
             ]),
             Expanded(
-              child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(children: [
-                  Flexible(
+              child: Column(mainAxisAlignment: MainAxisAlignment.start, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                const SizedBox(height: 4), // (12/21 사용자 요청) 네 단계 모두 큰 글 시작 위치를 같게 (2단계 쉼터 한 줄이 있어도 카드 132 안에 들어가게 작게)
+                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [ // (12/21) 한 줄 · 두 줄 모두 위에서 시작
+                  Expanded( // (12/21) 캐릭터는 늘 카드 오른쪽 끝 같은 자리
                     child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
                       for (final (i, line) in lines.indexed) ...[
                         if (i > 0) const SizedBox(height: 4), // 줄 사이 한 칸
