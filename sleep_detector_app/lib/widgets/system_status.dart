@@ -188,9 +188,9 @@ class DriveStatusStrip extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 8),
           decoration: BoxDecoration(
-            // (12/22 사용자 요청 · 올리브영 '오늘드림' 칩 느낌) 연한 회색 · 살짝 둥근 사각형 — 글씨 크기·색은 그대로
-            color: const Color(0xFFF2F2F5),
-            borderRadius: BorderRadius.circular(6),
+            // (12/22 사용자 요청) 모양은 원래 알약 그대로, 색만 올리브영 '오늘드림' 칩의 연한 회색으로
+            color: const Color(0xFFF1F1F5),
+            borderRadius: BorderRadius.circular(AppRadius.pill),
           ),
           // (11/24 사용자 요청 · 애플 느낌) 칸 사이 짧은 세로선 — 꽉 차지 않게 (높이 14 · 옅은 회색)
           child: Row(children: [
