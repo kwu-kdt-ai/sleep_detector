@@ -157,7 +157,7 @@ class DriveStatusStrip extends StatelessWidget {
     String two(int n) => n.toString().padLeft(2, '0');
     // (11/24 사용자 요청 · 애플 느낌) 아이콘 + 값만 — 시계 13분 · 눈 감지 중 · 구름 연결됨 (3단계: 종 관리자 알림 시각)
     Widget cell(IconData icon, Widget value, {Color? iconColor}) => Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(icon, size: 15, color: iconColor ?? AppColors.textPrimary),
+          Icon(icon, size: 15, color: iconColor ?? AppColors.textSecondary),
           const SizedBox(width: 5),
           value,
         ]);
@@ -169,31 +169,34 @@ class DriveStatusStrip extends StatelessWidget {
           builder: (_, m, _) => _value(m == null ? '—' : DriveClock.label(m)),
         ),
       ),
-      // (12/21 사용자 요청) 알약 바탕을 빼서 단계 색 바탕 위에 바로 올라감 — 초록 · 빨강 아이콘 · 글자는 같은 색 바탕에 묻히므로
-      //   아이콘 · 글자는 모두 진한 글자색, 문제 상태는 색 대신 아이콘 모양(눈 감김 · 구름 끊김)으로 알림
       faceLost == null
-          ? cell(Icons.visibility_rounded, _value('감지 중'), iconColor: AppColors.textPrimary)
+          ? cell(Icons.visibility_rounded, _value('감지 중'), iconColor: AppStatus.normal)
           : ValueListenableBuilder<bool>(
               valueListenable: faceLost!,
-              builder: (_, lost, _) => cell(lost ? Icons.visibility_off_rounded : Icons.visibility_rounded, _value(lost ? '얼굴 없음' : '감지 중'),
-                  iconColor: AppColors.textPrimary),
+              builder: (_, lost, _) => cell(Icons.visibility_rounded, _value('감지 중'), iconColor: lost ? AppStatus.danger : AppStatus.normal),
             ),
       reportedAt != null
-          ? cell(Icons.notifications_active_rounded, _value('관리자 알림 ${two(reportedAt!.hour)}:${two(reportedAt!.minute)}'),
-              iconColor: AppColors.textPrimary)
-          : cell(online ? Icons.cloud_done_rounded : Icons.cloud_off_rounded, _value(online ? '연결됨' : '끊김'),
-              iconColor: AppColors.textPrimary),
+          ? cell(Icons.notifications_active_rounded, _value('관리자 알림 ${two(reportedAt!.hour)}:${two(reportedAt!.minute)}', color: AppStatus.danger),
+              iconColor: AppStatus.danger)
+          : cell(online ? Icons.cloud_done_rounded : Icons.cloud_off_rounded, _value(online ? '연결됨' : '끊김', color: online ? null : AppStatus.danger),
+              iconColor: online ? const Color(0xFF2A75D4) : AppStatus.danger),
     ];
     return SizedBox(
       height: 32,
       child: FractionallySizedBox(
         widthFactor: 0.94,
-        // (12/21 사용자 요청 · 애플 느낌) 알약 바탕 · 세로선 없이 아이콘 + 글만 한 줄로
-        child: Padding(
+        child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 8),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.94), // (12/21 사용자 요청 · 신한 쏠 느낌) 거의 흰 알약 — 단계 색 위에서도 또렷하게
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+          ),
+          // (11/24 사용자 요청 · 애플 느낌) 칸 사이 짧은 세로선 — 꽉 차지 않게 (높이 14 · 옅은 회색)
           child: Row(children: [
-            for (var i = 0; i < cells.length; i++)
+            for (var i = 0; i < cells.length; i++) ...[
+              if (i > 0) Container(width: 1, height: 14, decoration: BoxDecoration(color: const Color(0x261C2033), borderRadius: BorderRadius.circular(1))),
               Expanded(child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: cells[i]))),
+            ],
           ]),
         ),
       ),

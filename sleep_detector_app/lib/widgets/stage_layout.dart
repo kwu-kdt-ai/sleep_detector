@@ -192,10 +192,10 @@ class StageMessage extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             // (12/21 사용자 요청) 알약 배경 없이 점 + 이름만 — 애플처럼 깔끔하게
             Row(mainAxisSize: MainAxisSize.min, children: [
-              Container(width: 7, height: 7, decoration: BoxDecoration(color: c, shape: BoxShape.circle)),
+              Container(width: 8, height: 8, decoration: BoxDecoration(color: c, shape: BoxShape.circle)),
               const SizedBox(width: 6),
-              Text(names[s], // (11/23 사용자 요청) '2단계' 없이 점 + 이름
-                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppleGray.secondaryLabel)),
+              Text(names[s], // (11/23 사용자 요청) '2단계' 없이 점 + 이름 · (12/21 사용자 요청) 잘 보이게 13 → 15
+                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppleGray.secondaryLabel)),
             ]),
             Expanded(
               child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
