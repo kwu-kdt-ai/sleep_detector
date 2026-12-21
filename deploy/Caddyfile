@@ -1,0 +1,10 @@
+# HTTPS 인증서는 Caddy 가 Let's Encrypt 에서 자동으로 받고 갱신한다.
+{$SITE_DOMAIN} {
+	encode gzip
+	request_body {
+		max_size 12MB
+	}
+	reverse_proxy api:8000 {
+		header_up X-Real-IP {remote_host}
+	}
+}

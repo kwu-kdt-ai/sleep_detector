@@ -21,17 +21,21 @@ import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui';
 import 'package:camera/camera.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart';
 import 'package:image/image.dart' as img;
 
 class CameraImageUtils {
+  // 웹 시연판(lib/demo)의 가상 카메라도 안드로이드처럼 NV21 을 준다 (웹에서 dart:io Platform 을 부르면 오류)
+  static final bool _android = kIsWeb || Platform.isAndroid;
+
   /// CameraImage -> ML Kit InputImage 변환 (Android NV21 / YUV420 대응)
   static InputImage? toInputImage(CameraImage image, CameraDescription camera) {
     final sensorOrientation = camera.sensorOrientation;
     InputImageRotation? rotation;
-    if (Platform.isIOS) {
+    if (_android) {
       rotation = InputImageRotationValue.fromRawValue(sensorOrientation);
-    } else if (Platform.isAndroid) {
+    } else if (Platform.isIOS) {
       rotation = InputImageRotationValue.fromRawValue(sensorOrientation);
     }
     if (rotation == null) return null;
@@ -40,7 +44,7 @@ class CameraImageUtils {
 
     // Android 단일 평면(NV21)인 경우 바로 사용, 다중 평면(YUV_420_888)인 경우 NV21 바이트로 병합
     //   → drive_screen 은 CameraController(imageFormatGroup: ImageFormatGroup.nv21) 로 열기 (공식 예제, 변환 없음)
-    final bool merged = Platform.isAndroid && image.planes.length > 1;
+    final bool merged = _android && image.planes.length > 1;
     final Uint8List bytes = merged ? _yuv420ToNv21(image) : image.planes.first.bytes;
 
     return InputImage.fromBytes(
@@ -48,7 +52,7 @@ class CameraImageUtils {
       metadata: InputImageMetadata(
         size: Size(image.width.toDouble(), image.height.toDouble()),
         rotation: rotation,
-        format: Platform.isAndroid
+        format: _android
             ? InputImageFormat.nv21
             : (format ?? InputImageFormat.bgra8888),
         // 병합한 NV21 은 줄 사이 여백 없이 width 바이트씩 채웠으므로 width (원래 줄 간격을 쓰면 화면이 깨짐)

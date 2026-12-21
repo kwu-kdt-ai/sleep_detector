@@ -1,0 +1,116 @@
+name: 안드로이드 APK 빌드
+# - PR: 빌드되고 에뮬레이터에서 켜지는지만 확인한다 (가짜 Firebase 설정 · 임시 서명)
+# - 직접 실행(workflow_dispatch): 배포용 APK 를 만든다. 저장소 Secrets 4개가 필요하다.
+#     GOOGLE_SERVICES_JSON · KAKAO_JS_KEY · ANDROID_KEYSTORE_BASE64 · ANDROID_KEYSTORE_PASSWORD
+on:
+  pull_request:
+    paths: ['sleep_detector_app/android/**', 'sleep_detector_app/pubspec.*', '.github/workflows/android-apk.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  API_BASE_URL: https://sleep-detector.168-110-15-196.sslip.io
+  PACKAGE: com.example.sleep_detector_app
+jobs:
+  build:
+    name: APK 빌드
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: sleep_detector_app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Flutter 설치
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSLO https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_3.44.9-stable.tar.xz
+          tar -xf flutter_linux_3.44.9-stable.tar.xz
+          git config --global --add safe.directory "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - name: 배포용 설정 넣기
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+          KAKAO_JS_KEY: ${{ secrets.KAKAO_JS_KEY }}
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          for v in GOOGLE_SERVICES_JSON KAKAO_JS_KEY KEYSTORE_BASE64 KEYSTORE_PASSWORD; do
+            [ -n "${!v}" ] || { echo "::error::저장소 Secrets 에 $v 값이 없습니다"; exit 1; }
+          done
+          printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
+          python3 -c "import json; c=json.load(open('android/app/google-services.json'))['client']; assert any(o.get('client_type')==1 for x in c for o in x['oauth_client']), '구글 로그인용 SHA-1 이 Firebase 에 없습니다'"
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.p12"
+      - name: 검사용 가짜 설정 넣기
+        if: github.event_name != 'workflow_dispatch'
+        run: |
+          python3 - <<'PY'
+          import json, os
+          json.dump({"project_info": {"project_number": "1", "project_id": "ci-check", "storage_bucket": "ci-check.appspot.com"},
+                     "client": [{"client_info": {"mobilesdk_app_id": "1:1:android:0000000000000000",
+                                                 "android_client_info": {"package_name": os.environ["PACKAGE"]}},
+                                 "oauth_client": [], "api_key": [{"current_key": "A" + "Iza" + "0" * 35}],
+                                 "services": {"appinvite_service": {"other_platform_oauth_client": []}}}],
+                     "configuration_version": "1"}, open("android/app/google-services.json", "w"))
+          PY
+      - run: flutter pub get --enforce-lockfile
+      - name: APK 만들기
+        env:
+          KAKAO_JS_KEY: ${{ github.event_name == 'workflow_dispatch' && secrets.KAKAO_JS_KEY || '' }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ github.event_name == 'workflow_dispatch' && secrets.ANDROID_KEYSTORE_PASSWORD || '' }}
+        run: |
+          [ ! -f "$RUNNER_TEMP/release.p12" ] || export ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/release.p12"
+          flutter build apk --release --dart-define=API_BASE_URL="$API_BASE_URL" --dart-define=KAKAO_JS_KEY="$KAKAO_JS_KEY"
+          mkdir out
+          cp build/app/outputs/flutter-apk/app-release.apk "out/sleep-guard-v$(sed -nE 's/^version: ([0-9]+\.[0-9]+).*/\1/p' pubspec.yaml).apk"
+          (cd out && sha256sum *.apk > SHA256SUMS.txt && ls -l && cat SHA256SUMS.txt)
+          "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs out/*.apk | grep -E 'SHA-1|DN'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sleep-guard-apk
+          path: sleep_detector_app/out
+          retention-days: 14
+
+  start:
+    name: 에뮬레이터에서 켜 보기
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: sleep-guard-apk
+          path: apk
+      - name: 에뮬레이터 가속 켜기
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: 설치하고 화면 찍기
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          script: |
+            adb install apk/*.apk
+            adb logcat -c
+            adb shell am start -W -n $PACKAGE/.MainActivity
+            sleep 25
+            adb exec-out screencap -p > screen.png
+            adb logcat -d > log.txt
+            adb shell pidof $PACKAGE
+            if grep -E "FATAL EXCEPTION|E/flutter" log.txt; then exit 1; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: emulator-result
+          path: |
+            screen.png
+            log.txt
+          retention-days: 14

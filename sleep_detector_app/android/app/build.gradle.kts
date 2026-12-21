@@ -26,11 +26,26 @@ android {
         versionName = flutter.versionName
     }
 
+    // 배포용 서명 키: GitHub Actions(android-apk.yml)가 환경 변수로 넘긴다. 없으면 전처럼 내 PC 의 debug 키로 서명한다.
+    val releaseKeystore = System.getenv("ANDROID_KEYSTORE_PATH")
+    signingConfigs {
+        if (releaseKeystore != null) {
+            create("release") {
+                storeFile = file(releaseKeystore)
+                storeType = "PKCS12"
+                storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias = "sleep-guard"
+                keyPassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (releaseKeystore != null) "release" else "debug")
+            // 코드 줄이기는 끈다. ML Kit · 음성 플러그인 코드가 빠지면 실제 폰에서만 오류가 나서 찾기 어렵다.
+            isMinifyEnabled = false
+            isShrinkResources = false
         }
     }
 }

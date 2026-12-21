@@ -188,7 +188,10 @@ class _DriveScreenState extends State<DriveScreen> with WidgetsBindingObserver {
       _setStage(state.stage);
       DriveClock.minutes.value = state.driveMin; // (11/18) 맨 위 '○분 운전 중'
       // 2 · 3단계이거나 쉬던 중이면 경고 화면을 이어 연다 (3단계는 10초 반복 음성도 다시, 쉬던 중이면 남은 시간으로 휴식 화면)
-      if (state.resting || state.stage >= 2) _showWarning(_restoredResponse(state), resumeRest: state.resting);
+      // (11/28 팀장) 2단계를 이어 열 때는 경고음 · 음성 없이 화면만 (이미 들은 경고 · 퀴즈 없음). 3단계는 안전상 그대로 다시 울림
+      if (state.resting || state.stage >= 2) {
+        _showWarning(_restoredResponse(state), resumeRest: state.resting, silent: state.stage == 2 && !state.resting);
+      }
     }
     _ping();
   }
@@ -571,7 +574,8 @@ class _DriveScreenState extends State<DriveScreen> with WidgetsBindingObserver {
     // 보내기 전 단계 — 서버 답을 기다리는 몇 초 사이에 ping 이 새 단계를 먼저 받아 와 _stage 가 바뀌면,
     //   "단계 그대로"로 잘못 보고 알람 · 경고를 건너뛸 수 있어서 보내기 전 값과 비교한다 (11/09 팀장)
     final stageBefore = _stage;
-    // 감는 동안의 사진 여러 장 (A eye_monitor, 11/09) — 눈 감김 3장 · 고개 숙임 · PERCLOS 1장 · 재전송 0장.
+    // 감는 동안의 사진 (A eye_monitor, 11/09) — 눈 감김 · 고개 숙임 · PERCLOS 1장 · 재전송 0장.
+    //   (11/23 팀장) 눈 감김도 3장 → 1장으로 통일 (AppConfig.microsleepPhotos = 1). 여러 장 코드는 꺼 둔 채 남김
     //   다음 의심 때 덮어써지므로 바로 복사해 둔다. frame(대표 1장)은 이 목록의 마지막 장과 같음
     final frames = List<Uint8List>.of(_eye.lastSuspectJpgs);
     // 서버 답을 못 받아도 기사를 깨운다 — 연결 실패는 바로, 답이 늦으면 10초 뒤 (응답은 계속 기다림).

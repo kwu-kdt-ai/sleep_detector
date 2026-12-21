@@ -1,12 +1,11 @@
 {
-    "name": "road_hazard_app",
-    "short_name": "road_hazard_app",
+    "name": "졸음 가드 | 웹 시연판",
+    "short_name": "졸음 가드",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
-    "orientation": "portrait-primary",
+    "background_color": "#1F2A5C",
+    "theme_color": "#1F2A5C",
+    "description": "졸음 가드 앱 웹 시연판",
     "prefer_related_applications": false,
     "icons": [
         {

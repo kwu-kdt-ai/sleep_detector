@@ -1,0 +1,34 @@
+name: 웹 시연판 빌드
+# 앱 코드가 바뀌어도 웹 시연판(lib/demo)이 계속 만들어지는지 확인하고 결과를 내려받게 해 둔다. 어디에도 배포하지 않는다.
+on:
+  pull_request:
+    paths: ['sleep_detector_app/**', '.github/workflows/web-demo.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    name: 분석 · 테스트 · 빌드
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: sleep_detector_app
+    steps:
+      - uses: actions/checkout@v4
+      - name: Flutter 설치
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSLO https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_3.44.9-stable.tar.xz
+          tar -xf flutter_linux_3.44.9-stable.tar.xz
+          git config --global --add safe.directory "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter analyze lib/demo lib/utils
+      - run: flutter test
+      - run: bash tool/build_web_demo.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sleep-guard-web-demo
+          path: sleep_detector_app/build/web
+          retention-days: 14

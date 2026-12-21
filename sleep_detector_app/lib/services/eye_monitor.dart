@@ -662,7 +662,7 @@ class EyeMonitor {
         _perclosTriggered = true;
         _lastSuspectAt = now;
         // 이번 감김 동안 찍은 프레임만 보냄 — 얼굴을 놓친 채 시작된 감김이면 몇 분 전 사진이 갈 수 있어서 (10/28 팀장 확인)
-        //   (11/09) 처음 · 가운데 · 마지막 3장 → 보낸 뒤 바로 비움
+        //   (11/09) 처음 · 가운데 · 마지막 3장 → 보낸 뒤 바로 비움  (11/23 팀장: microsleepPhotos = 1 → 지금은 마지막 1장만)
         final shots = _spread(_streakShots);
         _streakShots.clear();
         _send('microsleep', 'eye', currentClosedSec, perclos, avgProb ?? _lastEyeOpenProb, shots,
@@ -772,7 +772,13 @@ class EyeMonitor {
       final prob = await analyzeFile(path);
       if (prob != null) probs.add(prob);
     }
+    return calibrateFromProbs(probs);
+  }
 
+  /// (11/28 팀장) 사진마다 analyzeFile 로 미리 구한 눈 뜸 확률들로 기준 계산 — calibration_screen 이 찍는 즉시 분석할 때 씀
+  ///   규칙은 calibrate 와 같음 (calibMinFaces 장 미만이면 기본값으로 되돌리고 StateError)
+  double calibrateFromProbs(List<double> probs) {
+    probs = List<double>.of(probs);
     if (probs.length < AppConfig.calibMinFaces) {
       threshold = AppConfig.eyeClosedProb;
       throw StateError('개인 기준 측정 실패: 얼굴이 잡힌 사진 ${probs.length}장 (${AppConfig.calibMinFaces}장 필요)');
