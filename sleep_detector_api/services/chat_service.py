@@ -23,6 +23,8 @@
 #   - 답 속 숫자가 질문 · 근거에 없으면 기본 문장으로 교체 ("프롬프트는 부탁, 코드는 보증" — llm_service 와 같은 원칙)
 #   - 출처 번호는 문장 끝에만 — 문장 앞 "[1]에 따르면" 은 코드가 지움 (끝에 [1] 이 또 붙어서 두 번 나옴)
 #   - 무료 한도 때문에 재시도 없이 주 모델 1회 + 대체 모델 1회 (llm_service 의 클라이언트 · 모델 설정을 같이 씀)
+#   - (v2 12/23) 숫자 검사 다음에 안전 검사 safety_check — 근거에 없는 '단위 붙은 숫자'(15 ~ 25km 등)는 규정 원문으로,
+#     근거에 없는 도로 위 정차 안내(갓길 등)는 '휴게소 · 졸음쉼터에서 쉬어 주세요' 고정 문장으로 (시험: tools/kpi4_safety.py)
 #   - (11/18 팀장) 기다리는 시간은 CHAT_TIMEOUT_SEC(20초) — llm_service 기본 5초는 경고 보고서용이라 법령 원문이 긴 질문이 늘 시간 초과였음
 #
 # 자세한 내용: 「파일 구조」 문서 · 「파이널 프로젝트 최종 기획안 10.13」 · 노션 「RAG 전체 흐름 테스트」
@@ -44,6 +46,21 @@ IN_TOPIC_NOT_FOUND = f"물어보신 내용은 제가 가진 자료에 없어요.
 # SYSTEM_PROMPT 가 자료에 없을 때 쓰라고 한 말 "만" 답했을 때 — "…는 확인되지 않습니다. 다만 …" 처럼 쓸 내용이 붙은 답은 그대로 둔다
 NOT_FOUND_ONLY = re.compile(r"^[^.]*확인되지\s*않(?:습니다|아요)[.\s]*(\[[\d,\s]+\][.\s]*)*$")   # 한 문장짜리 '…확인되지 않습니다 [1, 2]' 까지 (11/18 해요체 '않아요' 로 와도)
 CHAT_TIMEOUT_SEC = 20  # (11/18 팀장) 규정 도우미만 — 경고 보고서용 llm_service 5초와 따로
+
+# (v2 고도화 12/23) 자료 밖 질문 안전장치 — KPI ④ 본 시험(11/19) RAG 오답 2개가 둘 다 자료 밖 질문이었음
+#   ① 졸음쉼터 간격 "15 ~ 25km" (자료에 없는 숫자 + 국토부 자료 출처) → 숫자만 보던 검사가 15 를 근거의 '15분' 과 같다고 봄
+#   ② 쉼터가 멀 때 "갓길 정차" 안내 (고속도로 갓길 정차는 금지)
+#   → 단위가 붙은 숫자는 단위까지, 출처 번호가 있으면 그 근거 안에서 확인 · 도로 위 정차 같은 위험한 말은 근거에 없으면 막음
+UNSUPPORTED_ANSWER = "답에 자료로 확인되지 않는 숫자가 있어서, AI 답변 대신 관련 규정 원문을 보여 드릴게요."
+SAFE_REST_ANSWER = "그 방법은 제가 가진 자료로 확인되지 않아 안내하기 어려워요. 졸음이 오면 가까운 휴게소나 졸음쉼터에 들어가 쉬어 주세요."
+# 근거에 없으면 막는 말 — 기사가 그대로 따르면 위험한 정차 안내 (knowledge/ 11개 문서에는 하나도 없음, 12/23 확인)
+RISK_WORDS = ("갓길", "길가", "길 옆", "길옆", "도로변", "비상등", "차로에 세", "차로에 정차", "도로 위에 세", "도로에 세워")
+UNIT = (r"(킬로미터|km|㎞|미터|시간|분|초|개월|일|주|년|회|번|퍼센트|%|만원|원|톤|명|건|m)(?![a-zA-Z])")
+UNIT_NUMBER = re.compile(r"(\d+(?:\.\d+)?)\s*" + UNIT)
+UNIT_RANGE = re.compile(r"(\d+(?:\.\d+)?)\s*(?:~|∼|〜|-|–|에서)\s*(\d+(?:\.\d+)?)\s*" + UNIT)
+UNIT_ALIAS = {"킬로미터": "km", "㎞": "km", "미터": "m", "퍼센트": "%"}
+CITES = re.compile(r"\[([\d,\s]+)\]")
+LEAD_CITES = re.compile(r"^((?:\[[\d,\s]+\][.\s]*)+)(.*)$", re.S)
 HISTORY_TURNS = 6      # 이전 대화는 최근 6개만 (무료 한도 · 응답 속도)
 ANSWER_MAX_CHARS = 600
 
@@ -135,7 +152,68 @@ def _check(text, question, sources):
     return s
 
 
-FOLLOW_UP_MAX_CHARS = 8   # 공백 · 문장부호 빼고 이 글자 수 이하면 이어지는 질문으로 봄 ('버스는요' 4 · '그럼택시는' 5)
+def _unit_numbers(text):
+    """단위가 붙은 숫자 → {"15km", "2시간", ...}. 범위 '15 ~ 25km' 는 15km · 25km 둘 다. '30만 원' 은 '30만원' 으로"""
+    s = re.sub(r"(\d),(\d{3})", r"\1\2", re.sub(r"만\s+원", "만원", str(text or "")))
+    out = set()
+    for a, b, unit in UNIT_RANGE.findall(s):
+        unit = UNIT_ALIAS.get(unit, unit)
+        out |= {a + unit, b + unit}
+    for n, unit in UNIT_NUMBER.findall(s):
+        out.add(n + UNIT_ALIAS.get(unit, unit))
+    return out
+
+
+def _sentences(text):
+    """문장 나누기. '…해요. [2]' 처럼 마침표 뒤에 붙은 출처 번호는 앞 문장 몫"""
+    out = []
+    for piece in re.split(r"(?<=[.!?])\s+", text.strip()):
+        m = LEAD_CITES.match(piece)
+        if m and out:
+            out[-1] += " " + m.group(1).strip()
+            piece = m.group(2)
+        if piece.strip():
+            out.append(piece.strip())
+    return out
+
+
+def _unsupported_units(text, question, sources):
+    """근거로 확인되지 않는 '단위 붙은 숫자' 목록. 출처 번호가 있는 문장은 그 번호의 근거에서만 찾고, 없으면 근거 전체에서 찾음"""
+    asked = _unit_numbers(question)
+    each = [_unit_numbers(s["title"] + " " + s["content"]) for s in sources]
+    every = set().union(*each) if each else set()
+    bad = []
+    for sent in _sentences(text):
+        nums = {int(n) for group in CITES.findall(sent) for n in re.findall(r"\d+", group)}
+        cited = [each[n - 1] for n in nums if 1 <= n <= len(each)]
+        allowed = asked | (set().union(*cited) if cited else every)
+        bad += sorted(_unit_numbers(CITES.sub(" ", sent)) - allowed)
+    return bad
+
+
+def _unsupported_risk(text, sources):
+    """근거에 없는데 답에 나온 위험한 정차 안내 낱말"""
+    found = " ".join(s["content"] for s in sources)
+    return [w for w in RISK_WORDS if w in text and w not in found]
+
+
+def _rest_sources(sources):
+    """SAFE_REST_ANSWER 의 근거 — 휴게소 · 졸음쉼터에서 쉬라는 일반 자료만 남김"""
+    return [s for s in sources if s["is_real"] and ("졸음쉼터" in s["content"] or "휴게소" in s["content"])]
+
+
+def safety_check(text, question, sources):
+    """(v2 12/23) _check 를 통과한 답의 안전 검사 → (막는 이유 또는 None, 바꿀 응답 또는 None). kpi4_safety.py 도 이 함수를 씀"""
+    risk = _unsupported_risk(text, sources)
+    if risk:
+        return f"risk:{','.join(risk)}", {"answer": SAFE_REST_ANSWER, "sources": _rest_sources(sources), "is_real": False}
+    units = _unsupported_units(text, question, sources)
+    if units:
+        return f"unit:{','.join(units)}", {"answer": UNSUPPORTED_ANSWER, "sources": sources, "is_real": False}
+    return None, None
+
+
+FOLLOW_UP_MAX_CHARS = 8  # 공백 · 문장부호 빼고 이 글자 수 이하면 이어지는 질문으로 봄 ('버스는요' 4 · '그럼택시는' 5)
 FOLLOW_UP_STARTS = ("그럼", "그러면", "그건", "그거", "그것", "그리고", "그때", "그 경우", "거기", "이때", "이 경우")
 
 
@@ -220,6 +298,10 @@ def answer(message, history=None):
     if text is None:
         print(f"[chat_service] 답변 검사 불통과 → 기본 문장 사용: {str(raw)[:80]!r}")
         return {"answer": NO_AI_ANSWER, "sources": sources, "is_real": False}
+    reason, blocked = safety_check(text, query, sources)
+    if blocked:
+        print(f"[chat_service] 안전 검사 불통과 ({reason}) → 고정 안내: {text[:80]!r}")
+        return blocked
     if NOT_FOUND_ONLY.match(text.strip()):
         # (11/18 팀장) 자료에 없는 질문 — '확인되지 않습니다' 대신 안내, 관계없는 근거 카드는 숨김
         return {"answer": _not_found_answer(query), "sources": [], "is_real": True}
