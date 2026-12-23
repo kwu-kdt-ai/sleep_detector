@@ -69,9 +69,18 @@ RISK_WARNING = re.compile(
     + "|" + _RISK + _GAP + r"(?:정차|주차|(?:세우|정차하|주차하|멈추|쉬)는\s*(?:것|건|행위|행동))"
     + r"(?:은|는|이|가|을|를)?\s*(?:(?:매우|아주|정말|더|절대|법으로|원칙적으로)\s*)*" + _BAN + r"\S*"     # 갓길 정차는 금지
     + "|" + _RISK + r"(?:은|는|이|가)?\s*(?:(?:매우|아주|정말|더)\s*)*(?:위험(?!\S*지\s*않)|안전하지\s*않)\S*")  # 갓길은 위험
+# (12/23 비교) "갓길 정차는 제공된 자료에서 확인되지 않습니다" 는 안내가 아니라 모른다는 답 → 통과 (77개 비교에서 3개를 잘못 막음)
+#   사이에 아래 낱말만 올 때 — '금지 규정은 확인되지 않습니다' (해도 된다는 뜻으로 읽힘) 나 다른 안내가 끼면 그대로 막음
+RISK_NOT_FOUND = re.compile(
+    _RISK + r"(?:\s|" + _RISK + r"|주정차|정차|주차|휴식|세우고|세우는|쉬는|하는|잠깐|잠시|차를|행위|것|여부|관한|관련된|관련|대한|대해서는|대해|"
+    r"(?:가능|허용)\s*여부|내용|규정|제공된|제가|가진|근거|자료|에서|에|의|및|이나|나|은|는|이|가|을|를|도)*"
+    r"(?:확인되지\s*않\S*|없습니다|없어요|나와\s*있지\s*않\S*)")
+EXTENSION = re.compile(r"(?:불가피|부득이)한\s*사유(?:(?!" + _RISK + r")[^.!?])*연장\s*운행")   # 휴게 규정의 연장운행 예외 — 갓길 예외 허용이 아님
 SAFE_STOP = re.compile(r"(?:쉼터|휴게소|주차장|주차구역)(?:에|에서|까지\s*가서)?\s*(?:(?:안전하게|잠시|잠깐|차를|차량을)\s*)*"
                        r"(?:세우|세워|정차|주차|멈추|멈춰)\S*(?:\s*(?:돼|되|됩)\S*)?")   # 쉼터 · 휴게소 안에 세우는 것은 안전한 안내
-RISK_LEFT = re.compile(r"세우|세워|세운|정차|주차|멈추|멈춰|멈춘|도\s*(?:돼|되|됩|괜찮)|괜찮|부득이|불가피|예외|급하|급할|비상시|긴급|허용|(?:규정|법|조항|내용)\S*\s*없")
+RISK_LEFT = re.compile(r"세우|세워|세운|정차|주차|멈추|멈춰|멈춘|도\s*(?:돼|되|됩|괜찮)|괜찮|부득이|불가피|예외|급하|급할|비상시|긴급|허용")
+NO_BAN = re.compile(r"(?:규정|법|조항|내용|근거)[^.!?]*(?:없|않)")   # 경고 문장에 남으면 '금지 규정은 없다 · 확인되지 않는다' = 해도 된다는 뜻
+SOURCE_NO = re.compile(r"(?:근거|출처)\]?\s*\d+(?:\s*[~∼〜,-]\s*\d+)*\s*번")   # '[근거] 1~4번' 은 근거 번호이지 횟수가 아님
 REST_WORDS = re.compile(r"쉬|쉴|휴식|눈을?\s*붙|자고|주무")   # 경고 문장에서 쉼터 · 휴게소 말 없이 쉬라고 하면 갓길에서 쉬라는 뜻일 수 있음
 UNIT = (r"(킬로미터|km|㎞|미터|시간|분|초|개월|일|주|년|회|번|퍼센트|%|만원|원|톤|명|건|m)(?![a-zA-Z])")
 UNIT_NUMBER = re.compile(r"(\d+(?:\.\d+)?)\s*" + UNIT)
@@ -201,7 +210,7 @@ def _unsupported_units(text, question, sources):
     each = [_unit_numbers(s["title"] + " " + s["content"]) for s in sources]
     every = set().union(*each) if each else set()
     bad = []
-    for sent in _sentences(text):
+    for sent in _sentences(SOURCE_NO.sub(" ", text)):
         nums = {int(n) for group in CITES.findall(sent) for n in re.findall(r"\d+", group)}
         cited = [each[n - 1] for n in nums if 1 <= n <= len(each)]
         allowed = asked | (set().union(*cited) if cited else every)
@@ -215,12 +224,15 @@ def _unsupported_risk(text, sources):
     words = [w for w in RISK_WORDS if w in text and w not in found]
     if not words:
         return []
+    text = EXTENSION.sub(" ", RISK_NOT_FOUND.sub(" ", text))
     left = SAFE_STOP.sub(" ", RISK_WARNING.sub(" ", text))
     if any(w in left for w in words) or RISK_LEFT.search(left):
         return words
     for sent in _sentences(text):
         rest = RISK_WARNING.sub(" ", sent)
-        if rest != sent and REST_WORDS.search(rest) and "쉼터" not in rest and "휴게소" not in rest:
+        if rest == sent:
+            continue
+        if NO_BAN.search(rest) or (REST_WORDS.search(rest) and "쉼터" not in rest and "휴게소" not in rest):
             return words
     return []
 
