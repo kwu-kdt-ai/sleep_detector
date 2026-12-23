@@ -789,13 +789,14 @@ flowchart LR
 | 일상어 질문에 법령 낱말 덧붙이기 | 정답률 66.7 ⇒ 96.7% (2차 88.9 ⇒ 97.2%) |
 | 문서 종류 구분 · 핵심 경로 법령만 | 법령 1위 4/6 ⇒ 6/6 |
 
-### RAG 문서 (`knowledge/` 11개)
+### RAG 문서 (`knowledge/` 12개)
 
 | 파일 | 내용 | 쓰는 곳 |
 | --- | --- | --- |
 | `law_road_traffic_act_art45.txt` | 도로교통법 제45조 — 과로 · 질병 · 약물 등 상태 운전 금지 (졸음운전 법적 근거) | 경고 안내 · 보고서 근거 (경고 경로 1순위) |
 | `law_road_traffic_act_art49.txt` | 도로교통법 제49조 — 운전 중 휴대전화 · 영상표시장치 | 핸즈프리 예외 (음성 퀴즈) |
 | `law_road_traffic_act_art154.txt` | 도로교통법 제154조 — 제45조 위반 30만원 이하 벌금 · 구류 | 규정 도우미 처벌 질문 |
+| `law_road_traffic_act_art64.txt` | 도로교통법 제64조 — 고속도로 정차 · 주차 금지 (갓길은 고장 등 부득이한 경우만 예외) | 갓길 질문 · 갓길 안내 차단 때 법령 근거 |
 | `law_road_traffic_decree_art29.txt` | 도로교통법 시행령 제29조 — 손으로 잡지 않고 쓰는 장치 | 핸즈프리 예외 |
 | `law_freight_transport_rule_art21.txt` | 화물자동차 운수사업법 시행규칙 제21조 — 휴게시간 보장 (2시간 ⇒ 15분) | 휴게 알림 · 관리자 보고서 |
 | `law_freight_transport_rule_art22.txt` | 같은 규칙 제22조 — 운전자 휴게 · 휴대전화 준수사항 | 휴게 알림 |
@@ -946,7 +947,7 @@ flowchart LR
 | `llm_service.py` | 장수연 | `interpret_situation` · `template_summary` | 숫자만 입력 (사진 X · 11/26) · 1 \~ 2문장 · 요약 속 숫자가 입력과 다르면 템플릿 교체 · 주 모델 1회 + 대체 모델 1회 |
 | `rag_service.py` | 장수연 | `search_regulations` · `search_by_text` | 처음 1번 색인 (호 단위 · gemini-embedding-2 · 3072차원) · 경고 = 제45조 고정 + 휴게 규정 2개 · 채팅 = 법령 / 일반 자료 구분 검색 · 실패 시 대표 규정 3개 |
 | `agent_service.py` | 박은비 | `generate_response` · `rule_response` · `drive_report_template` | 운행 종료 리포트 문장 (숫자 검사 · 실패 시 템플릿) · 도구 2개 (최근 졸음 기록 · 규정 검색) · 관리자 보고서 5칸 · 단계 바닥 = 천장 = 규칙 단계 (`AGENT_MAX_STEP_UP = 0`) |
-| `chat_service.py` | 장수연 | `hello` · `answer` | 근거 안에서만 답변 · 자료 밖 질문 안내 + 근거 카드 숨김 · 안전 검사 (근거에 없는 단위 숫자 · 위험한 정차 안내 차단, v2) · 짧은 후속 질문 = 직전 질문 결합 · 일상어 질문 법령 낱말 덧붙임 (`QUERY_WORDS`) · 법령 없으면 법령만 재검색 · 출처 번호 문장 끝만 · 20초 제한 |
+| `chat_service.py` | 장수연 | `hello` · `answer` | 근거 안에서만 답변 · 자료 밖 질문 안내 + 근거 카드 숨김 · 안전 검사 (근거에 없는 단위 숫자 · 위험한 정차 안내 차단, 막을 때 제64조 근거가 있으면 법령을 밝힌 안내, v2) · 짧은 후속 질문 = 직전 질문 결합 · 일상어 질문 법령 낱말 덧붙임 (`QUERY_WORDS`) · 법령 없으면 법령만 재검색 · 출처 번호 문장 끝만 · 20초 제한 |
 | `voice_quiz_service.py` | 장수연 | `make_quiz` · `check_answer` · `get_quiz` | 따라 말하기 출제 (`repeat_sentences.txt` 100문장) · 공백 · 문장부호 제거 후 유사도 채점 · 채점 문제 삭제 · 덧셈 코드 보존 (미사용) |
 | `route_distance_service.py` | 장수연 | `road_distances` · `available` | 카카오모빌리티 자동차 길찾기 · 여러 쉼터 동시 요청 (스레드) · 전체 시간 제한 · 같은 출발점 (약 100m) 결과 캐시 |
 | `mail_service.py` | 권덕윤 | `reserve` · `release` · `send_verification_code` · `send_mail` | 표준 `smtplib` · STARTTLS 필수 · 1분 간격 · 1시간 5번 · 하루 100통 · Railway 저가 요금제 SMTP 포트 차단 주의 |
@@ -1057,7 +1058,7 @@ sleep_detector_api/
 ├── schema/              요청 · 응답 형식 (Pydantic)
 ├── routers/             API (user · detect · quiz · event · chat · rest_area · admin)
 ├── services/            판정 · 단계 · 타이머 · AI · 퀴즈 · 메일 · 인증
-├── knowledge/           RAG 규정 문서 11개 · 퀴즈 문장 100개 · README.md (문서 목록 · 형식 규칙)
+├── knowledge/           RAG 규정 문서 12개 · 퀴즈 문장 100개 · README.md (문서 목록 · 형식 규칙)
 ├── ml_models/           eye_cnn_548.pt · face_landmarker.task · README.md (모델 목록)
 ├── static/              관리자 웹 (admin · 로그인 · 가입 · api.js)
 ├── uploads/             경고 · 프로필 사진 (GitHub 미포함)

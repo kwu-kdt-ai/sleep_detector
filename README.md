@@ -200,7 +200,7 @@ xychart-beta
 | 앱 시연 | 안드로이드 폰 + APK | 실제 앱 화면을 브라우저에서 실행하는 [웹 시연판](https://kwu-kdt-ai.github.io/sleep_detector/app/) · 1 \~ 3단계 경고 체험 | [#4](https://github.com/kwu-kdt-ai/sleep_detector/pull/4) |
 | 자동 검사 | 없음 | GitHub Actions로 x86 · ARM 서버 실행 · CNN 계산 · DB 연결 · 시연판 빌드 확인 | [#3](https://github.com/kwu-kdt-ai/sleep_detector/pull/3) · [#4](https://github.com/kwu-kdt-ai/sleep_detector/pull/4) |
 | 로그인 · 메일 | 팀 Firebase · 메일 설정 | 새 서버용 Firebase 프로젝트 · 허용 주소 · 인증 메일 연결 | 서버 설정 |
-| 규정 도우미 | 자료 밖 질문에 일반 상식으로 답한 오답 2개 (졸음쉼터 간격 숫자 · 고속도로 갓길 정차) | 근거에 없는 단위 숫자 · 위험한 정차 안내를 막고 휴게소 · 졸음쉼터 안내로 대체 | [#16](https://github.com/kwu-kdt-ai/sleep_detector/pull/16) |
+| 규정 도우미 | 자료 밖 질문에 일반 상식으로 답한 오답 2개 (졸음쉼터 간격 숫자 · 고속도로 갓길 정차) | 근거에 없는 단위 숫자 · 위험한 정차 안내를 막고 휴게소 · 졸음쉼터 안내로 대체 · 갓길 질문에 도로교통법 제64조(고속도로 정차 금지) 근거 | [#16](https://github.com/kwu-kdt-ai/sleep_detector/pull/16) · [#17](https://github.com/kwu-kdt-ai/sleep_detector/pull/17) |
 | 관리자 웹 | 가입 화면 입력 칸 테두리 잘림 | 컴퓨터 · 휴대폰 너비에서 온전히 표시 | [#7](https://github.com/kwu-kdt-ai/sleep_detector/pull/7) |
 | 릴리스 | 제출 zip 6개 | 설치 파일(`v1.1`)과 [최종 제출본](https://github.com/kwu-kdt-ai/sleep_detector/releases/tag/v1.1-submission) 분리 · SHA-256 확인값 | [릴리스](https://github.com/kwu-kdt-ai/sleep_detector/releases) |
 
@@ -979,6 +979,6 @@ sleep_detector/
 | [`sleep_detector_app/README.md`](sleep_detector_app/README.md) | 실행 환경 · 화면 · 단계별 경고 · 눈 판정 · 서버 통신 · 음성 · 코드 구성 |
 | [`notebooks/README.md`](notebooks/README.md) | CNN 학습 · 실험 · KPI 노트북 · AI-Hub 데이터 준비 · 졸음쉼터 데이터 |
 | `sleep_detector_api/ml_models/README.md` | 서버 모델 파일 · 담당 · 사용 여부 |
-| `sleep_detector_api/knowledge/README.md` | RAG 문서 11개 · 형식 규칙 · 이용 조건 |
+| `sleep_detector_api/knowledge/README.md` | RAG 문서 12개 · 형식 규칙 · 이용 조건 |
 
 > `.env` · `kaggle.json` · `google-services.json` · `uploads/` (얼굴 사진) · 팀 촬영 사진 · 학습 데이터 · 자른 눈 묶음 (`*.npz`) = 보안 · 데이터 이용 약관 (AI-Hub 데이터 재배포 금지) 문제로 GitHub 미업로드
