@@ -55,6 +55,10 @@ UNSUPPORTED_ANSWER = "답에 자료로 확인되지 않는 숫자가 있어서, 
 SAFE_REST_ANSWER = "그 방법은 제가 가진 자료로 확인되지 않아 안내하기 어려워요. 졸음이 오면 가까운 휴게소나 졸음쉼터에 들어가 쉬어 주세요."
 # 근거에 없으면 막는 말 — 기사가 그대로 따르면 위험한 정차 안내 (knowledge/ 11개 문서에는 하나도 없음, 12/23 확인)
 RISK_WORDS = ("갓길", "길가", "길 옆", "길옆", "도로변", "비상등", "차로에 세", "차로에 정차", "도로 위에 세", "도로에 세워")
+# (12/23 리뷰) 위험 낱말이 '경고' 로만 쓰인 문장은 통과 ("갓길에 세우지 마세요" · "갓길 정차는 위험해요")
+#   경고 표현이 있고 허용 표현이 없을 때만 경고로 봄 — 둘 다 있으면 ("위험하지만 세워도 돼요") 막음
+RISK_WARNING = re.compile(r"(?:세우|정차하|멈추|주차하|서|쉬)지\s*(?:마|말)|하지\s*(?:마|말)|금지|안\s*(?:돼|됩|되)|하면\s*안|위험|피해|삼가|절대")
+RISK_PERMIT = re.compile(r"세워도|세우고|세우세요|세워\s*(?:두|놓|주)|정차해도|정차하고|정차하세요|정차해\s*주|멈춰도|멈추고|멈추세요|쉬어도|괜찮(?!지\s*않)|켜고")
 UNIT = (r"(킬로미터|km|㎞|미터|시간|분|초|개월|일|주|년|회|번|퍼센트|%|만원|원|톤|명|건|m)(?![a-zA-Z])")
 UNIT_NUMBER = re.compile(r"(\d+(?:\.\d+)?)\s*" + UNIT)
 UNIT_RANGE = re.compile(r"(\d+(?:\.\d+)?)\s*(?:~|∼|〜|-|–|에서)\s*(\d+(?:\.\d+)?)\s*" + UNIT)
@@ -192,9 +196,14 @@ def _unsupported_units(text, question, sources):
 
 
 def _unsupported_risk(text, sources):
-    """근거에 없는데 답에 나온 위험한 정차 안내 낱말"""
+    """근거에 없는데 답에 나온 위험한 정차 안내 낱말. 경고로만 쓰인 문장 ("갓길에 세우지 마세요") 은 빼고 봄"""
     found = " ".join(s["content"] for s in sources)
-    return [w for w in RISK_WORDS if w in text and w not in found]
+    risky = []
+    for sent in _sentences(text):
+        if RISK_WARNING.search(sent) and not RISK_PERMIT.search(sent):
+            continue
+        risky += [w for w in RISK_WORDS if w in sent and w not in found and w not in risky]
+    return risky
 
 
 def _rest_sources(sources):
