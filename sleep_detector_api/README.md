@@ -946,7 +946,7 @@ flowchart LR
 | `llm_service.py` | 장수연 | `interpret_situation` · `template_summary` | 숫자만 입력 (사진 X · 11/26) · 1 \~ 2문장 · 요약 속 숫자가 입력과 다르면 템플릿 교체 · 주 모델 1회 + 대체 모델 1회 |
 | `rag_service.py` | 장수연 | `search_regulations` · `search_by_text` | 처음 1번 색인 (호 단위 · gemini-embedding-2 · 3072차원) · 경고 = 제45조 고정 + 휴게 규정 2개 · 채팅 = 법령 / 일반 자료 구분 검색 · 실패 시 대표 규정 3개 |
 | `agent_service.py` | 박은비 | `generate_response` · `rule_response` · `drive_report_template` | 운행 종료 리포트 문장 (숫자 검사 · 실패 시 템플릿) · 도구 2개 (최근 졸음 기록 · 규정 검색) · 관리자 보고서 5칸 · 단계 바닥 = 천장 = 규칙 단계 (`AGENT_MAX_STEP_UP = 0`) |
-| `chat_service.py` | 장수연 | `hello` · `answer` | 근거 안에서만 답변 · 자료 밖 질문 안내 + 근거 카드 숨김 · 짧은 후속 질문 = 직전 질문 결합 · 일상어 질문 법령 낱말 덧붙임 (`QUERY_WORDS`) · 법령 없으면 법령만 재검색 · 출처 번호 문장 끝만 · 20초 제한 |
+| `chat_service.py` | 장수연 | `hello` · `answer` | 근거 안에서만 답변 · 자료 밖 질문 안내 + 근거 카드 숨김 · 안전 검사 (근거에 없는 단위 숫자 · 위험한 정차 안내 차단, v2) · 짧은 후속 질문 = 직전 질문 결합 · 일상어 질문 법령 낱말 덧붙임 (`QUERY_WORDS`) · 법령 없으면 법령만 재검색 · 출처 번호 문장 끝만 · 20초 제한 |
 | `voice_quiz_service.py` | 장수연 | `make_quiz` · `check_answer` · `get_quiz` | 따라 말하기 출제 (`repeat_sentences.txt` 100문장) · 공백 · 문장부호 제거 후 유사도 채점 · 채점 문제 삭제 · 덧셈 코드 보존 (미사용) |
 | `route_distance_service.py` | 장수연 | `road_distances` · `available` | 카카오모빌리티 자동차 길찾기 · 여러 쉼터 동시 요청 (스레드) · 전체 시간 제한 · 같은 출발점 (약 100m) 결과 캐시 |
 | `mail_service.py` | 권덕윤 | `reserve` · `release` · `send_verification_code` · `send_mail` | 표준 `smtplib` · STARTTLS 필수 · 1분 간격 · 1시간 5번 · 하루 100통 · Railway 저가 요금제 SMTP 포트 차단 주의 |
@@ -999,6 +999,7 @@ flowchart LR
 | `tools/send_test_mail.py` | SMTP 메일 발송 시험 |
 | `tools/kpi3_scenarios.py` | KPI 3️⃣ 단계 전환 시나리오 자동 시험 (임시 SQLite · 가짜 AI) |
 | `tools/kpi4_rag.py` | KPI 4️⃣ RAG 효과 비교 (질문 CSV는 드라이브) |
+| `tools/kpi4_safety.py` | 규정 도우미 안전 검사 시험 (같은 AI 답에 고치기 전 · 후 검사 적용 · AI 없는 selftest) |
 | `tools/stt_score.py` | KPI 5️⃣ STT 채점 |
 | `tools/check_cnn.py` · `webcam_eye_cnn.py` | CNN 모델 확인 · 웹캠 실시간 확인 |
 | `tools/eye_replay.py` · `kpi_frames.py` · `phone_drive_wandb.py` | 영상 재생 · 프레임 정리 (앱 카메라 크기 640×480) · 시연 폰 운행 W&B 기록 |

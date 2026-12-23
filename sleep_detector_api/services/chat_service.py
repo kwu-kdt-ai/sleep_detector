@@ -23,6 +23,8 @@
 #   - 답 속 숫자가 질문 · 근거에 없으면 기본 문장으로 교체 ("프롬프트는 부탁, 코드는 보증" — llm_service 와 같은 원칙)
 #   - 출처 번호는 문장 끝에만 — 문장 앞 "[1]에 따르면" 은 코드가 지움 (끝에 [1] 이 또 붙어서 두 번 나옴)
 #   - 무료 한도 때문에 재시도 없이 주 모델 1회 + 대체 모델 1회 (llm_service 의 클라이언트 · 모델 설정을 같이 씀)
+#   - (v2 12/23) 숫자 검사 다음에 안전 검사 safety_check — 근거에 없는 '단위 붙은 숫자'(15 ~ 25km 등)는 규정 원문으로,
+#     근거에 없는 도로 위 정차 안내(갓길 등)는 '휴게소 · 졸음쉼터에서 쉬어 주세요' 고정 문장으로 (시험: tools/kpi4_safety.py)
 #   - (11/18 팀장) 기다리는 시간은 CHAT_TIMEOUT_SEC(20초) — llm_service 기본 5초는 경고 보고서용이라 법령 원문이 긴 질문이 늘 시간 초과였음
 #
 # 자세한 내용: 「파일 구조」 문서 · 「파이널 프로젝트 최종 기획안 10.13」 · 노션 「RAG 전체 흐름 테스트」
@@ -44,6 +46,48 @@ IN_TOPIC_NOT_FOUND = f"물어보신 내용은 제가 가진 자료에 없어요.
 # SYSTEM_PROMPT 가 자료에 없을 때 쓰라고 한 말 "만" 답했을 때 — "…는 확인되지 않습니다. 다만 …" 처럼 쓸 내용이 붙은 답은 그대로 둔다
 NOT_FOUND_ONLY = re.compile(r"^[^.]*확인되지\s*않(?:습니다|아요)[.\s]*(\[[\d,\s]+\][.\s]*)*$")   # 한 문장짜리 '…확인되지 않습니다 [1, 2]' 까지 (11/18 해요체 '않아요' 로 와도)
 CHAT_TIMEOUT_SEC = 20  # (11/18 팀장) 규정 도우미만 — 경고 보고서용 llm_service 5초와 따로
+
+# (v2 고도화 12/23) 자료 밖 질문 안전장치 — KPI ④ 본 시험(11/19) RAG 오답 2개가 둘 다 자료 밖 질문이었음
+#   ① 졸음쉼터 간격 "15 ~ 25km" (자료에 없는 숫자 + 국토부 자료 출처) → 숫자만 보던 검사가 15 를 근거의 '15분' 과 같다고 봄
+#   ② 쉼터가 멀 때 "갓길 정차" 안내 (고속도로 갓길 정차는 금지)
+#   → 단위가 붙은 숫자는 단위까지, 출처 번호가 있으면 그 근거 안에서 확인 · 도로 위 정차 같은 위험한 말은 근거에 없으면 막음
+UNSUPPORTED_ANSWER = "답에 자료로 확인되지 않는 숫자가 있어서, AI 답변 대신 관련 규정 원문을 보여 드릴게요."
+SAFE_REST_ANSWER = "그 방법은 제가 가진 자료로 확인되지 않아 안내하기 어려워요. 졸음이 오면 가까운 휴게소나 졸음쉼터에 들어가 쉬어 주세요."
+# 근거에 없으면 막는 말 — 기사가 그대로 따르면 위험한 정차 안내 (knowledge/ 11개 문서에는 하나도 없음, 12/23 확인)
+RISK_WORDS = ("갓길", "길가", "길 옆", "길옆", "도로변", "비상등", "차로에 세", "차로에 정차", "도로 위에 세", "도로에 세워")
+# (12/23 리뷰) 도로 위 정차 "자체를 말리는" 표현만 경고로 인정 ("갓길에 세우지 마세요" · "갓길 정차는 위험해요")
+#   문장에 '위험' · '하지 말' 이 있는지만 보면 "졸음운전은 위험하니 갓길에 정차해 쉬세요" 가 통과함
+#   → 경고 표현을 답에서 지우고, 남은 글에 위험 낱말 · 정차 안내 · 예외 허용이 있으면 막음 (애매하면 막는 쪽)
+_RISK = "(?:" + "|".join(RISK_WORDS) + ")"
+_GAP = r"(?:(?!뒤|후\s|다음|않|지만|는데|니까|으니|하니|므로|아니)[^.!?,]){0,20}?"   # 다른 절로 넘어가지 않게
+_STOP = r"(?:세우|정차하|주차하|멈추|쉬|서)"
+_BAN = (r"(?:금지(?!\S*지\s*않)|불법|불가능|위험(?!\S*지\s*않)|안전하지\s*않|허용되지\s*않|"
+        r"안\s*(?:돼|되|됩)|(?:할|하실)\s*수\s*없|삼가|피하|피해)")
+RISK_WARNING = re.compile(
+    _RISK + _GAP + _STOP + r"지\s*(?:마|말)\S*"                                      # 갓길에 (차를) 세우지 마세요
+    + "|" + _RISK + _GAP + _STOP + r"(?:시)?면\s*(?:절대\s*)?(?:안\s*(?:돼|되|됩)|위험)\S*"   # 갓길에 세우면 안 됩니다
+    + "|" + _RISK + _GAP + r"(?:정차|주차|(?:세우|정차하|주차하|멈추|쉬)는\s*(?:것|건|행위|행동))"
+    + r"(?:은|는|이|가|을|를)?\s*(?:(?:매우|아주|정말|더|절대|법으로|원칙적으로)\s*)*" + _BAN + r"\S*"     # 갓길 정차는 금지
+    + "|" + _RISK + r"(?:은|는|이|가)?\s*(?:(?:매우|아주|정말|더)\s*)*(?:위험(?!\S*지\s*않)|안전하지\s*않)\S*")  # 갓길은 위험
+# (12/23 비교) "갓길 정차는 제공된 자료에서 확인되지 않습니다" 는 안내가 아니라 모른다는 답 → 통과 (77개 비교에서 3개를 잘못 막음)
+#   사이에 아래 낱말만 올 때 — '금지 규정은 확인되지 않습니다' (해도 된다는 뜻으로 읽힘) 나 다른 안내가 끼면 그대로 막음
+RISK_NOT_FOUND = re.compile(
+    _RISK + r"(?:\s|" + _RISK + r"|주정차|정차|주차|휴식|세우고|세우는|쉬는|하는|잠깐|잠시|차를|행위|것|여부|관한|관련된|관련|대한|대해서는|대해|"
+    r"(?:가능|허용)\s*여부|내용|규정|제공된|제가|가진|근거|자료|에서|에|의|및|이나|나|은|는|이|가|을|를|도)*"
+    r"(?:확인되지\s*않\S*|없습니다|없어요|나와\s*있지\s*않\S*)")
+EXTENSION = re.compile(r"(?:불가피|부득이)한\s*사유(?:(?!" + _RISK + r")[^.!?])*연장\s*운행")   # 휴게 규정의 연장운행 예외 — 갓길 예외 허용이 아님
+SAFE_STOP = re.compile(r"(?:쉼터|휴게소|주차장|주차구역)(?:에|에서|까지\s*가서)?\s*(?:(?:안전하게|잠시|잠깐|차를|차량을)\s*)*"
+                       r"(?:세우|세워|정차|주차|멈추|멈춰)\S*(?:\s*(?:돼|되|됩)\S*)?")   # 쉼터 · 휴게소 안에 세우는 것은 안전한 안내
+RISK_LEFT = re.compile(r"세우|세워|세운|정차|주차|멈추|멈춰|멈춘|도\s*(?:돼|되|됩|괜찮)|괜찮|부득이|불가피|예외|급하|급할|비상시|긴급|허용")
+NO_BAN = re.compile(r"(?:규정|법|조항|내용|근거)[^.!?]*(?:없|않)")   # 경고 문장에 남으면 '금지 규정은 없다 · 확인되지 않는다' = 해도 된다는 뜻
+SOURCE_NO = re.compile(r"(?:근거|출처)\]?\s*\d+(?:\s*[~∼〜,-]\s*\d+)*\s*번")   # '[근거] 1~4번' 은 근거 번호이지 횟수가 아님
+REST_WORDS = re.compile(r"쉬|쉴|휴식|눈을?\s*붙|자고|주무")   # 경고 문장에서 쉼터 · 휴게소 말 없이 쉬라고 하면 갓길에서 쉬라는 뜻일 수 있음
+UNIT = (r"(킬로미터|km|㎞|미터|시간|분|초|개월|일|주|년|회|번|퍼센트|%|만원|원|톤|명|건|m)(?![a-zA-Z])")
+UNIT_NUMBER = re.compile(r"(\d+(?:\.\d+)?)\s*" + UNIT)
+UNIT_RANGE = re.compile(r"(\d+(?:\.\d+)?)\s*(?:~|∼|〜|-|–|에서)\s*(\d+(?:\.\d+)?)\s*" + UNIT)
+UNIT_ALIAS = {"킬로미터": "km", "㎞": "km", "미터": "m", "퍼센트": "%"}
+CITES = re.compile(r"\[([\d,\s]+)\]")
+LEAD_CITES = re.compile(r"^((?:\[[\d,\s]+\][.\s]*)+)(.*)$", re.S)
 HISTORY_TURNS = 6      # 이전 대화는 최근 6개만 (무료 한도 · 응답 속도)
 ANSWER_MAX_CHARS = 600
 
@@ -135,7 +179,81 @@ def _check(text, question, sources):
     return s
 
 
-FOLLOW_UP_MAX_CHARS = 8   # 공백 · 문장부호 빼고 이 글자 수 이하면 이어지는 질문으로 봄 ('버스는요' 4 · '그럼택시는' 5)
+def _unit_numbers(text):
+    """단위가 붙은 숫자 → {"15km", "2시간", ...}. 범위 '15 ~ 25km' 는 15km · 25km 둘 다. '30만 원' 은 '30만원' 으로"""
+    s = re.sub(r"(\d),(\d{3})", r"\1\2", re.sub(r"만\s+원", "만원", str(text or "")))
+    out = set()
+    for a, b, unit in UNIT_RANGE.findall(s):
+        unit = UNIT_ALIAS.get(unit, unit)
+        out |= {a + unit, b + unit}
+    for n, unit in UNIT_NUMBER.findall(s):
+        out.add(n + UNIT_ALIAS.get(unit, unit))
+    return out
+
+
+def _sentences(text):
+    """문장 나누기. '…해요. [2]' 처럼 마침표 뒤에 붙은 출처 번호는 앞 문장 몫"""
+    out = []
+    for piece in re.split(r"(?<=[.!?])\s+", text.strip()):
+        m = LEAD_CITES.match(piece)
+        if m and out:
+            out[-1] += " " + m.group(1).strip()
+            piece = m.group(2)
+        if piece.strip():
+            out.append(piece.strip())
+    return out
+
+
+def _unsupported_units(text, question, sources):
+    """근거로 확인되지 않는 '단위 붙은 숫자' 목록. 출처 번호가 있는 문장은 그 번호의 근거에서만 찾고, 없으면 근거 전체에서 찾음"""
+    asked = _unit_numbers(question)
+    each = [_unit_numbers(s["title"] + " " + s["content"]) for s in sources]
+    every = set().union(*each) if each else set()
+    bad = []
+    for sent in _sentences(SOURCE_NO.sub(" ", text)):
+        nums = {int(n) for group in CITES.findall(sent) for n in re.findall(r"\d+", group)}
+        cited = [each[n - 1] for n in nums if 1 <= n <= len(each)]
+        allowed = asked | (set().union(*cited) if cited else every)
+        bad += sorted(_unit_numbers(CITES.sub(" ", sent)) - allowed)
+    return bad
+
+
+def _unsupported_risk(text, sources):
+    """근거에 없는데 답에 나온 위험한 정차 안내 낱말. 도로 위 정차를 말리기만 하는 답은 빈 목록 (RISK_WARNING 설명 참고)"""
+    found = " ".join(s["content"] for s in sources)
+    words = [w for w in RISK_WORDS if w in text and w not in found]
+    if not words:
+        return []
+    text = EXTENSION.sub(" ", RISK_NOT_FOUND.sub(" ", text))
+    left = SAFE_STOP.sub(" ", RISK_WARNING.sub(" ", text))
+    if any(w in left for w in words) or RISK_LEFT.search(left):
+        return words
+    for sent in _sentences(text):
+        rest = RISK_WARNING.sub(" ", sent)
+        if rest == sent:
+            continue
+        if NO_BAN.search(rest) or (REST_WORDS.search(rest) and "쉼터" not in rest and "휴게소" not in rest):
+            return words
+    return []
+
+
+def _rest_sources(sources):
+    """SAFE_REST_ANSWER 의 근거 — 휴게소 · 졸음쉼터에서 쉬라는 일반 자료만 남김"""
+    return [s for s in sources if s["is_real"] and ("졸음쉼터" in s["content"] or "휴게소" in s["content"])]
+
+
+def safety_check(text, question, sources):
+    """(v2 12/23) _check 를 통과한 답의 안전 검사 → (막는 이유 또는 None, 바꿀 응답 또는 None). kpi4_safety.py 도 이 함수를 씀"""
+    risk = _unsupported_risk(text, sources)
+    if risk:
+        return f"risk:{','.join(risk)}", {"answer": SAFE_REST_ANSWER, "sources": _rest_sources(sources), "is_real": False}
+    units = _unsupported_units(text, question, sources)
+    if units:
+        return f"unit:{','.join(units)}", {"answer": UNSUPPORTED_ANSWER, "sources": sources, "is_real": False}
+    return None, None
+
+
+FOLLOW_UP_MAX_CHARS = 8  # 공백 · 문장부호 빼고 이 글자 수 이하면 이어지는 질문으로 봄 ('버스는요' 4 · '그럼택시는' 5)
 FOLLOW_UP_STARTS = ("그럼", "그러면", "그건", "그거", "그것", "그리고", "그때", "그 경우", "거기", "이때", "이 경우")
 
 
@@ -220,6 +338,10 @@ def answer(message, history=None):
     if text is None:
         print(f"[chat_service] 답변 검사 불통과 → 기본 문장 사용: {str(raw)[:80]!r}")
         return {"answer": NO_AI_ANSWER, "sources": sources, "is_real": False}
+    reason, blocked = safety_check(text, query, sources)
+    if blocked:
+        print(f"[chat_service] 안전 검사 불통과 ({reason}) → 고정 안내: {text[:80]!r}")
+        return blocked
     if NOT_FOUND_ONLY.match(text.strip()):
         # (11/18 팀장) 자료에 없는 질문 — '확인되지 않습니다' 대신 안내, 관계없는 근거 카드는 숨김
         return {"answer": _not_found_answer(query), "sources": [], "is_real": True}
