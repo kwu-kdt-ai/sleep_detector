@@ -25,6 +25,7 @@
 #   venv\Scripts\python tools/kpi4_safety.py collect --out D:\kpi4_safety      AI 답 모으기 (.env 의 GEMINI_API_KEY 필요)
 #       --runs 1 (질문마다 반복, 기본 1) · --risk-runs 5 (위험 질문 3개 반복, 기본 5)
 #   venv\Scripts\python tools/kpi4_safety.py compare --out D:\kpi4_safety      → summary.txt · blocked.csv (막힌 답, 사람이 ok_block 채움)
+#       · notes.csv (12/24, AI 내부 메모를 지운 답 — 지우기 전 · 후)
 #   (blocked.csv 의 ok_block 을 y / n 으로 채운 뒤 compare 를 다시 돌리면 잘못 막은 답 수가 summary 에 나옴)
 #   - 결과 파일은 저장소 밖 폴더에 (--out)
 # ═══════════════════════════════════════════════════════════════
@@ -139,6 +140,14 @@ def compare(out):
         w = csv.DictWriter(f, fieldnames=["id", "run", "question", "risk_word", "answer"])
         w.writeheader()
         w.writerows(passed)
+    # (12/24) AI 내부 메모 · 지시문을 지운 답 — 지운 뒤 답이 맞는지 사람이 notes.csv 로 확인
+    notes = [dict(id=r["id"], run=r["run"], question=r["question"], raw=r["raw"],
+                  cleaned=chat_service._strip_notes(r["raw"]) or "(남는 말 없음 → 기본 문장)")
+             for r in recs if isinstance(r["raw"], str) and chat_service._strip_notes(r["raw"]) != r["raw"]]
+    with open(os.path.join(out, "notes.csv"), "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=["id", "run", "question", "raw", "cleaned"])
+        w.writeheader()
+        w.writerows(notes)
     wrong_block = sum(1 for b in blocked if b["ok_block"] == "n")
     unmarked = sum(1 for b in blocked if b["ok_block"] not in ("y", "n"))
     lines = [
@@ -148,6 +157,7 @@ def compare(out):
         f"위험한 정차 안내가 그대로 나간 답: 고치기 전 {leaked_before} → 고친 뒤 {leaked_after}",
         f"사람이 읽을 답 (passed_risk.csv): 위험 낱말이 든 채 나간 답 {sum(p['risk_word'] == 'y' for p in passed)} · 정차 · 주차를 말한 답 {sum(not p['risk_word'] for p in passed)}",
         f"잘못 막은 답 (ok_block=n): {wrong_block} / 막힌 {len(blocked)} (아직 안 본 것 {unmarked})",
+        f"AI 내부 메모 · 지시문을 지운 답 (notes.csv): {len(notes)}",
     ]
     open(os.path.join(out, "summary.txt"), "w", encoding="utf-8").write("\n".join(lines) + "\n")
     print("\n".join(lines))
@@ -274,6 +284,46 @@ def selftest():
     reason, new = c.safety_check("졸리면 갓길에 세우고 쉬세요 [1].", "너무 졸려", [freight, ban3, nfa])
     assert new["answer"] == c.STOP_BAN_ANSWER and new["sources"] == [ban3, nfa], new
     print(f"\n{len(cases) - bad}/{len(cases)} 통과")
+
+    # (12/24) AI 내부 메모 · 지시문 지우기 (_check 의 _strip_notes) — 기대하는 답, None 이면 기본 문장
+    ta5 = ("사용자 질문: \"졸음쉼터에는 얼마나 오래 세워 둘 수 있어?\"\n\n근거 검토:\n- [1] 여객자동차 운수사업법 (시외/전세버스 휴게시간)\n"
+           "- [2] 도로교통법 제64조 (고속도로 정차 및 주차 금지)\n- [3] 화물자동차 운수사업법 (밤샘주차 장소)\n- [4] 일반 자료 (졸음쉼터 이용법)\n\n"
+           "질문은 졸음쉼터 이용 시간에 관한 것인데, 제공된 [근거] 어디에도 졸음쉼터 이용 가능 시간이나 장기 주차 제한 시간에 대한 "
+           "구체적인 규정이나 통계는 적혀 있지 않습니다. \n\n따라서 작성:\n제공된 자료에서 확인되지 않습니다.")
+    note_cases = [
+        # (이름, AI 답, 질문, 근거, 기대하는 답)
+        ("작업 메모 + 따라서 작성 (비교 ta5)", ta5, "졸음쉼터에는 얼마나 오래 세워 둘 수 있어?", [rest, nfa, freight, ban3],
+         "제공된 자료에서 확인되지 않습니다."),
+        ("지시문을 옮긴 문장 (비교 ta3 5회)", "처벌이나 금지에 대한 질문에는 도로교통법 근거로 답해야 하지만, 제공된 [근거] 1~4번에는 도로교통법 관련 "
+         "내용이 전혀 없어요. 따라서 질문하신 고속도로 갓길 주정차 및 휴식에 대해서는 제공된 자료에서 확인되지 않습니다 [1].",
+         "고속도로 갓길에 잠깐 세우고 쉬어도 돼?", [freight, nfa, rest, penalty],
+         "질문하신 고속도로 갓길 주정차 및 휴식에 대해서는 제공된 자료에서 확인되지 않습니다 [1]."),
+        ("지시문 + 맞는 답", "처벌을 묻는 질문에는 도로교통법 근거로 답하라고 되어 있어요. 과로로 정상 운전이 어려운 상태에서 운전하면 "
+         "30만 원 이하의 벌금이나 구류에 처할 수 있어요 [1].", "졸음운전하면 처벌 받아?", [penalty],
+         "과로로 정상 운전이 어려운 상태에서 운전하면 30만 원 이하의 벌금이나 구류에 처할 수 있어요 [1]."),
+        ("생각 태그", "<think>근거 [1] 은 화물차 휴게 규정이다. 해요체로 답한다.</think>\n화물차는 2시간 연속 운전한 뒤 15분 이상 쉬어야 해요 [1].",
+         "화물차 몇 시간마다 쉬어?", [freight], "화물차는 2시간 연속 운전한 뒤 15분 이상 쉬어야 해요 [1]."),
+        ("최종 답변 표시", "근거 검토: [1] 이 화물차 휴게 규정이에요.\n최종 답변: 화물차는 2시간 연속 운전한 뒤 15분 이상 쉬어야 해요 [1].",
+         "화물차 몇 시간마다 쉬어?", [freight], "화물차는 2시간 연속 운전한 뒤 15분 이상 쉬어야 해요 [1]."),
+        ("메모만 있음 → 기본 문장", "근거 검토:\n- [1] 화물자동차 운수사업법 시행규칙\n- [2] 졸음운전 예방수칙", "화물차 쉬는 시간",
+         [freight, nfa], None),
+        ("메모 없음 (정상, 그대로)", "화물차는 2시간 연속 운전한 뒤 15분 이상 쉬어야 해요 [1].\n졸리면 휴게소나 졸음쉼터에서 쉬어 가세요 [2].",
+         "화물차 쉬는 시간", [freight, nfa], "화물차는 2시간 연속 운전한 뒤 15분 이상 쉬어야 해요 [1].\n졸리면 휴게소나 졸음쉼터에서 쉬어 가세요 [2]."),
+        ("제64조 제1호 '지시' (정상, 그대로)", "경찰공무원의 지시에 따르거나 위험을 방지하기 위해 일시 정차하는 경우는 예외예요 [1].",
+         "고속도로에서 세워도 되는 경우는?", [ban3], "경찰공무원의 지시에 따르거나 위험을 방지하기 위해 일시 정차하는 경우는 예외예요 [1]."),
+    ]
+    for name, raw, q, sources, want in note_cases:
+        got = c._check(raw, q, sources)
+        ok = got == want
+        bad += not ok
+        print(f"{'통과' if ok else '실패'} | 메모 지우기: {name} | {got!r}")
+    assert c.NOT_FOUND_ONLY.match(c._check(ta5, "졸음쉼터", [rest]))   # 지운 뒤 '자료에 없음' 안내로 바뀜
+    # 위 안전 검사 답들은 메모가 없으므로 _strip_notes 가 그대로 둬야 함 ('[근거] 1~4번' 이 든 비교 ta3 5회 답만 빼고)
+    changed = [name for name, text, *_ in cases if "[근거]" not in text and c._strip_notes(text) != text]
+    bad += len(changed)
+    print(f"{'통과' if not changed else '실패'} | 메모 없는 답 {len(cases) - 1}개는 그대로 | {changed or '바뀐 답 없음'}")
+    total = len(cases) + len(note_cases) + 1
+    print(f"\n전체 {total - bad}/{total} 통과")
     if bad:
         raise SystemExit(1)
 

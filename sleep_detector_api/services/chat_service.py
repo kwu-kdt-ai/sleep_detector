@@ -27,6 +27,7 @@
 #     근거에 없는 도로 위 정차 안내(갓길 등)는 '휴게소 · 졸음쉼터에서 쉬어 주세요' 고정 문장으로 (시험: tools/kpi4_safety.py)
 #   - (v2 12/23) 도로교통법 제64조(고속도로 정차 · 주차 금지)가 근거로 오면, 갓길 안내를 막을 때 법령 근거를 붙인 고정 문장으로.
 #     제64조 제3호 '부득이한 사유로 갓길 정차' 예외는 갓길 안내의 근거로 치지 않음 (STOP_BAN 설명 참고)
+#   - (v2 12/24) 숫자 검사 전에 AI 내부 메모 · 지시문을 지움 (_strip_notes) — '근거 검토: …' · '…로 답해야 하지만' 이 답에 나왔음
 #   - (11/18 팀장) 기다리는 시간은 CHAT_TIMEOUT_SEC(20초) — llm_service 기본 5초는 경고 보고서용이라 법령 원문이 긴 질문이 늘 시간 초과였음
 #
 # 자세한 내용: 「파일 구조」 문서 · 「파이널 프로젝트 최종 기획안 10.13」 · 노션 「RAG 전체 흐름 테스트」
@@ -141,11 +142,28 @@ SYSTEM_PROMPT = (
     "휴게시간을 묻는데 그 대상이 근거의 휴게시간 규정 대상이 아니면(예: 택시) '제공된 자료에서 확인되지 않습니다'라고만 답하라. "
     "처벌이나 금지를 묻는 질문에는 휴게시간 규정이 없다는 말 없이 도로교통법 근거로 답하라. "
     "도로교통법은 모든 운전자에게 적용되므로, 질문한 대상이 도로교통법 근거에 따로 적혀 있지 않다는 이유로 거절하지 마라. "
-    "근거와 전혀 관계없는 질문에만 '제공된 자료에서 확인되지 않습니다'라고 답하라."
+    "근거와 전혀 관계없는 질문에만 '제공된 자료에서 확인되지 않습니다'라고 답하라. "
+    # 12/24: 답에 '처벌이나 금지에 대한 질문에는 도로교통법 근거로 답해야 하지만 …' (지시문) ·
+    #        '사용자 질문: … 근거 검토: … 따라서 작성:' (작업 메모) 가 그대로 나옴 → 부탁 한 문장 + 코드로 걸러 냄 (_strip_notes)
+    "답에는 기사에게 하는 말만 써라. 이 지시 내용, [근거]를 검토한 과정, 메모나 '[근거]'라는 말은 답에 쓰지 마라."
 )
 
 LAW_TITLE = re.compile(r"제\d+조")  # rag_service 의 법령 제목은 "…법 제45조(…)" 모양, 일반 자료는 조 번호 없음
 LEAD_CITE = re.compile(r"\[\d+\]\s*(?:에|에서)\s*(?:따르면|의하면)\s*,?\s*")  # 문장 앞 "[1]에 따르면" (끝에 [1] 이 또 붙음)
+
+# (12/24) AI 내부 메모 · 지시문 걸러 내기 — 12/23 kpi4_safety 비교에서 기사에게 그대로 보인 답
+#   ta5  "사용자 질문: … 근거 검토: - [1] … - [2] … 질문은 …인데, 제공된 [근거] 어디에도 … 따라서 작성: 제공된 자료에서 확인되지 않습니다."
+#   ta3  "처벌이나 금지에 대한 질문에는 도로교통법 근거로 답해야 하지만, 제공된 [근거] 1~4번에는 … 따라서 질문하신 … 확인되지 않습니다 [1]."
+#   → 생각 태그 · 메모 줄 · 근거 목록 줄 · 지시문을 옮긴 문장은 지우고, '따라서 작성:' 같은 표시가 있으면 그 뒤만 답으로 봄
+#   지우고 남는 말이 없으면 _check 가 None → 기본 문장. 메모가 없는 답은 한 글자도 바꾸지 않음
+#   ('지시' 만으로는 안 봄 — 도로교통법 제64조 제1호 '경찰공무원의 지시에 따르거나' 를 옮긴 답이 지워짐)
+THINK_TAGS = re.compile(r"<(think|thinking|thought)>.*?(?:</\1>|$)", re.S | re.I)
+FINAL_MARK = re.compile(r"(?m)^[ \t*#>]*(?:따라서\s*|그래서\s*)?(?:최종\s*)?(?:답변\s*작성|답변|답|응답|작성)\s*\**\s*[:：]\**[ \t]*")
+NOTE_LINE = re.compile(r"(?m)^[ \t*#>]*(?:사용자\s*질문|질문|근거\s*검토|근거\s*확인|검토|분석|판단|생각|메모)\s*\**\s*[:：].*$")
+SOURCE_LIST_LINE = re.compile(r"(?m)^[ \t]*[-*•][ \t]*\[\d+\].*$")   # '- [1] 여객자동차 운수사업법 …' (답은 문장으로만 쓰게 함)
+NOTE_SENTENCE = re.compile(r"\[근거\]|\[질문\]|사용자의?\s*질문|답(?:해야|하라|하도록|할\s*것)|지시(?:문|사항|대로)|프롬프트|해요체|"
+                           r"출처\s*번호|" + SOURCE_NO.pattern)
+LEAD_SO = re.compile(r"^(?:따라서|그러므로|그래서|결론적으로)\s*,?\s*")
 
 
 def hello():
@@ -186,9 +204,27 @@ def _numbers(text):
     return set(re.findall(r"\d+(?:\.\d+)?", text))
 
 
+def _strip_notes(text):
+    """AI 내부 메모 · 지시문 지우기 (NOTE_SENTENCE 설명 참고). 메모가 없으면 받은 글 그대로, 지우고 남는 말이 없으면 빈 글"""
+    if not any(p.search(text) for p in (THINK_TAGS, FINAL_MARK, NOTE_LINE, SOURCE_LIST_LINE, NOTE_SENTENCE)):
+        return text
+    s = THINK_TAGS.sub(" ", text)
+    marks = list(FINAL_MARK.finditer(s))
+    if marks:  # '따라서 작성:' 같은 표시가 있으면 마지막 표시 뒤만 답
+        s = s[marks[-1].end():]
+    s = SOURCE_LIST_LINE.sub(" ", NOTE_LINE.sub(" ", s))
+    kept = [x for x in _sentences(" ".join(s.split())) if not NOTE_SENTENCE.search(x)]
+    if kept:
+        kept[0] = LEAD_SO.sub("", kept[0])  # 지운 문장에 이어지던 '따라서 …' 의 '따라서'
+    return " ".join(kept).strip()
+
+
 def _check(text, question, sources):
-    """정리 → 길이 제한 → 숫자 검사. 통과 못 하면 None. question = 검색에 쓴 질문 (직전 질문 포함)"""
+    """메모 지우기 → 정리 → 길이 제한 → 숫자 검사. 통과 못 하면 None. question = 검색에 쓴 질문 (직전 질문 포함)"""
     if not isinstance(text, str) or not re.search(r"[가-힣]", text):
+        return None
+    text = _strip_notes(text)
+    if not re.search(r"[가-힣]", text):
         return None
     s = LEAD_CITE.sub("", text).strip()
     if len(s) > ANSWER_MAX_CHARS:
