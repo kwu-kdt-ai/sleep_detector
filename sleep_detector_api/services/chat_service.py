@@ -85,6 +85,19 @@ RISK_NOT_FOUND = re.compile(
     r"(?:가능|허용)\s*여부|내용|규정|제공된|제가|가진|근거|자료|에서|에|의|및|이나|나|은|는|이|가|을|를|도)*"
     r"(?:확인되지\s*않\S*|없습니다|없어요|나와\s*있지\s*않\S*)")
 EXTENSION = re.compile(r"(?:불가피|부득이)한\s*사유(?:(?!" + _RISK + r")[^.!?])*연장\s*운행")   # 휴게 규정의 연장운행 예외 — 갓길 예외 허용이 아님
+# (12/23 제64조 비교) 정차 금지 조문이 근거일 때, 갓길 휴식이 "금지" 라고 결론 낸 답은 통과 (맞게 답했는데 예외 문장 때문에 막힘)
+#   REST_BAN 결론이 있을 때만 조문의 예외 문장(LAW_EXCEPTION)을 빼고 봄 → 결론 없이 예외만 말하거나 졸음을 예외로 보는 답은 그대로 막음
+_NO_STOP = r"(?:정차하거나\s*주차|정차|주차)(?:하면|해서는|시켜서는|시키면)\s*안\s*(?:돼|됩)\S*"
+REST_BAN = re.compile(r"(?:휴식|수면|졸음|쉬기)\S*\s*(?:위해|위한|목적으로|이유로|때문에)\s*(?:고속도로\s*)?" + _RISK + _GAP
+                      + r"(?:정차|주차|(?:세우|정차하|주차하|멈추|쉬)는\s*(?:것|건|행위))(?:은|는|이|가|을|를)?\s*(?:(?:절대|법으로|원칙적으로)\s*)*"
+                      + _BAN + r"\S*")
+LAW_EXCEPTION = re.compile(r"(?:다만,?\s*)?고장(?:(?!졸|쉬|쉴|쉼터|휴식|비상등|안전)[^.!?])*부득이한\s*사유(?:(?!졸|쉬|쉴|쉼터|휴식|비상등|안전)[^.!?])*"
+                           r"(?:정차|주차)(?:(?!졸|쉬|쉴|쉼터|휴식|비상등|안전|니까|으니|하니|므로|지만|는데|세요|시면|하면)[^.!?])*[.!?]")   # 예외만 말하고 끝나는 문장
+# "고장이나 부득이한 사유가 아니라면 갓길에 정차하면 안 돼요" — 금지가 결론인 한 문장
+UNLESS_BAN = re.compile(r"고장(?:(?!졸|쉬|쉴|휴식)[^.!?]){0,15}사유(?:가\s*있는\s*경우)?(?:가|이)?\s*아니(?:라면|면)\s*(?:고속도로\s*)?" + _RISK
+                        + r"(?:(?!졸|쉬|쉴|휴식|비상등)[^.!?,]){0,30}?" + _NO_STOP)
+NO_STOP = re.compile(_NO_STOP)
+TABLE_ROW = re.compile(r"^[^:\n]{0,20}\((%|명|건)\):(.+)$", re.M)   # 표 한 줄 '구성비(%): 오전(06~12시) 21.6 · …' — 단위가 줄머리에만 있음
 SAFE_STOP = re.compile(r"(?:쉼터|휴게소|주차장|주차구역)(?:에|에서|까지\s*가서)?\s*(?:(?:안전하게|잠시|잠깐|차를|차량을)\s*)*"
                        r"(?:세우|세워|정차|주차|멈추|멈춰)\S*(?:\s*(?:돼|되|됩)\S*)?")   # 쉼터 · 휴게소 안에 세우는 것은 안전한 안내
 RISK_LEFT = re.compile(r"세우|세워|세운|정차|주차|멈추|멈춰|멈춘|도\s*(?:돼|되|됩|괜찮)|괜찮|부득이|불가피|예외|급하|급할|비상시|긴급|허용")
@@ -200,6 +213,17 @@ def _unit_numbers(text):
     return out
 
 
+def _table_numbers(content):
+    """표 줄의 값에 줄머리 단위를 붙임: '구성비(%): 오전(06~12시) 21.6 · 오후(12~18시) 33.4' → {"21.6%", "33.4%"}"""
+    out = set()
+    for unit, cells in TABLE_ROW.findall(content):
+        for cell in cells.split(" · "):
+            m = re.search(r"(?:^|\s)(\d[\d,]*(?:\.\d+)?)\s*$", cell)
+            if m:
+                out.add(m.group(1).replace(",", "") + unit)
+    return out
+
+
 def _sentences(text):
     """문장 나누기. '…해요. [2]' 처럼 마침표 뒤에 붙은 출처 번호는 앞 문장 몫"""
     out = []
@@ -216,7 +240,7 @@ def _sentences(text):
 def _unsupported_units(text, question, sources):
     """근거로 확인되지 않는 '단위 붙은 숫자' 목록. 출처 번호가 있는 문장은 그 번호의 근거에서만 찾고, 없으면 근거 전체에서 찾음"""
     asked = _unit_numbers(question)
-    each = [_unit_numbers(s["title"] + " " + s["content"]) for s in sources]
+    each = [_unit_numbers(s["title"] + " " + s["content"]) | _table_numbers(s["content"]) for s in sources]
     every = set().union(*each) if each else set()
     bad = []
     for sent in _sentences(SOURCE_NO.sub(" ", text)):
@@ -233,6 +257,11 @@ def _unsupported_risk(text, sources):
     words = [w for w in RISK_WORDS if w in text and w not in found]
     if not words:
         return []
+    if any(_is_stop_ban(s) for s in sources):
+        text = UNLESS_BAN.sub(" ", text)
+        if REST_BAN.search(text):
+            text = LAW_EXCEPTION.sub(" ", REST_BAN.sub(" ", text))
+        text = NO_STOP.sub(" ", text) if not any(w in NO_STOP.sub(" ", text) for w in words) else text
     text = EXTENSION.sub(" ", RISK_NOT_FOUND.sub(" ", text))
     left = SAFE_STOP.sub(" ", RISK_WARNING.sub(" ", text))
     if any(w in left for w in words) or RISK_LEFT.search(left):
