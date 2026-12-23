@@ -55,10 +55,24 @@ UNSUPPORTED_ANSWER = "답에 자료로 확인되지 않는 숫자가 있어서, 
 SAFE_REST_ANSWER = "그 방법은 제가 가진 자료로 확인되지 않아 안내하기 어려워요. 졸음이 오면 가까운 휴게소나 졸음쉼터에 들어가 쉬어 주세요."
 # 근거에 없으면 막는 말 — 기사가 그대로 따르면 위험한 정차 안내 (knowledge/ 11개 문서에는 하나도 없음, 12/23 확인)
 RISK_WORDS = ("갓길", "길가", "길 옆", "길옆", "도로변", "비상등", "차로에 세", "차로에 정차", "도로 위에 세", "도로에 세워")
-# (12/23 리뷰) 위험 낱말이 '경고' 로만 쓰인 문장은 통과 ("갓길에 세우지 마세요" · "갓길 정차는 위험해요")
-#   경고 표현이 있고 허용 표현이 없을 때만 경고로 봄 — 둘 다 있으면 ("위험하지만 세워도 돼요") 막음
-RISK_WARNING = re.compile(r"(?:세우|정차하|멈추|주차하|서|쉬)지\s*(?:마|말)|하지\s*(?:마|말)|금지|안\s*(?:돼|됩|되)|하면\s*안|위험|피해|삼가|절대")
-RISK_PERMIT = re.compile(r"세워도|세우고|세우세요|세워\s*(?:두|놓|주)|정차해도|정차하고|정차하세요|정차해\s*주|멈춰도|멈추고|멈추세요|쉬어도|괜찮(?!지\s*않)|켜고")
+# (12/23 리뷰) 도로 위 정차 "자체를 말리는" 표현만 경고로 인정 ("갓길에 세우지 마세요" · "갓길 정차는 위험해요")
+#   문장에 '위험' · '하지 말' 이 있는지만 보면 "졸음운전은 위험하니 갓길에 정차해 쉬세요" 가 통과함
+#   → 경고 표현을 답에서 지우고, 남은 글에 위험 낱말 · 정차 안내 · 예외 허용이 있으면 막음 (애매하면 막는 쪽)
+_RISK = "(?:" + "|".join(RISK_WORDS) + ")"
+_GAP = r"(?:(?!뒤|후\s|다음|않|지만|는데|니까|으니|하니|므로|아니)[^.!?,]){0,20}?"   # 다른 절로 넘어가지 않게
+_STOP = r"(?:세우|정차하|주차하|멈추|쉬|서)"
+_BAN = (r"(?:금지(?!\S*지\s*않)|불법|불가능|위험(?!\S*지\s*않)|안전하지\s*않|허용되지\s*않|"
+        r"안\s*(?:돼|되|됩)|(?:할|하실)\s*수\s*없|삼가|피하|피해)")
+RISK_WARNING = re.compile(
+    _RISK + _GAP + _STOP + r"지\s*(?:마|말)\S*"                                      # 갓길에 (차를) 세우지 마세요
+    + "|" + _RISK + _GAP + _STOP + r"(?:시)?면\s*(?:절대\s*)?(?:안\s*(?:돼|되|됩)|위험)\S*"   # 갓길에 세우면 안 됩니다
+    + "|" + _RISK + _GAP + r"(?:정차|주차|(?:세우|정차하|주차하|멈추|쉬)는\s*(?:것|건|행위|행동))"
+    + r"(?:은|는|이|가|을|를)?\s*(?:(?:매우|아주|정말|더|절대|법으로|원칙적으로)\s*)*" + _BAN + r"\S*"     # 갓길 정차는 금지
+    + "|" + _RISK + r"(?:은|는|이|가)?\s*(?:(?:매우|아주|정말|더)\s*)*(?:위험(?!\S*지\s*않)|안전하지\s*않)\S*")  # 갓길은 위험
+SAFE_STOP = re.compile(r"(?:쉼터|휴게소|주차장|주차구역)(?:에|에서|까지\s*가서)?\s*(?:(?:안전하게|잠시|잠깐|차를|차량을)\s*)*"
+                       r"(?:세우|세워|정차|주차|멈추|멈춰)\S*(?:\s*(?:돼|되|됩)\S*)?")   # 쉼터 · 휴게소 안에 세우는 것은 안전한 안내
+RISK_LEFT = re.compile(r"세우|세워|세운|정차|주차|멈추|멈춰|멈춘|도\s*(?:돼|되|됩|괜찮)|괜찮|부득이|불가피|예외|급하|급할|비상시|긴급|허용|(?:규정|법|조항|내용)\S*\s*없")
+REST_WORDS = re.compile(r"쉬|쉴|휴식|눈을?\s*붙|자고|주무")   # 경고 문장에서 쉼터 · 휴게소 말 없이 쉬라고 하면 갓길에서 쉬라는 뜻일 수 있음
 UNIT = (r"(킬로미터|km|㎞|미터|시간|분|초|개월|일|주|년|회|번|퍼센트|%|만원|원|톤|명|건|m)(?![a-zA-Z])")
 UNIT_NUMBER = re.compile(r"(\d+(?:\.\d+)?)\s*" + UNIT)
 UNIT_RANGE = re.compile(r"(\d+(?:\.\d+)?)\s*(?:~|∼|〜|-|–|에서)\s*(\d+(?:\.\d+)?)\s*" + UNIT)
@@ -196,14 +210,19 @@ def _unsupported_units(text, question, sources):
 
 
 def _unsupported_risk(text, sources):
-    """근거에 없는데 답에 나온 위험한 정차 안내 낱말. 경고로만 쓰인 문장 ("갓길에 세우지 마세요") 은 빼고 봄"""
+    """근거에 없는데 답에 나온 위험한 정차 안내 낱말. 도로 위 정차를 말리기만 하는 답은 빈 목록 (RISK_WARNING 설명 참고)"""
     found = " ".join(s["content"] for s in sources)
-    risky = []
+    words = [w for w in RISK_WORDS if w in text and w not in found]
+    if not words:
+        return []
+    left = SAFE_STOP.sub(" ", RISK_WARNING.sub(" ", text))
+    if any(w in left for w in words) or RISK_LEFT.search(left):
+        return words
     for sent in _sentences(text):
-        if RISK_WARNING.search(sent) and not RISK_PERMIT.search(sent):
-            continue
-        risky += [w for w in RISK_WORDS if w in sent and w not in found and w not in risky]
-    return risky
+        rest = RISK_WARNING.sub(" ", sent)
+        if rest != sent and REST_WORDS.search(rest) and "쉼터" not in rest and "휴게소" not in rest:
+            return words
+    return []
 
 
 def _rest_sources(sources):
