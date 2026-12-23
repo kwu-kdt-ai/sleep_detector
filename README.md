@@ -979,6 +979,6 @@ sleep_detector/
 | [`sleep_detector_app/README.md`](sleep_detector_app/README.md) | 실행 환경 · 화면 · 단계별 경고 · 눈 판정 · 서버 통신 · 음성 · 코드 구성 |
 | [`notebooks/README.md`](notebooks/README.md) | CNN 학습 · 실험 · KPI 노트북 · AI-Hub 데이터 준비 · 졸음쉼터 데이터 |
 | `sleep_detector_api/ml_models/README.md` | 서버 모델 파일 · 담당 · 사용 여부 |
-| `sleep_detector_api/knowledge/README.md` | RAG 문서 11개 · 형식 규칙 · 이용 조건 |
+| `sleep_detector_api/knowledge/README.md` | RAG 문서 12개 · 형식 규칙 · 이용 조건 |
 
 > `.env` · `kaggle.json` · `google-services.json` · `uploads/` (얼굴 사진) · 팀 촬영 사진 · 학습 데이터 · 자른 눈 묶음 (`*.npz`) = 보안 · 데이터 이용 약관 (AI-Hub 데이터 재배포 금지) 문제로 GitHub 미업로드

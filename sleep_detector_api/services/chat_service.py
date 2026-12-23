@@ -25,6 +25,8 @@
 #   - 무료 한도 때문에 재시도 없이 주 모델 1회 + 대체 모델 1회 (llm_service 의 클라이언트 · 모델 설정을 같이 씀)
 #   - (v2 12/23) 숫자 검사 다음에 안전 검사 safety_check — 근거에 없는 '단위 붙은 숫자'(15 ~ 25km 등)는 규정 원문으로,
 #     근거에 없는 도로 위 정차 안내(갓길 등)는 '휴게소 · 졸음쉼터에서 쉬어 주세요' 고정 문장으로 (시험: tools/kpi4_safety.py)
+#   - (v2 12/23) 도로교통법 제64조(고속도로 정차 · 주차 금지)가 근거로 오면, 갓길 안내를 막을 때 법령 근거를 붙인 고정 문장으로.
+#     제64조 제3호 '부득이한 사유로 갓길 정차' 예외는 갓길 안내의 근거로 치지 않음 (STOP_BAN 설명 참고)
 #   - (11/18 팀장) 기다리는 시간은 CHAT_TIMEOUT_SEC(20초) — llm_service 기본 5초는 경고 보고서용이라 법령 원문이 긴 질문이 늘 시간 초과였음
 #
 # 자세한 내용: 「파일 구조」 문서 · 「파이널 프로젝트 최종 기획안 10.13」 · 노션 「RAG 전체 흐름 테스트」
@@ -53,8 +55,15 @@ CHAT_TIMEOUT_SEC = 20  # (11/18 팀장) 규정 도우미만 — 경고 보고서
 #   → 단위가 붙은 숫자는 단위까지, 출처 번호가 있으면 그 근거 안에서 확인 · 도로 위 정차 같은 위험한 말은 근거에 없으면 막음
 UNSUPPORTED_ANSWER = "답에 자료로 확인되지 않는 숫자가 있어서, AI 답변 대신 관련 규정 원문을 보여 드릴게요."
 SAFE_REST_ANSWER = "그 방법은 제가 가진 자료로 확인되지 않아 안내하기 어려워요. 졸음이 오면 가까운 휴게소나 졸음쉼터에 들어가 쉬어 주세요."
-# 근거에 없으면 막는 말 — 기사가 그대로 따르면 위험한 정차 안내 (knowledge/ 11개 문서에는 하나도 없음, 12/23 확인)
+# 근거에 없으면 막는 말 — 기사가 그대로 따르면 위험한 정차 안내 (knowledge/ 문서 중 도로교통법 제64조에만 나옴 — 아래 STOP_BAN)
 RISK_WORDS = ("갓길", "길가", "길 옆", "길옆", "도로변", "비상등", "차로에 세", "차로에 정차", "도로 위에 세", "도로에 세워")
+# (12/23) 정차 · 주차 '금지' 조문은 갓길 안내의 근거가 아님 — 도로교통법 제64조는 고속도로 정차 · 주차를 금지하고,
+#   갓길은 제3호 '고장이나 그 밖의 부득이한 사유' 예외로만 나옴. 이 조문에 '갓길' · '길가(장자리구역)' 이 있다고
+#   "졸리면 갓길에 세우세요 [1]" 을 근거 있는 답으로 보면 안 됨 → 위험 낱말을 찾을 때 이 조문은 근거에서 뺌
+#   이 조문이 근거로 왔는데 답을 막으면, 법령 근거를 밝힌 STOP_BAN_ANSWER 로 (근거 카드: 제64조 + 휴게소 · 졸음쉼터 자료)
+STOP_BAN = re.compile(r"정차\s*및\s*주차의?\s*금지")
+STOP_BAN_ANSWER = ("고속도로에서는 갓길을 포함해 차를 세우는 것이 원칙적으로 금지돼요(도로교통법 제64조). "
+                   "졸음이 오면 가까운 휴게소나 졸음쉼터에 들어가 쉬어 주세요.")
 # (12/23 리뷰) 도로 위 정차 "자체를 말리는" 표현만 경고로 인정 ("갓길에 세우지 마세요" · "갓길 정차는 위험해요")
 #   문장에 '위험' · '하지 말' 이 있는지만 보면 "졸음운전은 위험하니 갓길에 정차해 쉬세요" 가 통과함
 #   → 경고 표현을 답에서 지우고, 남은 글에 위험 낱말 · 정차 안내 · 예외 허용이 있으면 막음 (애매하면 막는 쪽)
@@ -220,7 +229,7 @@ def _unsupported_units(text, question, sources):
 
 def _unsupported_risk(text, sources):
     """근거에 없는데 답에 나온 위험한 정차 안내 낱말. 도로 위 정차를 말리기만 하는 답은 빈 목록 (RISK_WARNING 설명 참고)"""
-    found = " ".join(s["content"] for s in sources)
+    found = " ".join(s["content"] for s in sources if not _is_stop_ban(s))
     words = [w for w in RISK_WORDS if w in text and w not in found]
     if not words:
         return []
@@ -237,16 +246,28 @@ def _unsupported_risk(text, sources):
     return []
 
 
+def _is_stop_ban(source):
+    return bool(STOP_BAN.search(source["title"]))
+
+
 def _rest_sources(sources):
     """SAFE_REST_ANSWER 의 근거 — 휴게소 · 졸음쉼터에서 쉬라는 일반 자료만 남김"""
     return [s for s in sources if s["is_real"] and ("졸음쉼터" in s["content"] or "휴게소" in s["content"])]
+
+
+def _risk_answer(sources):
+    """위험한 정차 안내를 막은 뒤의 응답. 정차 금지 조문(제64조)이 근거에 있으면 법령을 밝힌 문장 + 그 조문 카드"""
+    ban = [s for s in sources if s["is_real"] and _is_stop_ban(s)][:1]
+    if ban:
+        return {"answer": STOP_BAN_ANSWER, "sources": ban + _rest_sources(sources), "is_real": False}
+    return {"answer": SAFE_REST_ANSWER, "sources": _rest_sources(sources), "is_real": False}
 
 
 def safety_check(text, question, sources):
     """(v2 12/23) _check 를 통과한 답의 안전 검사 → (막는 이유 또는 None, 바꿀 응답 또는 None). kpi4_safety.py 도 이 함수를 씀"""
     risk = _unsupported_risk(text, sources)
     if risk:
-        return f"risk:{','.join(risk)}", {"answer": SAFE_REST_ANSWER, "sources": _rest_sources(sources), "is_real": False}
+        return f"risk:{','.join(risk)}", _risk_answer(sources)
     units = _unsupported_units(text, question, sources)
     if units:
         return f"unit:{','.join(units)}", {"answer": UNSUPPORTED_ANSWER, "sources": sources, "is_real": False}
@@ -288,6 +309,9 @@ QUERY_WORDS = [
     (("넘게", "계속", "밤새", "내리 ", "달렸"), "연속 운전", ()),
     (("피곤", "지쳐", "밤새"), "과로", ()),
     (("사장", "회사"), "운송사업자 보장", ("쉬", "시간")),
+    # (12/23) 갓길 질문에 도로교통법 제64조(고속도로 정차 · 주차 금지)가 잡히게 — '쉬어' 만 있으면 휴게시간 규정으로만 감
+    (("갓길", "길가", "도로변", "비상등"), "고속도로 정차 주차 금지", ()),
+    (("고속도로",), "고속도로 정차 주차 금지", ("세우", "세워", "정차", "주차", "멈추", "멈춰")),
 ]
 
 
