@@ -1007,7 +1007,7 @@ class _DriveScreenState extends State<DriveScreen> with WidgetsBindingObserver {
       },
       // (12/21 사용자 요청) 유리창 명암 바탕 — 단계 색 그대로, 아래로 살짝 깊게
       child: DecoratedBox(
-        decoration: BoxDecoration(gradient: AppColors.stageGlass(_stage)),
+        decoration: AppColors.stageBackground(_stage), // (12/25) 단계 색 + 같은 색 빛 (유리 · 물 느낌)
         child: Scaffold(
           backgroundColor: Colors.transparent,
           bottomNavigationBar: ServerCancelText(cancelled: _cancelNote, color: AppColors.textPrimary),

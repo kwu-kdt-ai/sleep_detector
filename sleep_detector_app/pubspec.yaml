@@ -93,6 +93,7 @@ flutter:
   assets:
     - assets/rest_areas.json   # 졸음쉼터 (rest_area_service · map_screen, notebooks/rest_areas_json.py 로 만듦)
     - assets/sounds/alarm.wav  # 경고음 (voice_service.alarm, 코드로 직접 만든 소리)
+    - assets/stage_bg/         # (12/25) 운행 · 경고 화면 단계 바탕 — 단계 색 그대로에 같은 색 빛만 은은하게 (흰색 · 회색 안 섞음)
 
   # (11/17 C) 앱 글꼴 Pretendard — 애플 글꼴(SF Pro · Apple SD Gothic Neo) 느낌의 무료 글꼴 (SIL OFL, assets/fonts/Pretendard-LICENSE.txt)
   #   theme.dart 의 fontFamily: 'Pretendard' 로 앱 전체에 씀

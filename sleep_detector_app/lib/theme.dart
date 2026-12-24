@@ -57,6 +57,13 @@ class AppColors {
     return LinearGradient(colors: [c, c]);
   }
 
+  /// (12/25 사용자 요청) 투명한 유리 · 물 느낌 — 단계 색 그대로에 같은 색을 비율로만 밝게/깊게 한 은은한 빛 (흰색 · 회색 · 무늬 없음)
+  ///   그림 파일: assets/stage_bg/stage0~3.png (그림이 늦게 뜨는 순간에도 단계 색이 먼저 깔림)
+  static BoxDecoration stageBackground(int stage) => BoxDecoration(
+        color: stageColor(stage),
+        image: DecorationImage(image: AssetImage('assets/stage_bg/stage${stage.clamp(0, 3)}.png'), fit: BoxFit.cover),
+      );
+
   // 다른 화면이 쓰는 이름 (우리 색에 연결한 별명)
   static const Color primary = navy;
   static const Color danger = urgent;
