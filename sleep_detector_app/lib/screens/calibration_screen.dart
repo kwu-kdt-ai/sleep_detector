@@ -249,7 +249,7 @@ class _CalibrationScreenState extends State<CalibrationScreen> {
     // 얼굴을 못 찾음 → 아직 기회가 있으면 같은 화면으로 돌아가 다시 측정을 권한다 (기본 설정으로 바로 가지 않음, 11/11)
     if (threshold == null && _failures + 1 < _maxTries) {
       _failures++;
-      const msg = '얼굴이 잘 보이지 않았어요\n정면을 바라보고 다시 시도해 주세요';
+      const msg = '얼굴이 잘 안 보였어요\n다시 측정해 주세요'; // (12/25) 운행 화면 카드와 같은 글 크기 · 자리에 맞게 짧게
       setState(() {
         _retryMessage = msg;
         _phase = _Phase.ready;

@@ -221,7 +221,8 @@ class StageMessage extends StatelessWidget {
                     final size = sub != null ? 56.0 : 66.0;
                     final style = sub != null ? title.copyWith(fontSize: 20) : title;
                     double widthOf(String t) => (TextPainter(text: TextSpan(text: t, style: style), textDirection: TextDirection.ltr, textScaler: MediaQuery.textScalerOf(context))..layout()).width;
-                    final longest = [widthOf('지금 바로 정차하세요'), for (final l in lines) widthOf(l)].reduce(max);
+                    // (12/25 사용자 요청) 운행 · 경고 · 눈 기준 측정 모든 카드에서 캐릭터 자리 하나로 고정 — 기준은 가장 긴 문장 하나 (더 긴 글은 글자만 살짝 줄어듦)
+                    final longest = widthOf('지금 바로 정차하세요');
                     final left = max(box.maxWidth * 2 / 3 - size / 2, longest + 12).clamp(0.0, box.maxWidth - size);
                     return Stack(children: [
                       Positioned(left: 0, top: 0, bottom: 0, width: (left - 12).clamp(0.0, box.maxWidth),
