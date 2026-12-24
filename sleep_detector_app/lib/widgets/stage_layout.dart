@@ -215,7 +215,7 @@ class StageMessage extends StatelessWidget {
                     ]),
                   ),
                   const SizedBox(width: 12),
-                  // 두 줄 높이 = 22 × 1.3 × 2 + 줄 사이 4 ≈ 61
+                  // 두 줄 높이 = 24 × 1.3 × 2 + 줄 사이 4 ≈ 66 (12/21 글씨 22 → 24)
                   //   (11/25 팀장) 2단계 쉼터 한 줄이 있으면 카드(132)를 2 ~ 3px 넘쳐 디버그 앱에 빨간 'OVERFLOWED' 글자 → 캐릭터 52 · 줄 사이 4
                   Buddy(stage: s, size: sub != null ? 52 : 61, breathe: s > 0, alert: true),
                 ]),
