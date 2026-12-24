@@ -243,26 +243,6 @@ class _QuizScreenState extends State<QuizScreen> {
                 const Spacer(flex: 3), // (12/25 사용자 요청) 마이크 조금 아래로 — 위 여백 3 : 아래 여백 2
                 // 마이크 (듣는 중이면 물결)
                 Center(child: _MicOrbit(active: listening, color: stateColor)),
-                const SizedBox(height: 12),
-                // (11/24 사용자 요청) 남색 점 + '듣는 중' — 카드 안 '크게 말하세요' 와 같은 시작선 · '들은 글자' 칸은 뺌 (결과는 이 줄에)
-                SizedBox(
-                  height: 30,
-                  child: listening
-                      ? Padding(
-                          padding: EdgeInsets.zero, // (11/25 사용자 요청) 아래 '들은 문장' 네모와 같은 시작선
-                          child: Row(children: [
-                            Container(width: 9, height: 9, decoration: const BoxDecoration(color: AppColors.navy, shape: BoxShape.circle)),
-                            const SizedBox(width: 8),
-                            Flexible(
-                              child: Text(again ? '다시 한번 말씀해 주세요' : '듣는 중',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: AppType.headline.copyWith(color: AppColors.textPrimary)),
-                            ),
-                          ]),
-                        )
-                      : null,
-                ),
                 const Spacer(flex: 2),
                 // 들은 글자 · 결과 (11/24 사용자 요청으로 다시 넣음)
                 // (11/24 사용자 요청) 조금 위로 · 크게
@@ -273,8 +253,18 @@ class _QuizScreenState extends State<QuizScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(_message.isNotEmpty ? '결과' : '들은 문장', // (11/24 사용자 요청) '들은 글자' → '들은 문장'
-                          style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+                      // (12/25 사용자 요청) '들은 문장' 대신 남색 점 + '듣는 중' (마이크 밑에 따로 있던 '듣는 중' 줄은 이 칸으로 합침)
+                      _message.isNotEmpty
+                          ? const Text('결과', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.textPrimary))
+                          : Row(children: [
+                              Container(width: 9, height: 9, decoration: const BoxDecoration(color: AppColors.navy, shape: BoxShape.circle)),
+                              const SizedBox(width: 8),
+                              Flexible(
+                                child: Text(again ? '다시 한번 말씀해 주세요' : '듣는 중',
+                                    maxLines: 1, overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+                              ),
+                            ]),
                       const SizedBox(height: 8),
                       Text(
                         _message.isNotEmpty ? _message : (_heard.isEmpty ? '…' : _heard),
