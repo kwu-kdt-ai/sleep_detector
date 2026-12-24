@@ -275,7 +275,7 @@ class _QuizScreenState extends State<QuizScreen> {
                     ],
                   ),
                 ),
-                const SizedBox(height: 28), // (11/24) 아래 여백 — 칸을 조금 위로
+                const SizedBox(height: 10), // (12/25 사용자 요청) '듣는 중' 칸을 아래로 (28 → 10) — 마이크는 계속 두 카드 사이 가운데
               ],
             ),
           ),
