@@ -199,7 +199,7 @@ class _QuizScreenState extends State<QuizScreen> {
                 Row(children: [
                   // (12/25 사용자 요청) 이모지 · 글자 크기 맞추고 키움 — 이모지 높이 = 글자 한 줄 높이 (24 × 1.3 ≈ 32)
                   const Buddy(stage: 2, size: 32, breathe: false), // (11/23 사용자 요청) 2단계 주황
-                  const SizedBox(width: 10),
+                  const SizedBox(width: 6), // (12/25 사용자 요청) 이모지와 글자 조금 더 붙임 (10 → 6)
                   const Text('크게 말하세요', style: TextStyle(fontSize: 24, height: 1.3, fontWeight: FontWeight.w700, letterSpacing: -0.5, color: AppColors.textPrimary)),
                 ]),
                 const SizedBox(height: 16),
