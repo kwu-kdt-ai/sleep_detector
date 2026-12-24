@@ -1,8 +1,8 @@
 // widgets/glass_backdrop.dart — (12/25 사용자 요청) 운행 · 경고 화면 바탕 = 진짜 투명한 유리
 //   맨 아래: 운전자 카메라 화면을 아주 뿌옇게 흐려서 화면 전체에 깐다 (움직이면 바탕도 같이 비쳐 움직임)
-//   그 위: 단계 색을 투명하게 (위 80% → 아래 70%) 덮는다 → 뒤가 어두워서 선글라스 렌즈처럼 깊게 비쳐 보임
+//   그 위: 담당자 리뷰 때 단계 색(유리창 명암)을 78%만 덮는다 → 뒤 카메라가 22% 비쳐 보임
 //   흰색 · 회색은 섞지 않는다. 가운데 카메라 창은 그대로 선명하게 (이 바탕과 상관없음)
-//   카메라가 없거나 아직 안 켜졌으면 → 선글라스 렌즈 색(stageGlass)만 보인다
+//   카메라가 없거나 아직 안 켜졌으면 → 담당자 리뷰 때 단계 색(stageGlass) 그대로
 import 'dart:ui' as ui;
 
 import 'package:camera/camera.dart';
@@ -24,7 +24,7 @@ class StageGlassBackdrop extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        // 카메라가 없을 때 보이는 바탕 (선글라스 렌즈 색)
+        // 카메라가 없을 때 보이는 바탕 (담당자 리뷰 때 단계 색)
         DecoratedBox(decoration: BoxDecoration(gradient: AppColors.stageGlass(stage))),
         if (cam != null)
           ValueListenableBuilder<CameraController?>(

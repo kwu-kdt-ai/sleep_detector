@@ -46,34 +46,28 @@ class AppColors {
   static const Color textMuted = AppleGray.tertiaryLabel; // 시각 · 힌트 · 비활성
   static const Color cardBorder = AppleGray.separator; // 카드 · 입력창 테두리
 
-  /// 단계 바탕 색: 정상 · 주의 · 휴식 권고 · 긴급
-  // (12/25 사용자가 색 고르기 페이지에서 직접 고름) 흰색 · 회색 안 섞은 색 그대로
-  static const List<Color> _stageColor = [Color(0xFF28AF60), Color(0xFFF1C40E), Color(0xFFF39C12), Color(0xFFE74D3C)];
+  /// 단계 바탕 색 (담당자 리뷰 때 버전): 정상 · 주의 · 휴식 권고 · 긴급
+  // (12/21 사용자 요청) 파스텔 대신 맑은 단계 색 — 흰색 · 회색을 섞지 않은 색 그대로
+  static const List<Color> _stageColor = [Color(0xFF27AE60), Color(0xFFF1C40F), Color(0xFFF39C12), Color(0xFFE74C3C)];
   static Color stageColor(int stage) => _stageColor[stage.clamp(0, 3)];
 
-  /// (12/25 사용자 요청) 선글라스 렌즈 느낌 — 고른 색 위에 거의 검정인 연기색(#121417)을 살짝 깐다.
-  /// 위(왼쪽 위)는 렌즈 88%로 맑게, 아래(오른쪽 아래)는 76%로 조금 진하게. 흰색 · 회색은 안 섞는다.
-  /// 네 단계 모두 같은 렌즈
-  static const List<List<Color>> _stageLens = [
-    [Color(0xFF259C57), Color(0xFF238A4E)],
-    [Color(0xFFD6AF0F), Color(0xFFBB9A10)],
-    [Color(0xFFD88C13), Color(0xFFBD7B13)],
-    [Color(0xFFCD4638), Color(0xFFB43F33)],
-  ];
+  /// (12/21 사용자 요청) 유리창 명암 — 위는 맑게, 아래로 살짝 깊게. 흰색을 섞지 않고 같은 색을 조금 어둡게만 한다
+  static LinearGradient stageGlass(int stage) {
+    final c = stageColor(stage);
+    return LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [c, Color.lerp(c, Colors.black, 0.16)!],
+    );
+  }
 
-  static LinearGradient stageGlass(int stage) => LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: _stageLens[stage.clamp(0, 3)],
-      );
-
-  /// (12/25 사용자 요청) 흐린 카메라 화면 위에 덮는 투명한 단계 색 — 위 80% → 아래 70% (StageGlassBackdrop)
+  /// (12/25 사용자 요청) 위 유리창 명암 색을 78%만 칠해서, 뒤에 깐 흐린 카메라 화면이 22% 비쳐 보이게 (StageGlassBackdrop)
   static LinearGradient stageGlassTint(int stage) {
     final c = stageColor(stage);
     return LinearGradient(
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
-      colors: [c.withValues(alpha: 0.80), c.withValues(alpha: 0.70)],
+      colors: [c.withValues(alpha: 0.78), Color.lerp(c, Colors.black, 0.16)!.withValues(alpha: 0.78)],
     );
   }
 
