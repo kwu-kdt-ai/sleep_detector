@@ -46,15 +46,13 @@ class AppColors {
   static const Color textMuted = AppleGray.tertiaryLabel; // 시각 · 힌트 · 비활성
   static const Color cardBorder = AppleGray.separator; // 카드 · 입력창 테두리
 
-  /// 단계 바탕 색 (12/21부터 맑은 단계 색): 정상 · 주의 · 휴식 권고 · 긴급
-  // (12/21 사용자 요청) 파스텔 대신 맑은 단계 색 — 흰색 · 회색을 섞지 않은 색 그대로
-  // (12/25 사용자 요청) 처음 졸음가드 화면 사진처럼 — 브랜드 단계 색 그대로: 정상 · 주의 · 휴식 권고 · 긴급
+  /// 단계 바탕 색: 정상 · 주의 · 휴식 권고 · 긴급
+  // (12/25 사용자 확정) 처음 졸음가드 화면처럼 브랜드 단계 색 그대로 (관리자 웹과 같은 색)
   static const List<Color> _stageColor = [Color(0xFF2E9E5B), Color(0xFFF2B01E), Color(0xFFF28C28), Color(0xFFD93025)];
   static Color stageColor(int stage) => _stageColor[stage.clamp(0, 3)];
 
-  /// (12/21 사용자 요청) 유리창 명암 — 위는 맑게, 아래로 살짝 깊게. 흰색을 섞지 않고 같은 색을 조금 어둡게만 한다
+  /// 운행 · 경고 화면 바탕 (12/25 사용자 확정) — 단계 색 한 색으로 꽉, 아무것도 섞지 않음
   static Gradient stageGlass(int stage) {
-    // (12/25 사용자 요청) 처음 사진처럼 한 색으로 꽉 — 회색 · 흰색 · 검정 아무것도 안 섞음
     final c = stageColor(stage);
     return LinearGradient(colors: [c, c]);
   }
