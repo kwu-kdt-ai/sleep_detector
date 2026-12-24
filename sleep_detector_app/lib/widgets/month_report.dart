@@ -3,7 +3,7 @@
 // ═══════════════════════════════════════════════════════════════
 // [무엇] Headspace 통계 화면처럼 한 달 기록을 한눈에
 //   ① 그라데이션 카드: '11월 · 졸음 경고 n건' + 지난달과 비교
-//   ② 숫자 칸 4개: 운행 · 1단계 주의 · 2단계 휴식 권고 · 3단계 위험
+//   ② 숫자 칸 4개: 운행 · 1단계 주의 · 2단계 휴식 권고 · 3단계 긴급
 //   ③ 시간대 막대: 새벽 · 오전 · 오후 · 저녁 중 언제 졸음이 많았는지
 //   ④ 이번 달 정리: 기록으로 만든 짧은 문장 (가장 많은 시간대 · 원인 · 조언)
 // [데이터] GET /events/my (경고 기록) + 폰에 적어 둔 운행 시작 · 종료 (drive_log)
@@ -121,7 +121,7 @@ class _MonthReportState extends State<MonthReport> {
           Row(children: [
             Expanded(child: _tile(2, '휴식 권고', '${n(2)}', '건')),
             const SizedBox(width: 10),
-            Expanded(child: _tile(3, '위험', '${n(3)}', '건')),
+            Expanded(child: _tile(3, '긴급', '${n(3)}', '건') /* (12/25 사용자 요청) 운행 화면과 같은 이름 (위험 → 긴급) */),
           ]),
           const SizedBox(height: 22),
           // ③ 시간대 막대
@@ -185,7 +185,7 @@ class _MonthReportState extends State<MonthReport> {
     return [
       if (peak >= 0) '${_slots[peak]}(${_slotHours[peak]})에 졸음이 가장 많았어요',
       if (reason != null) '가장 많은 경고는 \'$reason\' 이었어요',
-      if (urgent > 0) '3단계(위험)까지 간 적이 $urgent번 있어요',
+      if (urgent > 0) '3단계(긴급)까지 간 적이 $urgent번 있어요',
       switch (peak) {
         0 => '새벽 운행 전에는 충분히 자고 출발하세요',
         1 => '오전에도 2시간마다 쉼터에서 쉬어 가세요',
@@ -219,7 +219,7 @@ class _MonthReportState extends State<MonthReport> {
         ]),
         const SizedBox(height: 8),
         Text.rich(TextSpan(children: [
-          TextSpan(text: value, style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700, color: c.withValues(alpha: 0.72))), // 단계 색 (운행은 남색) · (11/19) 살짝 투명
+          TextSpan(text: value, style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700, color: stage == 3 ? c.withValues(alpha: 0.72) : AppColors.textPrimary)), // (12/25 사용자 요청) 숫자는 앱 검정, 긴급만 빨강
           TextSpan(text: unit, style: const TextStyle(fontSize: 14, color: AppColors.textSecondary)),
         ])),
       ]),

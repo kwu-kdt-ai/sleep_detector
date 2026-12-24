@@ -200,7 +200,7 @@ class _DriveReportScreenState extends State<DriveReportScreen> {
             // ⑥ 다른 화면과 같은 남색 알약 버튼 · 같은 좌우 여백
             Padding(
               padding: const EdgeInsets.fromLTRB(_side, 8, _side, 20),
-              child: AuthButton(text: '확인했어요', height: AppSize.button, onPressed: () => Navigator.of(context).pop()) /* (11/24 사용자 요청) 남색 */,
+              child: AuthButton(text: '확인했어요', height: AppSize.button, square: true, onPressed: () => Navigator.of(context).pop()) /* (11/24 사용자 요청) 남색 · (12/25) 카카오 T식 네모 */,
             ),
           ],
         ),

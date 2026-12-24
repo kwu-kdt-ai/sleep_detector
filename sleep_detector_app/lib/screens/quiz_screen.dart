@@ -143,12 +143,6 @@ class _QuizScreenState extends State<QuizScreen> {
   // (11/18 피드백 · 애플 토큰) 흰 바탕 · 검정 제목 · 회색 설명 · 남색은 마이크에만
   static const Color _bg = AppColors.background;
 
-  String get _typeLabel => switch (_quiz.type) {
-        'add' => '간단 계산',
-        'reverse' => '거꾸로 말하기',
-        _ => '크게 말하기', // (11/19 팀장) 질문 '크게 말하세요' 와 맞춤 (전: 따라 말하기)
-      };
-
   @override
   Widget build(BuildContext context) {
     final again = _guide.contains('다시');
@@ -182,61 +176,40 @@ class _QuizScreenState extends State<QuizScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // (11/19 사용자 요청 · Headspace) 단계 알약 + 큰 흰 카드 안에 따라 말할 문장 (운전석에서 한눈에 읽히게 아주 크게)
-                // (11/24 사용자 요청 · 애플식) 모든 글 왼쪽 시작선
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Container(
-                    padding: const EdgeInsets.fromLTRB(12, 7, 14, 7),
-                    decoration: BoxDecoration(color: AppColors.stageTint(_stage), borderRadius: BorderRadius.circular(4)),
-                    child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      Container(
-                        width: 9,
-                        height: 9,
-                        decoration: BoxDecoration(color: AppColors.stage(_stage), shape: BoxShape.circle),
-                      ),
-                      const SizedBox(width: 7),
-                      Text('${const ['정상', '주의', '휴식 권고', '긴급'][_stage.clamp(0, 3)]} · $_typeLabel',
-                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.stageInk(_stage))),
-                    ]),
-                  ),
-                ),
-                const SizedBox(height: 18),
+                // (12/25 사용자 요청) 위 단계 알약은 빼고, 그 자리에 카드 안에 있던 '이모지 + 크게 말하세요'를 올림
+                Row(children: [
+                  const Buddy(stage: 2, size: 30, breathe: false), // (11/23 사용자 요청) 2단계 주황
+                  const SizedBox(width: 10),
+                  const Text('크게 말하세요', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: Color(0xB31C2033))),
+                ]),
+                const SizedBox(height: 14),
+                // (12/25 사용자 요청) 카드에는 따라 말할 문장만 — 카드 정가운데(가로 · 세로), 글씨 크게, 줄마다 크기 똑같이
+                //   (긴 줄만 따로 작아지지 않게: 가장 긴 줄이 카드에 들어가는 크기 하나를 모든 줄에 같이 씀)
                 Container(
-                  padding: const EdgeInsets.fromLTRB(20, 22, 20, 26),
+                  height: 176,
+                  padding: const EdgeInsets.symmetric(horizontal: 18),
                   decoration: BoxDecoration(
-                    // (11/23 리디자인_3) 흰색 → 아주 연한 노랑 · 얇은 테두리 · 둥글기 16
                     borderRadius: BorderRadius.circular(AppRadius.card),
-                    // (11/24 신한 슈퍼SOL) 흰 카드 · 테두리 없이 부드러운 그림자
-                    color: Colors.white,
+                    color: Colors.white, // (11/24 신한 슈퍼SOL) 흰 카드 · 테두리 없이 부드러운 그림자
                     boxShadow: AppShadow.card,
                   ),
-                  child: Padding(
-                    padding: const EdgeInsets.only(left: 10), // (11/24 사용자 요청) 캐릭터 · 문장 조금 오른쪽으로
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Row(children: [
-                      const Buddy(stage: 2, size: 30, breathe: false), // (11/23 사용자 요청) 2단계 주황
-                      const SizedBox(width: 10),
-                      const Text('크게 말하세요', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: Color(0xB31C2033))),
-                    ]),
-                    const SizedBox(height: 16),
-                    // (11/24 사용자 요청 · 3단계 카드처럼) 뜻 단위로 한 줄씩 · 줄마다 한 줄 고정 (단어 중간에서 안 끊김) · 왼쪽 시작선
-                    for (final (i, line) in balancedLines(question.replaceAll('"', '').replaceAll('“', '').replaceAll('”', '')).indexed) ...[
-                      if (i > 0) const SizedBox(height: 4),
-                      Padding(
-                        padding: const EdgeInsets.only(left: 40), // (11/24 사용자 요청) '크게 말하세요' 글자와 같은 시작선
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: Alignment.centerLeft,
-                          child: Text(line,
-                              maxLines: 1,
-                              softWrap: false,
-                              style: const TextStyle(fontSize: 34, height: 1.3, fontWeight: FontWeight.w800, letterSpacing: -0.8, color: AppColors.textPrimary)), // (11/24) 조금 크게
-                        ),
-                      ),
-                    ],
-                  ]),
-                  ),
+                  child: LayoutBuilder(builder: (context, box) {
+                    final lines = balancedLines(question.replaceAll('"', '').replaceAll('“', '').replaceAll('”', ''));
+                    const base = TextStyle(fontSize: 36, height: 1.3, fontWeight: FontWeight.w800, letterSpacing: -0.8, color: AppColors.textPrimary);
+                    final scaler = MediaQuery.textScalerOf(context);
+                    double widthOf(String t) =>
+                        (TextPainter(text: TextSpan(text: t, style: base), textDirection: TextDirection.ltr, textScaler: scaler)..layout()).width;
+                    final widest = lines.map(widthOf).fold(0.0, (a, b) => a > b ? a : b);
+                    final style = widest > box.maxWidth ? base.copyWith(fontSize: base.fontSize! * box.maxWidth / widest) : base;
+                    return Center(
+                      child: Column(mainAxisSize: MainAxisSize.min, children: [
+                        for (final (i, line) in lines.indexed) ...[
+                          if (i > 0) const SizedBox(height: 4),
+                          Text(line, maxLines: 1, softWrap: false, textAlign: TextAlign.center, style: style),
+                        ],
+                      ]),
+                    );
+                  }),
                 ),
                 const Spacer(),
                 // 마이크 (듣는 중이면 물결)
