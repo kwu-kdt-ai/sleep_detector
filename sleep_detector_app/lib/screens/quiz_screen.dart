@@ -34,6 +34,7 @@ import '../services/voice_service.dart';
 import '../design_tokens.dart';
 import '../theme.dart';
 import '../widgets/buddy.dart';
+import '../widgets/owl_says.dart' show balancedLines;
 
 class QuizScreen extends StatefulWidget {
   final VoiceQuiz quiz;
@@ -142,42 +143,21 @@ class _QuizScreenState extends State<QuizScreen> {
   // (11/18 피드백 · 애플 토큰) 흰 바탕 · 검정 제목 · 회색 설명 · 남색은 마이크에만
   static const Color _bg = AppColors.background;
 
-  /// (12/25 사용자 요청) 따라 말할 문장 나누기 — 단어 사이에서만 1~3줄로 나눠 보고,
-  /// 모든 줄을 같은 크기로 카드에 넣었을 때 글씨가 가장 크고 줄 길이가 고른 나눔을 고른다
-  static const TextStyle _sayStyle = TextStyle(fontSize: 40, height: 1.3, fontWeight: FontWeight.w800, letterSpacing: -0.8, color: AppColors.textPrimary);
-  (List<String>, TextStyle) _fitLines(BuildContext context, String text, double maxW, double maxH, bool quoted) {
+  /// (12/25 사용자 요청) 따라 말할 문장 — 자연스러운 줄바꿈(뜻 단위, 단어 중간에서 안 끊김) · 모든 줄 같은 크기 · 시작선 맞춤
+  ///   여는 따옴표 “ 는 시작선 바깥으로 살짝 내밀어서(애플식) 글자 시작선이 줄마다 똑같이 맞게
+  static const TextStyle _sayStyle = TextStyle(fontSize: 38, height: 1.3, fontWeight: FontWeight.w800, letterSpacing: -0.8, color: AppColors.textPrimary);
+  (List<String>, TextStyle, double) _fitLines(BuildContext context, String text, double maxW, double maxH, bool quoted) {
     final scaler = MediaQuery.textScalerOf(context);
-    double widthOf(String t) => (TextPainter(text: TextSpan(text: t, style: _sayStyle), textDirection: TextDirection.ltr, textScaler: scaler)..layout()).width;
-    final words = text.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
-    final candidates = <List<String>>[];
-    String join(int a, int b) => words.sublist(a, b).join(' ');
-    candidates.add([text]);
-    for (var i = 1; i < words.length; i++) {
-      candidates.add([join(0, i), join(i, words.length)]);
-      for (var j = i + 1; j < words.length; j++) {
-        candidates.add([join(0, i), join(i, j), join(j, words.length)]);
-      }
-    }
-    List<String> best = candidates.first;
-    var bestScore = -1.0, bestSize = _sayStyle.fontSize!;
-    for (final c in candidates) {
-      final shown = [
-        for (final (i, l) in c.indexed) '${quoted && i == 0 ? '“' : ''}$l${quoted && i == c.length - 1 ? '”' : ''}'
-      ];
-      final ws = shown.map(widthOf).toList();
-      final widest = ws.reduce((a, b) => a > b ? a : b), narrowest = ws.reduce((a, b) => a < b ? a : b);
-      final base = _sayStyle.fontSize!;
-      final byW = base * maxW / widest;
-      final byH = (maxH - 4 * (c.length - 1)) / (c.length * 1.3 * scaler.scale(1));
-      final size = [base, byW, byH].reduce((a, b) => a < b ? a : b);
-      final score = size * (1 - 0.3 * (widest - narrowest) / widest);
-      if (score > bestScore) {
-        bestScore = score;
-        bestSize = size;
-        best = shown;
-      }
-    }
-    return (best, _sayStyle.copyWith(fontSize: bestSize));
+    double widthOf(String t, TextStyle st) => (TextPainter(text: TextSpan(text: t, style: st), textDirection: TextDirection.ltr, textScaler: scaler)..layout()).width;
+    final lines = balancedLines(text);
+    final shown = [for (final (i, l) in lines.indexed) '$l${quoted && i == lines.length - 1 ? '”' : ''}'];
+    final q = quoted ? widthOf('“', _sayStyle) : 0.0;
+    final widest = shown.map((l) => widthOf(l, _sayStyle)).reduce((a, b) => a > b ? a : b) + q;
+    final base = _sayStyle.fontSize!;
+    final byW = base * maxW / widest;
+    final byH = (maxH - 4 * (lines.length - 1)) / (lines.length * 1.3 * scaler.scale(1));
+    final size = [base, byW, byH].reduce((a, b) => a < b ? a : b);
+    return (shown, _sayStyle.copyWith(fontSize: size), q * size / base);
   }
 
   @override
@@ -223,7 +203,7 @@ class _QuizScreenState extends State<QuizScreen> {
                 ]),
                 const SizedBox(height: 14),
                 // (12/25 사용자 요청) 카드에는 따라 말할 문장만 — “ ” 안에, 카드 정가운데(가로 · 세로), 글씨 크게, 줄마다 크기 똑같이
-                //   줄바꿈은 단어 사이에서만, 1~3줄 중 글씨가 가장 크게 들어가고 줄 길이가 고른 나눔을 고름 (예: “안전 운전을 / 최우선으로 / 하겠습니다”)
+                //   자연스러운 두 줄 (예: “안전 운전을 / 최우선으로 하겠습니다”) · 글자 시작선 맞춤 · 글 덩어리는 카드 가운데
                 Container(
                   height: 196,
                   padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
@@ -235,12 +215,15 @@ class _QuizScreenState extends State<QuizScreen> {
                   child: LayoutBuilder(builder: (context, box) {
                     final plain = question.replaceAll('"', '').replaceAll('“', '').replaceAll('”', '').trim();
                     final quoted = _quiz.type != 'add'; // 계산 문제는 따옴표 없이
-                    final (lines, style) = _fitLines(context, plain, box.maxWidth, box.maxHeight, quoted);
+                    final (lines, style, quoteW) = _fitLines(context, plain, box.maxWidth, box.maxHeight, quoted);
                     return Center(
-                      child: Column(mainAxisSize: MainAxisSize.min, children: [
+                      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
                         for (final (i, line) in lines.indexed) ...[
                           if (i > 0) const SizedBox(height: 4),
-                          Text(line, maxLines: 1, softWrap: false, textAlign: TextAlign.center, style: style),
+                          Padding(
+                            padding: EdgeInsets.only(left: i == 0 ? 0 : quoteW), // 둘째 줄부터는 따옴표 폭만큼 들여서 글자 시작선 맞춤
+                            child: Text('${quoted && i == 0 ? '“' : ''}$line', maxLines: 1, softWrap: false, style: style),
+                          ),
                         ],
                       ]),
                     );
