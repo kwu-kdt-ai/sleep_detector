@@ -47,22 +47,19 @@ class AppColors {
   static const Color cardBorder = AppleGray.separator; // 카드 · 입력창 테두리
 
   /// 단계 바탕 색: 정상 · 주의 · 휴식 권고 · 긴급
-  // (12/25 사용자 확정) 처음 졸음가드 화면처럼 브랜드 단계 색 그대로 (관리자 웹과 같은 색)
-  static const List<Color> _stageColor = [Color(0xFF2E9E5B), Color(0xFFF2B01E), Color(0xFFF28C28), Color(0xFFD93025)];
+  // (12/21 사용자 요청 · 12/25 다시 확정) 파스텔 대신 맑은 단계 색 — 흰색 · 회색을 섞지 않은 색 그대로
+  static const List<Color> _stageColor = [Color(0xFF27AE60), Color(0xFFF1C40F), Color(0xFFF39C12), Color(0xFFE74C3C)];
   static Color stageColor(int stage) => _stageColor[stage.clamp(0, 3)];
 
-  /// 운행 · 경고 화면 바탕 (12/25 사용자 확정) — 단계 색 한 색으로 꽉, 아무것도 섞지 않음
+  /// (12/21 사용자 요청 · 12/25 다시 확정) 유리창 명암 — 흰색을 섞지 않고 같은 단계 색을 오른쪽 아래로 살짝(16%) 깊게
   static Gradient stageGlass(int stage) {
     final c = stageColor(stage);
-    return LinearGradient(colors: [c, c]);
+    return LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [c, Color.lerp(c, Colors.black, 0.16)!],
+    );
   }
-
-  /// (12/25 사용자 요청) 투명한 유리 · 물 느낌 — 단계 색 그대로에 같은 색을 비율로만 밝게/깊게 한 은은한 빛 (흰색 · 회색 · 무늬 없음)
-  ///   그림 파일: assets/stage_bg/stage0~3.png (그림이 늦게 뜨는 순간에도 단계 색이 먼저 깔림)
-  static BoxDecoration stageBackground(int stage) => BoxDecoration(
-        color: stageColor(stage),
-        image: DecorationImage(image: AssetImage('assets/stage_bg/stage${stage.clamp(0, 3)}.png'), fit: BoxFit.cover),
-      );
 
   // 다른 화면이 쓰는 이름 (우리 색에 연결한 별명)
   static const Color primary = navy;

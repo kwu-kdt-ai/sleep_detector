@@ -755,7 +755,7 @@ class _WarningScreenState extends State<WarningScreen> {
       canPop: !_locked,
       // (12/21 사용자 요청) 유리창 명암 바탕 — 단계 색 그대로, 아래로 살짝 깊게
       child: DecoratedBox(
-        decoration: AppColors.stageBackground(_stage), // (12/25) 단계 색 + 같은 색 빛 (유리 · 물 느낌)
+        decoration: BoxDecoration(gradient: AppColors.stageGlass(_stage)),
         child: Scaffold(
           backgroundColor: Colors.transparent,
           // (11/23) 아래 안내 줄 자리는 늘 같게 — 맨 아래 버튼이 운행 · 측정 화면과 같은 높이
