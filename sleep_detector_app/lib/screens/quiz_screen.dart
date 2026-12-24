@@ -145,18 +145,30 @@ class _QuizScreenState extends State<QuizScreen> {
 
   /// (12/25 사용자 요청) 따라 말할 문장 — 자연스러운 줄바꿈(뜻 단위, 단어 중간에서 안 끊김) · 모든 줄 같은 크기 · 시작선 맞춤
   ///   여는 따옴표 “ 는 시작선 바깥으로 살짝 내밀어서(애플식) 글자 시작선이 줄마다 똑같이 맞게
-  static const TextStyle _sayStyle = TextStyle(fontSize: 38, height: 1.3, fontWeight: FontWeight.w800, letterSpacing: -0.8, color: AppColors.textPrimary);
+  static const TextStyle _sayStyle = TextStyle(fontSize: 46, height: 1.25, fontWeight: FontWeight.w800, letterSpacing: -0.8, color: AppColors.textPrimary);
   (List<String>, TextStyle, double) _fitLines(BuildContext context, String text, double maxW, double maxH, bool quoted) {
     final scaler = MediaQuery.textScalerOf(context);
-    double widthOf(String t, TextStyle st) => (TextPainter(text: TextSpan(text: t, style: st), textDirection: TextDirection.ltr, textScaler: scaler)..layout()).width;
-    final lines = balancedLines(text);
-    final shown = [for (final (i, l) in lines.indexed) '$l${quoted && i == lines.length - 1 ? '”' : ''}'];
-    final q = quoted ? widthOf('“', _sayStyle) : 0.0;
-    final widest = shown.map((l) => widthOf(l, _sayStyle)).reduce((a, b) => a > b ? a : b) + q;
+    double widthOf(String t) => (TextPainter(text: TextSpan(text: t, style: _sayStyle), textDirection: TextDirection.ltr, textScaler: scaler)..layout()).width;
+    final q = quoted ? widthOf('“') : 0.0;
     final base = _sayStyle.fontSize!;
-    final byW = base * maxW / widest;
-    final byH = (maxH - 4 * (lines.length - 1)) / (lines.length * 1.3 * scaler.scale(1));
-    final size = [base, byW, byH].reduce((a, b) => a < b ? a : b);
+    // 줄 나눔 하나에 대해: 모든 줄 같은 크기로 카드에 들어가는 가장 큰 글씨
+    double sizeFor(List<String> ls) {
+      final shown = [for (final (i, l) in ls.indexed) '$l${quoted && i == ls.length - 1 ? '”' : ''}'];
+      final widest = shown.map(widthOf).reduce((a, b) => a > b ? a : b) + q;
+      final byW = base * maxW / widest;
+      final byH = (maxH - 4 * (ls.length - 1)) / (ls.length * 1.25 * scaler.scale(1));
+      return [base, byW, byH].reduce((a, b) => a < b ? a : b);
+    }
+    // (12/25 사용자 요청) 글씨 크게 — 뜻 단위 두 줄, 그래도 작으면 긴 줄을 뜻 단위로 한 번 더 나눠 세 줄 (더 큰 쪽)
+    var lines = balancedLines(text);
+    final longest = lines.indexed.reduce((a, b) => widthOf(a.$2) >= widthOf(b.$2) ? a : b);
+    final sp = longest.$2.contains(' ') ? balancedLines(longest.$2, maxChars: 0) : <String>[longest.$2];
+    if (sp.length == 2 && lines.length < 3) {
+      final three = [...lines.sublist(0, longest.$1), ...sp, ...lines.sublist(longest.$1 + 1)];
+      if (sizeFor(three) > sizeFor(lines)) lines = three;
+    }
+    final size = sizeFor(lines);
+    final shown = [for (final (i, l) in lines.indexed) '$l${quoted && i == lines.length - 1 ? '”' : ''}'];
     return (shown, _sayStyle.copyWith(fontSize: size), q * size / base);
   }
 
@@ -206,8 +218,8 @@ class _QuizScreenState extends State<QuizScreen> {
                 // (12/25 사용자 요청) 카드에는 따라 말할 문장만 — “ ” 안에, 카드 정가운데(가로 · 세로), 글씨 크게, 줄마다 크기 똑같이
                 //   자연스러운 두 줄 (예: “안전 운전을 / 최우선으로 하겠습니다”) · 글자 시작선 맞춤 · 글 덩어리는 카드 가운데
                 Container(
-                  height: 196,
-                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
+                  height: 228, // (12/25 사용자 요청) 글씨 크게 — 카드도 조금 키움
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 18),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(AppRadius.card),
                     color: Colors.white, // (11/24 신한 슈퍼SOL) 흰 카드 · 테두리 없이 부드러운 그림자
