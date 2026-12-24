@@ -217,11 +217,16 @@ class _MonthReportState extends State<MonthReport> {
           const SizedBox(width: 8),
           Text(label, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
         ]),
-        const SizedBox(height: 8),
-        Text.rich(TextSpan(children: [
-          TextSpan(text: value, style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700, color: stage == 3 ? c.withValues(alpha: 0.72) : AppColors.textPrimary)), // (12/25 사용자 요청) 숫자는 앱 검정, 긴급만 빨강
-          TextSpan(text: unit, style: const TextStyle(fontSize: 14, color: AppColors.textSecondary)),
-        ])),
+        const SizedBox(height: 14),
+        // (12/25 사용자 요청) 애플 건강 앱처럼 — 큰 숫자 바로 옆에 작은 단위를 글자 바닥선에 맞춰 붙임 (숫자와 단위 사이 3)
+        Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
+          Text(value,
+              style: TextStyle(fontSize: 30, height: 1.0, fontWeight: FontWeight.w700, letterSpacing: -0.8,
+                  color: stage == 3 ? c.withValues(alpha: 0.72) : AppColors.textPrimary, // (12/25 사용자 요청) 숫자는 앱 검정, 긴급만 빨강
+                  fontFeatures: const [FontFeature.tabularFigures()])),
+          const SizedBox(width: 3),
+          Text(unit, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
+        ]),
       ]),
     );
   }
