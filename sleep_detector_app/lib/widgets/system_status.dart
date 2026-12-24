@@ -33,7 +33,7 @@ class StatusPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.fromLTRB(9, 5, 11, 5),
-        decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AppRadius.pill)),
+        decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(4)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           if (dot)
             Container(width: 7, height: 7, decoration: BoxDecoration(color: color, shape: BoxShape.circle))
@@ -82,7 +82,7 @@ class SystemStatusCard extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 8),
         decoration: BoxDecoration(
           color: AppColors.card,
-          borderRadius: BorderRadius.circular(AppRadius.pill),
+          borderRadius: BorderRadius.circular(10),
           border: Border.all(color: AppleGray.separator),
         ),
         child: Row(children: [for (final c in checks) Expanded(child: _CheckCell(c))]),

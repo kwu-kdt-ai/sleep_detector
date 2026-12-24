@@ -139,7 +139,7 @@ class StageHeader extends StatelessWidget {
                     // (11/18 피드백) 글자색 통일 — 보조 정보('정상' · 운전 시간)는 회색, 제목 · 문장은 검정, 버튼만 남색
                     decoration: BoxDecoration(
                       color: Colors.white.withValues(alpha: 0.6),
-                      borderRadius: BorderRadius.circular(999),
+                      borderRadius: BorderRadius.circular(6),
                     ),
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
                       const Icon(Icons.schedule_rounded, size: 14, color: AppColors.textSecondary),
@@ -289,7 +289,7 @@ class StageBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
         color: onRed ? Colors.white : c.withValues(alpha: 0.20),
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(4),
         border: Border.all(color: onRed ? Colors.white : c.withValues(alpha: 0.55)),
       ),
       child: Row(

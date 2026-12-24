@@ -188,7 +188,7 @@ class _QuizScreenState extends State<QuizScreen> {
                   alignment: Alignment.centerLeft,
                   child: Container(
                     padding: const EdgeInsets.fromLTRB(12, 7, 14, 7),
-                    decoration: BoxDecoration(color: AppColors.stageTint(_stage), borderRadius: BorderRadius.circular(999)),
+                    decoration: BoxDecoration(color: AppColors.stageTint(_stage), borderRadius: BorderRadius.circular(4)),
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
                       Container(
                         width: 9,

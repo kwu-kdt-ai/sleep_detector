@@ -289,7 +289,7 @@ class _RestScreenState extends State<RestScreen> {
                 Row(children: [
                   Container(
                     padding: const EdgeInsets.fromLTRB(9, 3, 11, 3),
-                    decoration: BoxDecoration(color: accent.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(AppRadius.pill)),
+                    decoration: BoxDecoration(color: accent.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(4)),
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
                       Container(width: 6, height: 6, decoration: BoxDecoration(color: accent, shape: BoxShape.circle)),
                       const SizedBox(width: 5),

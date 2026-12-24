@@ -135,7 +135,7 @@ class _EmailRow extends StatelessWidget {
         ),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-          decoration: BoxDecoration(color: AppColors.fill, borderRadius: BorderRadius.circular(999)),
+          decoration: BoxDecoration(color: AppColors.fill, borderRadius: BorderRadius.circular(4)),
           child: Text(google ? '구글' : '이메일',
               style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
         ),

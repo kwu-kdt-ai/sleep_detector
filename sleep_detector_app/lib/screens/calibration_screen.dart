@@ -532,7 +532,7 @@ class _MountTip extends StatelessWidget {
         alignment: Alignment.centerLeft, // (11/18) 카메라 왼쪽 끝과 같은 시작점
         child: Container(
           padding: const EdgeInsets.fromLTRB(12, 9, 16, 9),
-          decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.92), borderRadius: BorderRadius.circular(999)), // 카메라 위에서도 잘 읽히게
+          decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.92), borderRadius: BorderRadius.circular(6)), // 카메라 위에서도 잘 읽히게
           child: const Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(Icons.phone_iphone_rounded, size: 18, color: AppColors.navy),
             SizedBox(width: 6),

@@ -70,7 +70,7 @@ Future<DateTime?> showMonthPicker(BuildContext context, {required DateTime initi
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
                           color: sel ? AppColors.navy : AppColors.field,
-                          borderRadius: BorderRadius.circular(AppRadius.pill),
+                          borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text('$m월',
                             style: TextStyle(

@@ -130,7 +130,7 @@ ThemeData buildAppTheme() {
         animationDuration: AppMotion.normal, // (11/18) 버튼 색 · 모양이 바뀔 때 부드럽게
         backgroundColor: AppColors.navy,
         minimumSize: const Size.fromHeight(52),
-        shape: const StadiumBorder(), // 관리자 웹처럼 양 끝이 완전히 둥근 알약 버튼
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(10))), // (12/25 사용자 요청) 카카오 T 픽커처럼 알약 대신 모서리 살짝 둥근 네모
         textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
       ),
     ),
@@ -141,7 +141,7 @@ ThemeData buildAppTheme() {
         backgroundColor: AppColors.card,
         side: const BorderSide(color: AppColors.fill),
         minimumSize: const Size.fromHeight(52),
-        shape: const StadiumBorder(),
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(10))),
         textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
       ),
     ),

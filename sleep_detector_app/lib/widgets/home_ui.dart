@@ -386,7 +386,7 @@ class HomeStateCard extends StatelessWidget {
                       ),
                       decoration: BoxDecoration(
                         color: stageColor.withValues(alpha: 0.18),
-                        borderRadius: BorderRadius.circular(999),
+                        borderRadius: BorderRadius.circular(4),
                         border: Border.all(
                           color: stageColor.withValues(alpha: 0.35),
                         ),
