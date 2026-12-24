@@ -133,14 +133,13 @@ class HomeStateCard extends StatelessWidget {
               Positioned(
                 top: 0,
                 left: 0,
-                child: Container(
+                // (12/25 사용자 요청) 알약 바탕 없이 운행 화면 카드처럼 — 단계 색 점 + 회색 이름
+                child: SizedBox(
                   height: 22,
-                  padding: const EdgeInsets.fromLTRB(8, 0, 10, 0),
-                  decoration: BoxDecoration(color: stageCol.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AppRadius.pill)),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Container(width: 6, height: 6, decoration: BoxDecoration(color: stageCol, shape: BoxShape.circle)),
-                    const SizedBox(width: 5),
-                    Text(names[s], style: TextStyle(fontSize: 13, height: 1.0, fontWeight: FontWeight.w700, color: s == 1 ? const Color(0xFF9A6B00) : stageCol)),
+                    Container(width: 10, height: 10, decoration: BoxDecoration(color: stageCol, shape: BoxShape.circle)),
+                    const SizedBox(width: 8),
+                    Text(names[s], style: const TextStyle(fontSize: 14, height: 1.0, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
                   ]),
                 ),
               ),
