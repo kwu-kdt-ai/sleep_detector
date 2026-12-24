@@ -57,6 +57,16 @@ class AppColors {
     // (12/25 사용자 선택 '2번') 네 단계 모두 같은 방법 — 연한 회색 → 진한 회색 위에 단계 색 70%
     //   (파란 기 없는 회색이라 색 방향은 그대로, 흰색으로 연하게 만들지 않음)
     final c = stageColor(stage);
+    // (12/25 사용자 요청) 정상 = 소주병 초록 유리 — 둥근 병에 빛이 비친 것처럼 가로로:
+    //   양 끝 진한 초록 · 왼쪽 빛줄기 · 가운데 맑은 초록 (흰색 · 회색 안 섞음)
+    if (stage.clamp(0, 3) == 0) {
+      return const LinearGradient(
+        begin: Alignment.centerLeft,
+        end: Alignment.centerRight,
+        colors: [Color(0xFF146E3C), Color(0xFF5CC98A), Color(0xFF2FA062), Color(0xFF45B577), Color(0xFF258C52), Color(0xFF126637)],
+        stops: [0.0, 0.16, 0.30, 0.55, 0.80, 1.0],
+      );
+    }
     // (12/25 사용자 요청) 빨강은 연한 회색과 섞이면 분홍(파스텔)이 돼서 — 회색 없이 같은 빨강을 살짝 어둡게만
     if (stage.clamp(0, 3) == 3) {
       return LinearGradient(
