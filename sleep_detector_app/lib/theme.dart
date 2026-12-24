@@ -54,8 +54,8 @@ class AppColors {
 
   /// (12/21 사용자 요청) 유리창 명암 — 위는 맑게, 아래로 살짝 깊게. 흰색을 섞지 않고 같은 색을 조금 어둡게만 한다
   static Gradient stageGlass(int stage) {
-    // (12/25 사용자 요청) 처음 사진처럼 한 색으로 꽉 — 회색 · 흰색 · 검정 아무것도 안 섞음
-    final c = stageColor(stage);
+    // (12/25 사용자 지정) 유리 카드 시안의 '비치는 카드 색'을 바탕으로 — 단계 색 55% (카드 시안 38%보다 색을 진하게)
+    final c = Color.lerp(Colors.white, stageColor(stage), 0.55)!;
     return LinearGradient(colors: [c, c]);
   }
 
