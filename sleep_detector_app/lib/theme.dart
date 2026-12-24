@@ -54,9 +54,15 @@ class AppColors {
 
   /// (12/21 사용자 요청) 유리창 명암 — 위는 맑게, 아래로 살짝 깊게. 흰색을 섞지 않고 같은 색을 조금 어둡게만 한다
   static Gradient stageGlass(int stage) {
-    // (12/25 사용자 요청) 처음 사진처럼 한 색으로 꽉 — 회색 · 흰색 · 검정 아무것도 안 섞음
-    final c = stageColor(stage);
-    return LinearGradient(colors: [c, c]);
+    // (12/25 사용자 요청) 처음 색 그대로에 '물에 색을 탄 느낌' — 흰색 · 회색 안 섞고,
+    //   같은 색을 위쪽(물 표면)만 맑고 밝게, 아래로 갈수록 처음 색으로 깊어지게
+    const water = [
+      [Color(0xFF4CBF76), Color(0xFF35AC64), Color(0xFF2E9E5B)],
+      [Color(0xFFFFC63D), Color(0xFFF7B825), Color(0xFFF2B01E)],
+      [Color(0xFFFFA040), Color(0xFFF8952F), Color(0xFFF28C28)],
+      [Color(0xFFFF5344), Color(0xFFEC392C), Color(0xFFD93025)],
+    ];
+    return LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: water[stage.clamp(0, 3)]);
   }
 
   // 다른 화면이 쓰는 이름 (우리 색에 연결한 별명)
