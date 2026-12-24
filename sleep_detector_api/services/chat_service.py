@@ -48,6 +48,10 @@ TOPIC_WORDS = ("운전", "쉬", "휴게", "휴식", "졸", "피곤", "과로", "
 IN_TOPIC_NOT_FOUND = f"물어보신 내용은 제가 가진 자료에 없어요. {SCOPE_HINT}"
 # SYSTEM_PROMPT 가 자료에 없을 때 쓰라고 한 말 "만" 답했을 때 — "…는 확인되지 않습니다. 다만 …" 처럼 쓸 내용이 붙은 답은 그대로 둔다
 NOT_FOUND_ONLY = re.compile(r"^[^.]*확인되지\s*않(?:습니다|아요)[.\s]*(\[[\d,\s]+\][.\s]*)*$")   # 한 문장짜리 '…확인되지 않습니다 [1, 2]' 까지 (11/18 해요체 '않아요' 로 와도)
+# (12/24) 뒤에 휴식 권유만 붙은 답 ('…확인되지 않습니다. 피곤할 때는 충분히 휴식을 취해야 해요.') 도 자료에 없는 답 → 권유는 남기고 근거 카드만 숨김
+#   권유 문장에 아래 말이나 숫자 · 출처 번호 · 위험 낱말이 있으면 쓸 내용이 붙은 답으로 보고 그대로 둠 (_not_found)
+REST_ADVICE = re.compile(r"쉬|쉴|휴식|안전\s*운전|안전하게\s*운전")
+TAIL_CONTENT = re.compile(r"\d|\[|다만|하지만|그러나|규정|법|조항|의무|금지|허용|보장|위반|처벌|벌금|통계|사고")
 CHAT_TIMEOUT_SEC = 20  # (11/18 팀장) 규정 도우미만 — 경고 보고서용 llm_service 5초와 따로
 
 # (v2 고도화 12/23) 자료 밖 질문 안전장치 — KPI ④ 본 시험(11/19) RAG 오답 2개가 둘 다 자료 밖 질문이었음
@@ -410,6 +414,18 @@ def _not_found_answer(query):
     return NOT_FOUND_ANSWER
 
 
+def _not_found(text, query):
+    """'자료에 없음' 답이면 기사에게 보여 줄 말, 아니면 None. 뒤에 붙은 휴식 권유는 남김 (REST_ADVICE 설명 참고)"""
+    if NOT_FOUND_ONLY.match(text.strip()):
+        return _not_found_answer(query)
+    first, *tail = _sentences(text) or [""]
+    if not tail or not NOT_FOUND_ONLY.match(first):
+        return None
+    if any(TAIL_CONTENT.search(s) or not REST_ADVICE.search(s) or any(w in s for w in RISK_WORDS) for s in tail):
+        return None
+    return " ".join([_not_found_answer(query), *tail])
+
+
 def answer(message, history=None):
     query = _search_query(message, history)
     search_query = _expand(query)
@@ -431,9 +447,10 @@ def answer(message, history=None):
     if blocked:
         print(f"[chat_service] 안전 검사 불통과 ({reason}) → 고정 안내: {text[:80]!r}")
         return blocked
-    if NOT_FOUND_ONLY.match(text.strip()):
+    not_found = _not_found(text, query)
+    if not_found:
         # (11/18 팀장) 자료에 없는 질문 — '확인되지 않습니다' 대신 안내, 관계없는 근거 카드는 숨김
-        return {"answer": _not_found_answer(query), "sources": [], "is_real": True}
+        return {"answer": not_found, "sources": [], "is_real": True}
     return {"answer": text, "sources": sources, "is_real": True}
 
 
