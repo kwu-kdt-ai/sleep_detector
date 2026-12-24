@@ -58,7 +58,8 @@ class AppColors {
     final c = stageColor(stage);
     // (12/25 사용자 요청) 정상 초록은 사용자가 고른 색(색표 356번) #007A39 그대로 — 아무것도 안 섞음
     if (stage.clamp(0, 3) == 0) {
-      return LinearGradient(colors: [c, c]);
+      // (12/25) 유리 느낌 — 같은 색을 똑같은 비율로 밝게/어둡게만 (흰색 안 섞어서 파스텔 X): #009F4A → #007A39 → #006830
+      return const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF009F4A), Color(0xFF007A39), Color(0xFF006830)]);
     }
     return LinearGradient(
       begin: Alignment.topLeft,
