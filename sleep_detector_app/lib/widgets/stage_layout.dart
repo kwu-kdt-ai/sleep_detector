@@ -7,6 +7,8 @@
 //   ③ 부엉이 말풍선 (남는 자리, 위쪽 정렬)
 //   ④ 단계별 버튼 자리: 높이 actionsHeight 로 고정, 버튼은 아래에 붙음 (버튼이 적어도 카메라가 움직이지 않게)
 // ═══════════════════════════════════════════════════════════════
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 
 import '../design_tokens.dart';
@@ -50,7 +52,7 @@ class StageLayout extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // (11/18 피드백) 글은 카메라 둥근 모서리 안쪽에서 시작 (좌우 12 들여씀)
-            if (header != null) ...[Padding(padding: EdgeInsets.symmetric(horizontal: headerInset), child: header!), SizedBox(height: headerInset == 0 ? 10 : 18)],
+            if (header != null) ...[Padding(padding: EdgeInsets.symmetric(horizontal: headerInset), child: header!), SizedBox(height: headerInset == 0 ? 20 : 18)], // (12/25 사용자 요청) 카메라 · 카드를 기사 눈높이에 맞게 조금 아래로 (10 → 20)
             SizedBox(
               height: camH,
               child: Stack(
@@ -168,7 +170,9 @@ class StageMessage extends StatelessWidget {
   final int stage;
   final bool info;
   final String? sub; // (11/24 사용자 요청) 2단계 — 카드 안 아래 작은 한 줄 (가까운 졸음쉼터)
-  const StageMessage(this.text, {super.key, this.stage = 0, this.info = false, this.sub});
+  final String? label; // (12/25) 점 옆 이름 (없으면 단계 이름) — 눈 기준 측정 화면도 같은 카드
+  final Color? titleColor; // (12/25) 큰 글 색 (없으면 검정)
+  const StageMessage(this.text, {super.key, this.stage = 0, this.info = false, this.sub, this.label, this.titleColor});
 
   @override
   Widget build(BuildContext context) {
@@ -196,7 +200,7 @@ class StageMessage extends StatelessWidget {
             Row(mainAxisSize: MainAxisSize.min, children: [
               Container(width: 8, height: 8, decoration: BoxDecoration(color: c, shape: BoxShape.circle)),
               const SizedBox(width: 6),
-              Text(names[s], // (11/23 사용자 요청) '2단계' 없이 점 + 이름 · (12/21 사용자 요청) 잘 보이게 13 → 15
+              Text(label ?? names[s], // (11/23 사용자 요청) '2단계' 없이 점 + 이름 · (12/21 사용자 요청) 잘 보이게 13 → 15
                   style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppleGray.secondaryLabel)),
             ]),
             Expanded(
@@ -206,23 +210,30 @@ class StageMessage extends StatelessWidget {
                 //   캐릭터는 글 끝 바로 옆(12) · 칸 가운데 · 크기 66 (두 줄 높이와 같게, 예전 61). 쉼터 한 줄이 있으면 칸 · 캐릭터 56
                 SizedBox(
                   height: sub != null ? 56 : 66,
-                  child: Row(children: [
-                    Flexible( // 웹 시연판처럼 캐릭터를 큰 글 끝 바로 옆에
-                      child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [ // (12/25) 한 줄(정상)은 두 줄 칸의 가운데 = 캐릭터 가운데
+                  // (12/25 사용자 요청) 캐릭터를 카드 가로 2/3 자리쯤에 — 네 단계 모두 같은 자리.
+                  //   단, 가장 긴 문장('지금 바로 정차하세요')과 겹치면 안 되니 그 끝 + 12 보다 왼쪽으로는 안 감
+                  child: LayoutBuilder(builder: (context, box) {
+                    final size = sub != null ? 56.0 : 66.0;
+                    final style = sub != null ? title.copyWith(fontSize: 20) : title;
+                    double widthOf(String t) => (TextPainter(text: TextSpan(text: t, style: style), textDirection: TextDirection.ltr, textScaler: MediaQuery.textScalerOf(context))..layout()).width;
+                    final longest = [widthOf('지금 바로 정차하세요'), for (final l in lines) widthOf(l)].reduce(max);
+                    final left = max(box.maxWidth * 2 / 3 - size / 2, longest + 12).clamp(0.0, box.maxWidth - size);
+                    return Stack(children: [
+                      Positioned(left: 0, top: 0, bottom: 0, width: (left - 12).clamp(0.0, box.maxWidth),
+                        child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [ // (12/25) 한 줄(정상)은 두 줄 칸의 가운데 = 캐릭터 가운데
                         for (final (i, line) in lines.indexed) ...[
                           if (i > 0) const SizedBox(height: 4), // 줄 사이 한 칸
                           FittedBox(
                             fit: BoxFit.scaleDown,
                             alignment: Alignment.centerLeft,
-                            child: Text(line, maxLines: 1, softWrap: false, style: sub != null ? title.copyWith(fontSize: 20) : title), // (11/25) 쉼터 한 줄이 있으면 20
+                            child: Text(line, maxLines: 1, softWrap: false, style: sub != null ? title.copyWith(fontSize: 20, color: titleColor) : title.copyWith(color: titleColor)), // (11/25) 쉼터 한 줄이 있으면 20
                           ),
                         ],
-                      ]),
-                    ),
-                    const SizedBox(width: 12),
-                    // 두 줄 높이 = 24 × 1.3 × 2 + 줄 사이 4 ≈ 66
-                    Buddy(stage: s, size: sub != null ? 56 : 66, breathe: s > 0, alert: true),
-                  ]),
+                      ])),
+                      // 두 줄 높이 = 24 × 1.3 × 2 + 줄 사이 4 ≈ 66
+                      Positioned(left: left, top: 0, bottom: 0, child: Center(child: Buddy(stage: s, size: size, breathe: s > 0, alert: true))),
+                    ]);
+                  }),
                 ),
                 if (sub != null) ...[
                   const SizedBox(height: 4),

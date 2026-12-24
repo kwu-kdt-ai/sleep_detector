@@ -1029,7 +1029,7 @@ class _DriveScreenState extends State<DriveScreen> with WidgetsBindingObserver {
               actionsHeight: 76,
               header: DriveStatusStrip(online: !_offline, stage: _stage, faceLost: _faceLostNote), // (11/23) 감지 · 단계 · 운전 시간 · 서버를 한 줄 격자로
               headerInset: 0,
-              gap: 28, // (11/24 사용자 요청) 카드 조금 더 아래로 · 모든 단계 같은 자리
+              gap: 32, // (12/25 사용자 요청) 카드도 조금 아래로 (28 → 32) · // (11/24 사용자 요청) 카드 조금 더 아래로 · 모든 단계 같은 자리
               // 카메라 확인 · 확인 중 띠 — 카메라 위에 겹침
               cameraOverlay: Column(mainAxisSize: MainAxisSize.min, children: [
                 CameraBanner(faceLost: _faceLostNote),

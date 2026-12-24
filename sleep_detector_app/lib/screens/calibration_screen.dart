@@ -298,21 +298,15 @@ class _CalibrationScreenState extends State<CalibrationScreen> {
       child: Scaffold(
         // (11/18 피드백) 카메라가 보이는 단계는 운행 화면과 똑같은 틀(StageLayout) — 제목 · 카메라 칸 · 글 · 버튼 자리가 같음
         // (11/23 사용자 요청) '< 눈 기준 측정' — 제목은 예전 큰 글의 5/6 크기
+        // (12/25 사용자 요청) 운행 화면과 똑같이 — 맨 위 '<' 와 같은 줄 가운데 작은 제목
         appBar: AppBar(
-          toolbarHeight: 68, // (11/23 사용자 요청) 규정 도우미 탭 제목과 같은 높이 · 자리
-          automaticallyImplyLeading: false, // (11/23 사용자 요청) 제목을 아래 칸과 같은 시작선에 (뒤로는 휴대폰 뒤로 가기)
-          titleSpacing: 16, // (11/23 사용자 요청) 탭 제목들과 같은 자리 · 같은 글꼴
-          centerTitle: false,
-          // (11/24 사용자 요청) '< 눈 기준 측정' — 시작선 · 높이는 다른 탭 제목과 같게 (누르면 뒤로)
-          title: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: () => Navigator.of(context).pop(), // (11/25 사용자 요청) 언제 눌러도 홈으로 (운행은 시작하지 않음)
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              const Icon(Icons.arrow_back_ios_new_rounded, size: 22, color: AppColors.textPrimary),
-              const SizedBox(width: 6),
-              Text('눈 기준 측정', style: AppType.title1.copyWith(color: AppColors.textPrimary)),
-            ]),
-          ),
+          backgroundColor: Colors.transparent,
+          surfaceTintColor: Colors.transparent,
+          foregroundColor: AppColors.textPrimary,
+          elevation: 0,
+          toolbarHeight: 34,
+          centerTitle: true,
+          title: const Text('눈 기준 측정', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
         ),
         bottomNavigationBar: ServerCancelText(cancelled: noCancel), // (11/23) 운행 · 경고 화면과 같은 아래 자리
         body: SafeArea(
@@ -322,8 +316,8 @@ class _CalibrationScreenState extends State<CalibrationScreen> {
                   // (11/23 사용자 요청) 카메라 크기 · 위치 = 운행 · 경고 화면과 똑같이 (위 칸 60 · 간격 12 · 카메라 0.5 · 아래 버튼 칸 76)
                   header: _CalStrip(shot: _shot, total: widget.photoCount, done: _phase == _Phase.finishing),
                   headerInset: 0,
-                  gap: 12,
-                  camRatio: 0.53, // (11/24) 운행 화면과 같은 카메라 크기 ·
+                  gap: 32, // (12/25 사용자 요청) 운행 화면과 같은 자리
+                  camRatio: 0.57, // (12/25) 운행 화면과 같은 카메라 크기 (0.53 → 0.57)
                   actionsHeight: 76,
                   camera: _Preview(controller: _controller, fill: true),
                   // (11/18 팀장) 거치대 안내가 안 보였음 → 카메라 위쪽에 겹쳐서 늘 보이게 (측정 전)
@@ -351,39 +345,11 @@ class _CalibrationScreenState extends State<CalibrationScreen> {
 
   // (11/19 사용자 요청 · Headspace) 카메라 아래 그라데이션 카드 — 작은 '운행 전 준비' · 큰 안내 · (측정 중) 진행 막대
   // (11/23 사용자 요청 · 애플 느낌) 흰 카드 가운데 — 캐릭터 먼저 · 그다음 글 / (측정 중) 아래 진행 막대
-  Widget _calCard(String title, {Color? color, Widget? extra}) => Container(
-        constraints: const BoxConstraints(minHeight: 116), // (11/24 사용자 요청) 측정 중에도 잘리지 않게 칸에 맞춤 (측정 전과 같은 크기)
-        padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
-        decoration: BoxDecoration(
-          color: AppColors.card,
-          borderRadius: BorderRadius.circular(AppRadius.card),
-          border: Border.all(color: AppleGray.separator),
-          boxShadow: AppShadow.card,
-        ),
-        // (11/24 사용자 요청) 3단계 경고 카드처럼 — 왼쪽 시작선 · 뜻 단위로 한 줄씩(단어 중간에서 안 끊김) · 오른쪽 캐릭터
-        child: Column(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
-          Row(children: [
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                for (final (i, line) in title.split('\n').indexed) ...[
-                  if (i > 0) const SizedBox(height: 4),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: Text(line,
-                        maxLines: 1,
-                        softWrap: false,
-                        style: TextStyle(fontSize: 22, height: 1.3, fontWeight: FontWeight.w700, letterSpacing: -0.6, color: color ?? AppColors.textPrimary)),
-                  ),
-                ],
-              ]),
-            ),
-            const SizedBox(width: 12),
-            const Buddy(stage: 0, size: 56, breathe: false),
-          ]),
-          if (extra != null) ...[const SizedBox(height: 14), extra],
-        ]),
-      );
+  // (12/25 사용자 요청) 운행 화면과 같은 카드 (크기 · 글 · 캐릭터 자리 똑같이), 점 옆 이름은 측정 단계 (측정 전 · 측정 중 · 측정 완료)
+  Widget _calCard(String title, {Color? color}) => StageMessage(title,
+      stage: 0,
+      label: _phase == _Phase.ready ? '측정 전' : (_phase == _Phase.measuring ? '측정 중' : '측정 완료'),
+      titleColor: color);
 
   List<Widget> _message() {
     switch (_phase) {
@@ -552,25 +518,27 @@ class _CalStrip extends StatelessWidget {
   const _CalStrip({required this.shot, required this.total, required this.done});
 
   @override
-  Widget build(BuildContext context) => Container(
-        height: AppSize.button,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+  // (12/25 사용자 요청) 운행 화면 맨 위 상태 줄과 똑같이 — 자리 32 · 연한 회색 네모 높이 26 · 폭 92%
+  Widget build(BuildContext context) => SizedBox(
+      height: 32,
+      child: Center(child: FractionallySizedBox(widthFactor: 0.92, child: Container(
+        height: 26,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(AppRadius.card),
-          border: Border.all(color: AppleGray.separator),
+          color: const Color(0xFFF1F1F5),
+          borderRadius: BorderRadius.circular(8),
         ),
         child: Row(children: [
-          Container(width: 8, height: 8, decoration: const BoxDecoration(color: AppColors.normal, shape: BoxShape.circle)),
+          Container(width: 6, height: 6, decoration: const BoxDecoration(color: AppColors.normal, shape: BoxShape.circle)),
           const SizedBox(width: 7),
-          const Text('운행 전 준비', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
+          const Text('운행 전 준비', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
           const Spacer(),
           for (var i = 0; i < total; i++) ...[
             if (i > 0)
-              Container(width: 10, height: 2, color: (done || i < shot) ? AppColors.navy : AppleGray.separator),
+              Container(width: 8, height: 2, color: (done || i < shot) ? AppColors.navy : AppleGray.separator),
             Container(
-              width: 22,
-              height: 22,
+              width: 18,
+              height: 18,
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
@@ -578,11 +546,12 @@ class _CalStrip extends StatelessWidget {
                 border: Border.all(color: done ? AppColors.normal : (i < shot ? AppColors.navy : AppleGray.separator), width: 1.5),
               ),
               child: done
-                  ? const Icon(Icons.check_rounded, size: 14, color: Colors.white)
+                  ? const Icon(Icons.check_rounded, size: 12, color: Colors.white)
                   : Text('${i + 1}',
-                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: i < shot ? Colors.white : AppColors.textMuted)),
+                      style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: i < shot ? Colors.white : AppColors.textMuted)),
             ),
           ],
         ]),
-      );
+      ))),
+    );
 }

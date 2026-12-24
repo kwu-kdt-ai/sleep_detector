@@ -781,7 +781,7 @@ class _WarningScreenState extends State<WarningScreen> {
               actionsHeight: _stage >= 3 ? 100 : 76, // (11/24) 2단계 버튼은 나란히 한 줄 — 한 화면에 다 들어가게
               header: DriveStatusStrip(stage: _stage, reportedAt: _stage >= 3 ? _openedAt : null, faceLost: widget.faceLost), // (11/23) 관리자에게 알린 시각
               headerInset: 0,
-              gap: 28, // (11/24 사용자 요청) 카드 조금 더 아래로 · 모든 단계 같은 자리
+              gap: 32, // (12/25 사용자 요청) 카드도 조금 아래로 (28 → 32) · // (11/24 사용자 요청) 카드 조금 더 아래로 · 모든 단계 같은 자리
               cameraOverlay: (widget.faceLost == null && widget.checking == null)
                   ? null
                   : Column(mainAxisSize: MainAxisSize.min, children: [
