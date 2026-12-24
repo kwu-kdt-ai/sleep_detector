@@ -48,7 +48,8 @@ class AppColors {
 
   /// 단계 바탕 색 (12/21부터 맑은 단계 색): 정상 · 주의 · 휴식 권고 · 긴급
   // (12/21 사용자 요청) 파스텔 대신 맑은 단계 색 — 흰색 · 회색을 섞지 않은 색 그대로
-  static const List<Color> _stageColor = [Color(0xFF27AE60), Color(0xFFF1C40F), Color(0xFFF39C12), Color(0xFFE74C3C)];
+  static const List<Color> _stageColor = [Color(0xFF008000), // (12/25 사용자 지정) 정상 = 진짜 초록 #008000 (예전 #27AE60)
+    Color(0xFFF1C40F), Color(0xFFF39C12), Color(0xFFE74C3C)];
   static Color stageColor(int stage) => _stageColor[stage.clamp(0, 3)];
 
   /// (12/21 사용자 요청) 유리창 명암 — 위는 맑게, 아래로 살짝 깊게. 흰색을 섞지 않고 같은 색을 조금 어둡게만 한다
@@ -57,6 +58,14 @@ class AppColors {
     final s = stage.clamp(0, 3);
     // (12/25 사용자 요청) 주의 · 휴식 권고만 '안 비치는 유리' — 연한 하늘회색 → 어두운 남회색 위에 단계 색 72%
     //   (카메라는 비치지 않고 회색빛만 은은하게). 정상 · 긴급은 예전 그대로
+    // (12/25 사용자 요청) 정상 초록 #008000 — 회색 유리 위에 초록 82% (파란 기 없는 회색이라 초록 방향은 그대로)
+    if (s == 0) {
+      return LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [Color.lerp(const Color(0xFFC7C7CC), c, 0.82)!, Color.lerp(const Color(0xFF3A3A3C), c, 0.82)!],
+      );
+    }
     if (s == 1 || s == 2) {
       return LinearGradient(
         begin: Alignment.topLeft,
