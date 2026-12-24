@@ -61,16 +61,6 @@ class AppColors {
     );
   }
 
-  /// (12/25 사용자 요청) 위 유리창 명암 색을 78%만 칠해서, 뒤에 깐 흐린 카메라 화면이 22% 비쳐 보이게 (StageGlassBackdrop)
-  static LinearGradient stageGlassTint(int stage) {
-    final c = stageColor(stage);
-    return LinearGradient(
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-      colors: [c.withValues(alpha: 0.78), Color.lerp(c, Colors.black, 0.16)!.withValues(alpha: 0.78)],
-    );
-  }
-
   // 다른 화면이 쓰는 이름 (우리 색에 연결한 별명)
   static const Color primary = navy;
   static const Color danger = urgent;

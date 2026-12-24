@@ -163,6 +163,9 @@ class StageHeader extends StatelessWidget {
 /// (11/19 사용자 요청 · Headspace '오늘의 명상' 카드) 운행 · 경고 화면 카메라 아래 카드
 ///   왼쪽: 큰 글(두 줄까지) · '● 휴식 권고' · '🕒 1시간 20분 운전 중'  /  오른쪽 가장자리: 경고 표정 캐릭터가 걸쳐 나옴
 ///   info=false 면 큰 글만 (경고 화면은 위 머리줄에 단계가 이미 있음)
+// (12/25) 카드 딱지 글자 색 — 정상 · 주의 · 휴식 권고 · 긴급 (단계 색을 진하게)
+const List<Color> _tagText = [Color(0xFF1E874A), Color(0xFF9A7B00), Color(0xFFB86A00), Color(0xFFC0392B)];
+
 class StageMessage extends StatelessWidget {
   final String text;
   final int stage;
@@ -192,12 +195,17 @@ class StageMessage extends StatelessWidget {
       // (11/25 사용자 요청) 캐릭터를 큰 글 두 줄 바로 옆에 — 캐릭터 세로 길이 = 두 줄 높이, 두 줄과 같은 가운데
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             // (12/21 사용자 요청) 알약 배경 없이 점 + 이름만 — 애플처럼 깔끔하게
-            Row(mainAxisSize: MainAxisSize.min, children: [
-              Container(width: 8, height: 8, decoration: BoxDecoration(color: c, shape: BoxShape.circle)),
-              const SizedBox(width: 6),
-              Text(names[s], // (11/23 사용자 요청) '2단계' 없이 점 + 이름 · (12/21 사용자 요청) 잘 보이게 13 → 15
-                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppleGray.secondaryLabel)),
-            ]),
+            // (12/25 사용자 요청) 카카오 T 픽커의 '픽업' · '배송' 딱지처럼 — 점 대신 모서리 살짝 둥근 네모 딱지
+            //   바탕 = 단계 색을 아주 연하게 (14%), 글자 = 같은 단계 색을 진하게 (노랑도 잘 읽히게)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+              decoration: BoxDecoration(
+                color: Color.lerp(Colors.white, c, 0.14),
+                borderRadius: BorderRadius.circular(4),
+              ),
+              child: Text(names[s],
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: _tagText[s])),
+            ),
             Expanded(
               // (12/21 사용자 요청) 큰 글 · 캐릭터를 카드 남은 칸의 가운데에 — 네 단계 모두 같은 규칙
               child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -260,7 +268,8 @@ ButtonStyle stageButton(String kind, {double height = AppSize.button}) => Filled
       minimumSize: const Size.fromHeight(AppSize.button), // (11/23) 높이는 앱 전체 하나
       elevation: 0,
       side: kind == 'navy' ? null : const BorderSide(color: AppleGray.separator), // (v2) 흰 버튼은 얇은 테두리
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.pill)), // (11/23 Headspace 토큰) 알약 버튼
+      // (12/25 사용자 요청) 카카오 T 픽커처럼 알약 대신 모서리만 살짝 둥근 네모 버튼 (덜 장난감 같게)
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700), // (11/23) AuthButton 과 같은 글자
     );
 

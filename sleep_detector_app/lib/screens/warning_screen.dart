@@ -38,7 +38,6 @@ import '../services/voice_service.dart';
 import '../stage_texts.dart';
 import '../theme.dart';
 import '../widgets/stage_layout.dart';
-import '../widgets/glass_backdrop.dart';
 import 'map_screen.dart';
 import 'quiz_screen.dart';
 import 'rest_screen.dart';
@@ -755,10 +754,8 @@ class _WarningScreenState extends State<WarningScreen> {
     return PopScope(
       canPop: !_locked,
       // (12/21 사용자 요청) 유리창 명암 바탕 — 단계 색 그대로, 아래로 살짝 깊게
-      // (12/25 사용자 요청) 흐린 카메라가 비치는 투명한 단계 색 유리 (카메라 없으면 렌즈 색만)
-      child: StageGlassBackdrop(
-        stage: _stage,
-        camera: widget.camera,
+      child: DecoratedBox(
+        decoration: BoxDecoration(gradient: AppColors.stageGlass(_stage)),
         child: Scaffold(
           backgroundColor: Colors.transparent,
           // (11/23) 아래 안내 줄 자리는 늘 같게 — 맨 아래 버튼이 운행 · 측정 화면과 같은 높이
@@ -900,7 +897,7 @@ class _WarningScreenState extends State<WarningScreen> {
             ),
           ),
         ),
-      ), // StageGlassBackdrop (투명 유리 바탕)
+      ), // DecoratedBox (유리창 명암)
     );
   }
 }
