@@ -244,9 +244,9 @@ class _ChatScreenState extends State<ChatScreen> {
   // (11/18 피드백 · 애플 토큰) 테두리 · 남색 없이 연한 회색 칸(systemGray6) + 검정 글자 · 작게 (입력칸과 같은 톤)
   Widget _quickPill(String q, {VoidCallback? onTap}) => Press(child: Material(
         color: Color(0x0F1F2A5C), // (11/24) 운행 기록 맨 위 바탕 파랑
-        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(10))),
+        shape: const StadiumBorder(),
         child: InkWell(
-          customBorder: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(10))),
+          customBorder: const StadiumBorder(),
           onTap: onTap ?? () => _send(q),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
@@ -388,10 +388,10 @@ class _ChatScreenState extends State<ChatScreen> {
                   filled: true,
                   fillColor: const Color(0x0F1F2A5C), // (11/24) 운행 기록 맨 위 바탕 파랑
                   contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
-                  enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(999), borderSide: BorderSide.none),
+                  enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(999), borderSide: BorderSide.none),
                   focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: AppColors.navy, width: 1.5)),
+                      borderRadius: BorderRadius.circular(999), borderSide: const BorderSide(color: AppColors.navy, width: 1.5)),
                 ),
               ),
             ),

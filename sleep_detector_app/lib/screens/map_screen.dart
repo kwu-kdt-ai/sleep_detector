@@ -418,13 +418,13 @@ class _MapScreenState extends State<MapScreen> {
                   curve: AppMotion.curve,
                   decoration: ShapeDecoration(
                     color: selected ? AppColors.navy : const Color(0x0F1F2A5C), // (11/24) 운행 기록 맨 위 바탕 파랑 // 누르면 숫자 동그라미처럼 남색
-                    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(10))),
+                    shape: const StadiumBorder(),
                   ),
                   child: Material(
                   color: Colors.transparent,
-                  shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(10))),
+                  shape: const StadiumBorder(),
                   child: InkWell(
-                    customBorder: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(10))),
+                    customBorder: const StadiumBorder(),
                     onTap: () => _openRoute(a),
                     child: Padding(
                       padding: _big ? const EdgeInsets.fromLTRB(16, 14, 20, 14) : const EdgeInsets.fromLTRB(11, 8, 14, 8),

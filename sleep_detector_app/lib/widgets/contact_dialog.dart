@@ -229,7 +229,7 @@ class _ContactDialogState extends State<ContactDialog> {
           foregroundColor: primary ? Colors.white : AppColors.textPrimary,
           disabledBackgroundColor: primary ? AppColors.navy.withValues(alpha: 0.5) : AppColors.card,
           disabledForegroundColor: primary ? Colors.white : AppColors.textMuted,
-          shape: RoundedRectangleBorder(borderRadius: const BorderRadius.all(Radius.circular(10)), side: primary ? BorderSide.none : const BorderSide(color: AppColors.fill)),
+          shape: StadiumBorder(side: primary ? BorderSide.none : const BorderSide(color: AppColors.fill)),
           textStyle: TextStyle(fontSize: 15, fontWeight: primary ? FontWeight.w600 : FontWeight.w500),
         ),
         child: busy

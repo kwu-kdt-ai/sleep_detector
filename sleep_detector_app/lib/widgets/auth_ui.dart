@@ -43,7 +43,7 @@ class AuthTinyButton extends StatelessWidget {
     final on = onPressed != null;
     return Press(enabled: on, scale: 0.92, child: DecoratedBox(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(999),
         boxShadow: on ? const [BoxShadow(color: Color(0x0D1F2A5C), blurRadius: 2, offset: Offset(0, 1))] : null,
       ),
       child: TextButton(
@@ -56,7 +56,7 @@ class AuthTinyButton extends StatelessWidget {
           minimumSize: const Size(0, 32),
           padding: const EdgeInsets.symmetric(horizontal: 14),
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(10))),
+          shape: const StadiumBorder(),
           textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, letterSpacing: -0.2),
         ),
         child: Text(text),
@@ -82,7 +82,7 @@ class AuthTabs extends StatelessWidget {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: on ? AppColors.card : Colors.transparent,
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(999),
                 boxShadow: on ? const [BoxShadow(color: Color(0x141F2A5C), blurRadius: 6, offset: Offset(0, 1))] : null),
               child: Text(t,
                   style: TextStyle(
@@ -94,7 +94,7 @@ class AuthTabs extends StatelessWidget {
         );
     return Container(
       padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(color: AppColors.field, borderRadius: BorderRadius.circular(10)),
+      decoration: BoxDecoration(color: AppColors.field, borderRadius: BorderRadius.circular(999)),
       child: Row(children: [tab('로그인', !signup, onLogin), tab('회원가입', signup, onSignup)]),
     );
   }
@@ -301,14 +301,16 @@ class AuthButton extends StatelessWidget {
   final Color? color; // (11/23) 큰 버튼 색 (없으면 남색)
   final double? contentWidth; // (11/18) 주면 아이콘 + 글자를 이 폭 안에서 왼쪽부터 — 위아래 버튼 글자 시작점 맞춤
   final double height; // (11/18) 홈 운행 버튼은 조금 낮게 (48)
+  final bool square; // (12/25 사용자 요청) 눈 기준 측정 화면만 운행 화면처럼 모서리 살짝 둥근 네모 (나머지 화면은 알약 그대로)
 
   const AuthButton(
-      {super.key, required this.text, this.onPressed, this.primary = true, this.leading, this.contentWidth, this.height = AuthUi.controlHeight, this.color});
+      {super.key, required this.text, this.onPressed, this.primary = true, this.leading, this.contentWidth, this.height = AuthUi.controlHeight, this.color, this.square = false});
 
   @override
   Widget build(BuildContext context) {
     // (11/17 관리자 웹) 남색 알약 (primary) · 흰 알약 + 회색 테두리 (secondary)
-    final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)); // (12/25 사용자 요청) 카카오 T 픽커처럼 모서리 살짝 둥근 네모
+    final radius = BorderRadius.circular(square ? 10 : 999); // (11/23 Headspace 토큰) 알약 · (12/25) 눈 기준 측정은 네모
+    final shape = RoundedRectangleBorder(borderRadius: radius);
     // (11/17 사용자 요청) [Google로 계속하기] 글씨 굵기를 [로그인] 과 같게 보이게 — 흰 바탕 검은 글씨는 같은 굵기여도 더 굵어 보여서 한 단계 가볍게
     final textStyle = TextStyle(fontSize: 16, fontWeight: primary ? FontWeight.w600 : FontWeight.w500);
     final Widget row = Row(
@@ -322,7 +324,7 @@ class AuthButton extends StatelessWidget {
     // (11/19 디자인 시스템) 남색 큰 버튼은 Headspace 처럼 아래로만 2px 납작한 그림자 — 살짝 떠 있는 느낌
     return Press(enabled: onPressed != null, child: DecoratedBox(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: radius,
         boxShadow: primary && onPressed != null ? AppShadow.button : null,
       ),
       child: ElevatedButton(

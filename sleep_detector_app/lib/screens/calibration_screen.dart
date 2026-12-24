@@ -372,12 +372,13 @@ class _CalibrationScreenState extends State<CalibrationScreen> {
 
   // 아래 버튼 자리 (운행 화면과 같은 곳)
   List<Widget> _actions() => _phase == _Phase.ready
-      ? [AuthButton(text: _failures > 0 ? '다시 측정' : '측정 시작', onPressed: _measure, height: AppSize.button)]
+      ? [AuthButton(text: _failures > 0 ? '다시 측정' : '측정 시작', onPressed: _measure, height: AppSize.button, square: true)]
       : _phase == _Phase.finishing
           ? [
               AuthButton(
                 text: widget.doneLabel,
                 height: AppSize.button,
+                square: true,
                 leading: Icon(widget.doneLabel == '운행 시작' ? Icons.play_arrow_rounded : Icons.check_rounded, size: 22, color: Colors.white),
                 onPressed: () => Navigator.of(context).pop<double>(_value ?? AppConfig.eyeClosedProb),
               ),

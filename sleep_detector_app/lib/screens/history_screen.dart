@@ -485,7 +485,7 @@ class _FilterBar extends StatelessWidget {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: i == index ? AppColors.navy : AppColors.card,
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(999),
                 boxShadow: i == index ? AppShadow.button : AppShadow.card,
               ),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
