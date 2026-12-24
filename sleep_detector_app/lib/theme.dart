@@ -48,36 +48,21 @@ class AppColors {
 
   /// 단계 바탕 색 (12/21부터 맑은 단계 색): 정상 · 주의 · 휴식 권고 · 긴급
   // (12/21 사용자 요청) 파스텔 대신 맑은 단계 색 — 흰색 · 회색을 섞지 않은 색 그대로
-  static const List<Color> _stageColor = [Color(0xFF008000), // (12/25 사용자 지정) 정상 = 진짜 초록 #008000 (예전 #27AE60)
-    Color(0xFFF1C40F), Color(0xFFF39C12), Color(0xFFE74C3C)];
+  // (12/25 사용자 지정) 단계 색 = 사용자가 보낸 투명 아크릴 · 유리 사진에서 뽑은 색 (기업용으로 살짝 눌러 씀)
+  static const List<Color> _stageColor = [Color(0xFF00BE40), Color(0xFFF2C800), Color(0xFFE2690C), Color(0xFFDC2A22)];
   static Color stageColor(int stage) => _stageColor[stage.clamp(0, 3)];
 
   /// (12/21 사용자 요청) 유리창 명암 — 위는 맑게, 아래로 살짝 깊게. 흰색을 섞지 않고 같은 색을 조금 어둡게만 한다
   static Gradient stageGlass(int stage) {
-    // (12/25 사용자 선택 '2번') 네 단계 모두 같은 방법 — 연한 회색 → 진한 회색 위에 단계 색 70%
-    //   (파란 기 없는 회색이라 색 방향은 그대로, 흰색으로 연하게 만들지 않음)
-    final c = stageColor(stage);
-    // (12/25 사용자 지정) 정상 = 초록 투명 아크릴 사진에서 뽑은 색 — 위 #00AC34 → 아래 #00D95E (흰색 · 회색 안 섞음)
-    if (stage.clamp(0, 3) == 0) {
-      return const LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [Color(0xFF00AC34), Color(0xFF00BE40), Color(0xFF00D95E)],
-      );
-    }
-    // (12/25 사용자 요청) 빨강은 연한 회색과 섞이면 분홍(파스텔)이 돼서 — 회색 없이 같은 빨강을 살짝 어둡게만
-    if (stage.clamp(0, 3) == 3) {
-      return LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [c, Color.lerp(c, Colors.black, 0.16)!],
-      );
-    }
-    return LinearGradient(
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-      colors: [Color.lerp(const Color(0xFFC7C7CC), c, 0.70)!, Color.lerp(const Color(0xFF3A3A3C), c, 0.70)!],
-    );
+    // (12/25 사용자 지정) 투명 아크릴처럼 — 왼쪽 위는 조금 진하게, 빛이 통과한 오른쪽 아래는 밝게 빛나게
+    //   흰색 · 회색은 섞지 않고 같은 색 계열만 (정상 · 주의 · 휴식 권고 · 긴급)
+    const glass = [
+      [Color(0xFF00AC34), Color(0xFF00BE40), Color(0xFF00D95E)],
+      [Color(0xFFE8B800), Color(0xFFF2C800), Color(0xFFFFDD1F)],
+      [Color(0xFFDC5F0B), Color(0xFFE2690C), Color(0xFFF5A00D)],
+      [Color(0xFFC8141C), Color(0xFFDC2A22), Color(0xFFEE4433)],
+    ];
+    return LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: glass[stage.clamp(0, 3)]);
   }
 
   // 다른 화면이 쓰는 이름 (우리 색에 연결한 별명)
