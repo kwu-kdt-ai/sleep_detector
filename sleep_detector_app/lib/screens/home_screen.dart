@@ -38,6 +38,7 @@ import 'history_screen.dart' show HistoryEventRow;
 import '../widgets/system_status.dart';
 import '../widgets/month_picker.dart';
 import 'privacy_screen.dart' show AppFooter;
+import '../widgets/dots_loader.dart';
 
 // (사진 1장 테스트 · 개발용 숨김은 main_screen 의 ≡ 메뉴로 옮김 — SHOW_DEV_TOOLS, 11/11)
 
@@ -377,7 +378,7 @@ class _HomeScreenState extends State<HomeScreen> {
               if (snapshot.connectionState != ConnectionState.done) {
                 return const Padding(
                   padding: EdgeInsets.all(24),
-                  child: Center(child: CircularProgressIndicator()),
+                  child: Center(child: DotsLoader()),
                 );
               }
               if (snapshot.hasError) {

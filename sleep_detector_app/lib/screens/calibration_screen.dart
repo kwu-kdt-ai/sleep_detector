@@ -47,6 +47,7 @@ import '../widgets/auth_ui.dart';
 import '../widgets/stage_layout.dart';
 import '../widgets/buddy.dart';
 import 'warning_screen.dart' show ServerCancelText, noCancel;
+import '../widgets/dots_loader.dart';
 
 class CalibrationScreen extends StatefulWidget {
   /// 사진 1장 찍고 파일 경로를 돌려준다. 비우면 전면 카메라로 찍는다 (이때만 카메라를 열고 미리보기를 보여 준다).
@@ -421,7 +422,7 @@ class _CalibrationScreenState extends State<CalibrationScreen> {
     switch (_phase) {
       case _Phase.preparing:
         return const [
-          Center(child: CircularProgressIndicator()),
+          Center(child: DotsLoader()),
           SizedBox(height: 16),
           Text('카메라를 준비하는 중이에요', textAlign: TextAlign.center, style: TextStyle(fontSize: 15, color: AppColors.textSecondary)),
         ];

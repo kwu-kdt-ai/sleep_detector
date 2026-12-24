@@ -28,6 +28,7 @@ import 'package:geocoding/geocoding.dart';
 import '../services/drive_log.dart';
 import '../rest_regulations.dart';
 import 'regulation_screen.dart' show showRegulationSheet;
+import '../widgets/dots_loader.dart';
 
 class EventDetailScreen extends StatefulWidget {
   final SleepEvent event;
@@ -209,7 +210,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                 future: _photo,
                 builder: (context, snap) {
                   if (snap.connectionState != ConnectionState.done) {
-                    return const ColoredBox(color: AppleGray.fill, child: Center(child: CircularProgressIndicator()));
+                    return const ColoredBox(color: AppleGray.fill, child: Center(child: DotsLoader()));
                   }
                   final bytes = snap.data;
                   if (bytes == null) {

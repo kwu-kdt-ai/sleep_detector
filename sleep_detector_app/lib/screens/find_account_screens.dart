@@ -15,6 +15,7 @@ import '../utils/phone_format.dart';
 import '../widgets/auth_ui.dart';
 import '../widgets/verify_field.dart';
 import '../design_tokens.dart';
+import '../widgets/dots_loader.dart';
 
 class FindEmailScreen extends StatefulWidget {
   /// [비밀번호 찾기] 를 누르고 닫힐 때 돌려주는 값
@@ -86,7 +87,7 @@ class _FindEmailScreenState extends State<FindEmailScreen> {
         if (_error != null) AuthNote(_error!, error: true),
         if (_loading) ...[
           const SizedBox(height: 24),
-          const Center(child: CircularProgressIndicator(color: AppColors.navy)),
+          const Center(child: DotsLoader()),
         ],
       ];
 
@@ -265,7 +266,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                       const SizedBox(height: 24),
                       if (_saving)
                         const SizedBox(
-                            height: AuthUi.controlHeight, child: Center(child: CircularProgressIndicator(color: AppColors.navy)))
+                            height: AuthUi.controlHeight, child: Center(child: DotsLoader()))
                       else
                         AuthButton(text: '변경하기', onPressed: _ready ? _save : null),
                     ]),

@@ -14,6 +14,7 @@ import '../theme.dart';
 import '../widgets/auth_ui.dart';
 import '../widgets/verify_field.dart';
 import '../design_tokens.dart';
+import '../widgets/dots_loader.dart';
 
 class EditFieldScreen extends StatefulWidget {
   final String title; // '이름 변경'
@@ -283,7 +284,7 @@ class _PasswordScreenState extends State<PasswordScreen> {
             if (_error != null) AuthNote(_error!, error: true),
             const SizedBox(height: 24),
             if (_saving)
-              const SizedBox(height: AuthUi.controlHeight, child: Center(child: CircularProgressIndicator(color: AppColors.navy)))
+              const SizedBox(height: AuthUi.controlHeight, child: Center(child: DotsLoader()))
             else
               AuthButton(text: '변경하기', onPressed: _ready ? _save : null),
           ],

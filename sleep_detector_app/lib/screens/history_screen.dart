@@ -27,6 +27,7 @@ import 'event_detail_screen.dart';
 import '../widgets/buddy.dart';
 import '../widgets/month_picker.dart';
 import 'privacy_screen.dart' show AppFooter;
+import '../widgets/dots_loader.dart';
 
 class HistoryScreen extends StatefulWidget {
   /// 경고 목록을 가져오는 함수. 비워 두면 기본(_defaultLoad). null 을 돌려주면 '아직 서버와 연결되지 않음'.
@@ -80,7 +81,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     return _scroll(const [
                       Padding(
                         padding: EdgeInsets.all(48),
-                        child: Center(child: CircularProgressIndicator()),
+                        child: Center(child: DotsLoader()),
                       ),
                     ]);
                   }

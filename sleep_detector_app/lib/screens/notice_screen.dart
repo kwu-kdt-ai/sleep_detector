@@ -16,6 +16,7 @@ import '../design_tokens.dart';
 import '../theme.dart';
 import '../widgets/web_ui.dart';
 import 'event_detail_screen.dart';
+import '../widgets/dots_loader.dart';
 
 /// (11/18 피드백) 알림은 두 가지만 — 3단계 경고(관리자에게 알림 · 빨간 점) · 그 경고를 관리자가 조치완료(초록 점)
 ///   1 · 2단계 경고는 알림으로 안 보냄 (너무 많으면 정신없음). 홈 종 숫자도 같은 기준
@@ -48,7 +49,7 @@ class _NoticeScreenState extends State<NoticeScreen> {
         future: _data,
         builder: (context, snap) {
           if (snap.connectionState != ConnectionState.done) {
-            return const Center(child: CircularProgressIndicator());
+            return const Center(child: DotsLoader());
           }
           if (snap.hasError) return const _Empty(text: '알림을 불러오지 못했어요');
           final (events, seen) = snap.data!;

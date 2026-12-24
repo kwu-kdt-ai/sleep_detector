@@ -21,6 +21,7 @@ import '../services/auth_service.dart';
 import 'login_screen.dart';
 import 'main_screen.dart';
 import '../design_tokens.dart';
+import '../widgets/dots_loader.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -122,11 +123,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
             const SizedBox(height: 6),
             const Text('운전자 졸음 안전관리 솔루션', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: AppColors.textSecondary)),
             const SizedBox(height: 36),
-            const SizedBox(
-              width: 28,
-              height: 28,
-              child: CircularProgressIndicator(strokeWidth: 3, color: AppColors.navy),
-            ),
+            const DotsLoader(), // (12/25 사용자 요청) 금융 앱처럼 단계 색 점 4개 물결
             const Spacer(flex: 6),
             const Text('안전한 운행을 함께 지켜요', style: TextStyle(fontSize: 13, color: AppColors.textMuted)),
             const SizedBox(height: 28),

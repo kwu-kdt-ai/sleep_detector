@@ -20,6 +20,7 @@ import 'signup_screen.dart';
 import '../widgets/auth_ui.dart';
 import '../widgets/google_logo.dart';
 import '../theme.dart';
+import '../widgets/dots_loader.dart';
 
 // StatefulWidget - 클래스가 두개
 // 위젯은 화면을 다시 그릴 때마다 새로 만들어진다. 입력값이 사라진다. 값은 State에 따로 보관
@@ -196,7 +197,7 @@ class _LoginScreenState extends State<LoginScreen> { // 상태 클래스(알맹�
           const SizedBox(height: 12),
         ],
         if (_isLoading)
-          const SizedBox(height: AuthUi.controlHeight, child: Center(child: CircularProgressIndicator(color: AppColors.navy)))
+          const SizedBox(height: AuthUi.controlHeight, child: Center(child: DotsLoader()))
         else ...[
           AuthButton(text: '로그인', onPressed: _loginWithEmail),
           const SizedBox(height: 6),
