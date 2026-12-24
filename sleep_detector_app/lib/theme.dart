@@ -47,25 +47,17 @@ class AppColors {
   static const Color cardBorder = AppleGray.separator; // 카드 · 입력창 테두리
 
   /// 단계 바탕 색: 정상 · 주의 · 휴식 권고 · 긴급
-  // (12/21 사용자 요청 · 12/25 다시 확정) 파스텔 대신 맑은 단계 색 — 흰색 · 회색을 섞지 않은 색 그대로
-  static const List<Color> _stageColor = [Color(0xFF27AE60), Color(0xFFF1C40F), Color(0xFFF39C12), Color(0xFFE74C3C)];
+  // (12/25 사용자가 색 고르기 페이지에서 직접 고름) 투명도 100% — 흰색 · 회색 안 섞은 색 그대로
+  static const List<Color> _stageColor = [Color(0xFF28AF60), Color(0xFFF1C40E), Color(0xFFF39C12), Color(0xFFE74D3C)];
   static Color stageColor(int stage) => _stageColor[stage.clamp(0, 3)];
 
-  /// (12/25 사용자 지정) 소주병 유리 — 카메라 창 바깥 배경 프레임에만. 흰 바탕 위에 가로(90deg) 유리 그라데이션:
-  ///   양 끝 진한 단면색 · 8% · 92% 단계 색 55% · 가운데 단계 색 36% (흰 바탕 위 값으로 미리 계산) · 왼쪽 6% 에 2px 흰 광택(65%) 한 줄
-  ///   카메라 · 상태 카드는 이 바탕 위에 불투명하게 올라가서 색이 1도 안 물듦
+  /// (12/25 사용자가 직접 고름) 유리창 명암 16% — 같은 단계 색을 오른쪽 아래로 16% 깊게 (흰색 섞지 않음)
   static Gradient stageGlass(int stage) {
-    const glass = [
-      [Color(0xFF0D5A31), Color(0xFF63AE85), Color(0xFFC8E3D4), Color(0xFFCBE5D7), Color(0xFF6BB58C), Color(0xFF85CFA6), Color(0xFFBAEACC), Color(0xFF85CFA6), Color(0xFF0D5A31)],
-      [Color(0xFF92400E), Color(0xFFD8A25D), Color(0xFFF1DEC6), Color(0xFFF3E1C9), Color(0xFFDEAA64), Color(0xFFF3C87C), Color(0xFFFBE6B3), Color(0xFFF3C87C), Color(0xFF92400E)],
-      [Color(0xFF9A3412), Color(0xFFDA845C), Color(0xFFF2D4C6), Color(0xFFF4D6C8), Color(0xFFE08B62), Color(0xFFF3A379), Color(0xFFFDD2B6), Color(0xFFF3A379), Color(0xFF9A3412)],
-      [Color(0xFF881337), Color(0xFFD06771), Color(0xFFEFCACD), Color(0xFFF1CCCF), Color(0xFFD66E76), Color(0xFFEC8888), Color(0xFFF9C0C0), Color(0xFFEC8888), Color(0xFF881337)],
-    ];
+    final c = stageColor(stage);
     return LinearGradient(
-      begin: Alignment.centerLeft,
-      end: Alignment.centerRight,
-      colors: glass[stage.clamp(0, 3)],
-      stops: const [0.0, 0.0575, 0.0576, 0.0624, 0.0625, 0.08, 0.5, 0.92, 1.0],
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [c, Color.lerp(c, Colors.black, 0.16)!],
     );
   }
 
