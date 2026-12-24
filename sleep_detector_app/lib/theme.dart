@@ -53,9 +53,9 @@ class AppColors {
 
   /// (12/25 사용자 요청) 선글라스 렌즈 느낌 — 고른 색 위에 거의 검정인 연기색(#121417)을 살짝 깐다.
   /// 위(왼쪽 위)는 렌즈 88%로 맑게, 아래(오른쪽 아래)는 76%로 조금 진하게. 흰색 · 회색은 안 섞는다.
-  /// 정상 초록만 렌즈 없이 고른 색 그대로 (같은 색 16% 깊게)
+  /// 네 단계 모두 같은 렌즈
   static const List<List<Color>> _stageLens = [
-    [Color(0xFF28AF60), Color(0xFF229351)],
+    [Color(0xFF259C57), Color(0xFF238A4E)],
     [Color(0xFFD6AF0F), Color(0xFFBB9A10)],
     [Color(0xFFD88C13), Color(0xFFBD7B13)],
     [Color(0xFFCD4638), Color(0xFFB43F33)],
