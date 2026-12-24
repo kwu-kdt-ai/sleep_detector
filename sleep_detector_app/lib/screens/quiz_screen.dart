@@ -206,7 +206,7 @@ class _QuizScreenState extends State<QuizScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const SizedBox(height: 48), // (12/25 사용자 요청) '크게 말하세요' · 문장 카드를 기사 눈높이에 맞게 더 아래로 (22 → 48)
+                const SizedBox(height: 36), // (12/25 사용자 요청) '크게 말하세요' · 문장 카드를 기사 눈높이로 (22 → 48 → 조금 위로 36)
                 // (12/25 사용자 요청) 위 단계 알약은 빼고, 그 자리에 카드 안에 있던 '이모지 + 크게 말하세요'를 올림
                 Row(children: [
                   // (12/25 사용자 요청) 이모지 · 글자 크기 맞추고 키움 — 이모지 높이 = 글자 한 줄 높이 (24 × 1.3 ≈ 32)
@@ -242,7 +242,7 @@ class _QuizScreenState extends State<QuizScreen> {
                     );
                   }),
                 ),
-                const Spacer(),
+                const Spacer(flex: 3), // (12/25 사용자 요청) 마이크 조금 아래로 — 위 여백 3 : 아래 여백 2
                 // 마이크 (듣는 중이면 물결)
                 Center(child: _MicOrbit(active: listening, color: stateColor)),
                 const SizedBox(height: 12),
@@ -265,7 +265,7 @@ class _QuizScreenState extends State<QuizScreen> {
                         )
                       : null,
                 ),
-                const Spacer(),
+                const Spacer(flex: 2),
                 // 들은 글자 · 결과 (11/24 사용자 요청으로 다시 넣음)
                 // (11/24 사용자 요청) 조금 위로 · 크게
                 Container(
@@ -275,12 +275,14 @@ class _QuizScreenState extends State<QuizScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(_message.isNotEmpty ? '결과' : '들은 문장', // (11/24 사용자 요청) '들은 글자' → '들은 문장'
-                          style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+                      // (12/25 사용자 요청) 애플식 문구 — 작은 회색 제목 + 큰 글, 아직 못 들었으면 회색 안내
+                      Text(_message.isNotEmpty ? '결과' : '들은 말',
+                          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
                       const SizedBox(height: 8),
                       Text(
-                        _message.isNotEmpty ? _message : (_heard.isEmpty ? '…' : _heard),
-                        style: const TextStyle(fontSize: 24, height: 1.35, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
+                        _message.isNotEmpty ? _message : (_heard.isEmpty ? '말씀하시면 여기에 보여요' : _heard),
+                        style: TextStyle(fontSize: _message.isEmpty && _heard.isEmpty ? 20 : 24, height: 1.35, fontWeight: FontWeight.w700,
+                            color: _message.isEmpty && _heard.isEmpty ? AppColors.textMuted : AppColors.textPrimary),
                       ),
                     ],
                   ),
