@@ -201,24 +201,28 @@ class StageMessage extends StatelessWidget {
             Expanded(
               // (12/21 사용자 요청) 큰 글 · 캐릭터를 카드 남은 칸의 가운데에 — 네 단계 모두 같은 규칙
               child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(children: [
-                  Flexible( // (12/25 사용자 요청) 웹 시연판처럼 — 네 단계 모두 캐릭터가 큰 글 끝 바로 옆, 글과 캐릭터 사이 12 고정
-                    child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      for (final (i, line) in lines.indexed) ...[
-                        if (i > 0) const SizedBox(height: 4), // 줄 사이 한 칸
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: Alignment.centerLeft,
-                          child: Text(line, maxLines: 1, softWrap: false, style: sub != null ? title.copyWith(fontSize: 20) : title), // (11/25) 쉼터 한 줄이 있으면 20
-                        ),
-                      ],
-                    ]),
-                  ),
-                  const SizedBox(width: 12),
-                  // 두 줄 높이 = 24 × 1.3 × 2 + 줄 사이 4 ≈ 66 (12/21 글씨 22 → 24)
-                  //   (11/25 팀장) 2단계 쉼터 한 줄이 있으면 카드(132)를 2 ~ 3px 넘쳐 디버그 앱에 빨간 'OVERFLOWED' 글자 → 캐릭터 52 · 줄 사이 4
-                  Buddy(stage: s, size: sub != null ? 52 : 61, breathe: s > 0, alert: true),
-                ]),
+                // (12/25 사용자 요청) 네 단계 모두 글 · 캐릭터 자리 똑같이 — 글 줄 칸 높이를 두 줄 높이(66)로 고정하고 글은 그 칸 맨 위부터,
+                //   캐릭터는 글 끝 바로 옆(12) · 칸 가운데 · 크기 66 (두 줄 높이와 같게, 예전 61). 쉼터 한 줄이 있으면 칸 · 캐릭터 56
+                SizedBox(
+                  height: sub != null ? 56 : 66,
+                  child: Row(children: [
+                    Flexible( // 웹 시연판처럼 캐릭터를 큰 글 끝 바로 옆에
+                      child: Column(mainAxisAlignment: MainAxisAlignment.start, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        for (final (i, line) in lines.indexed) ...[
+                          if (i > 0) const SizedBox(height: 4), // 줄 사이 한 칸
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(line, maxLines: 1, softWrap: false, style: sub != null ? title.copyWith(fontSize: 20) : title), // (11/25) 쉼터 한 줄이 있으면 20
+                          ),
+                        ],
+                      ]),
+                    ),
+                    const SizedBox(width: 12),
+                    // 두 줄 높이 = 24 × 1.3 × 2 + 줄 사이 4 ≈ 66
+                    Buddy(stage: s, size: sub != null ? 56 : 66, breathe: s > 0, alert: true),
+                  ]),
+                ),
                 if (sub != null) ...[
                   const SizedBox(height: 4),
                   Row(children: [
