@@ -197,7 +197,7 @@ class _LoginScreenState extends State<LoginScreen> { // 상태 클래스(알맹�
           const SizedBox(height: 12),
         ],
         if (_isLoading)
-          const SizedBox(height: AuthUi.controlHeight, child: Center(child: DotsLoader()))
+          const SizedBox(height: AuthUi.controlHeight, child: Center(child: DotsLoader(face: 26)))
         else ...[
           AuthButton(text: '로그인', onPressed: _loginWithEmail),
           const SizedBox(height: 6),

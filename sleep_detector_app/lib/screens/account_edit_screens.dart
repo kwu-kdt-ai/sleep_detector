@@ -284,7 +284,7 @@ class _PasswordScreenState extends State<PasswordScreen> {
             if (_error != null) AuthNote(_error!, error: true),
             const SizedBox(height: 24),
             if (_saving)
-              const SizedBox(height: AuthUi.controlHeight, child: Center(child: DotsLoader()))
+              const SizedBox(height: AuthUi.controlHeight, child: Center(child: DotsLoader(face: 26)))
             else
               AuthButton(text: '변경하기', onPressed: _ready ? _save : null),
           ],

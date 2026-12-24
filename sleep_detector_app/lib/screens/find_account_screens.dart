@@ -266,7 +266,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                       const SizedBox(height: 24),
                       if (_saving)
                         const SizedBox(
-                            height: AuthUi.controlHeight, child: Center(child: DotsLoader()))
+                            height: AuthUi.controlHeight, child: Center(child: DotsLoader(face: 26)))
                       else
                         AuthButton(text: '변경하기', onPressed: _ready ? _save : null),
                     ]),

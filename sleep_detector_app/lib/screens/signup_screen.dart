@@ -337,7 +337,7 @@ class _SignupScreenState extends State<SignupScreen> {
         if (_empError != null) AuthNote(_empError!, error: true),
         const SizedBox(height: 20),
         if (_loading)
-          const SizedBox(height: AuthUi.controlHeight, child: Center(child: DotsLoader()))
+          const SizedBox(height: AuthUi.controlHeight, child: Center(child: DotsLoader(face: 26)))
         else
           AuthButton(text: '사번 확인', onPressed: _checkEmpNo),
         const SizedBox(height: 18),
@@ -451,7 +451,7 @@ class _SignupScreenState extends State<SignupScreen> {
           if (_error != null) AuthNote(_error!, error: true),
           const SizedBox(height: 14),
           if (_loading)
-            const SizedBox(height: AuthUi.controlHeight, child: Center(child: DotsLoader()))
+            const SizedBox(height: AuthUi.controlHeight, child: Center(child: DotsLoader(face: 26)))
           else
             AuthButton(text: '가입하기', onPressed: _submit),
           const SizedBox(height: 18),
