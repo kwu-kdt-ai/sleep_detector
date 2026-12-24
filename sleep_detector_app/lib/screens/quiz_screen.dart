@@ -34,7 +34,6 @@ import '../services/voice_service.dart';
 import '../design_tokens.dart';
 import '../theme.dart';
 import '../widgets/buddy.dart';
-import '../widgets/owl_says.dart' show balancedLines;
 
 class QuizScreen extends StatefulWidget {
   final VoiceQuiz quiz;
@@ -143,19 +142,32 @@ class _QuizScreenState extends State<QuizScreen> {
   // (11/18 피드백 · 애플 토큰) 흰 바탕 · 검정 제목 · 회색 설명 · 남색은 마이크에만
   static const Color _bg = AppColors.background;
 
-  /// (12/25 사용자 요청) 따라 말할 문장 — 자연스러운 줄바꿈(뜻 단위, 단어 중간에서 안 끊김) · 모든 줄 같은 크기 · 시작선 맞춤
+  /// (12/25 사용자 요청) 따라 말할 문장 — 4~5글자씩 끊기 · 모든 줄 같은 크기 · 왼쪽 시작선 맞춤 · 글 덩어리는 카드 가운데
   ///   여는 따옴표 “ 는 시작선 바깥으로 살짝 내밀어서(애플식) 글자 시작선이 줄마다 똑같이 맞게
   static const TextStyle _sayStyle = TextStyle(fontSize: 46, height: 1.3, fontWeight: FontWeight.w800, letterSpacing: -1.2, color: AppColors.textPrimary); // (12/25 사용자 요청) 더 크게 (38 → 최대 46)
   (List<String>, TextStyle, double) _fitLines(BuildContext context, String text, double maxW, double maxH, bool quoted) {
     final scaler = MediaQuery.textScalerOf(context);
     double widthOf(String t, TextStyle st) => (TextPainter(text: TextSpan(text: t, style: st), textDirection: TextDirection.ltr, textScaler: scaler)..layout()).width;
-    final lines = balancedLines(text);
+    // (12/25 사용자 요청) 4~5글자 기준으로 끊기 — 띄어쓰기 단위로 이어 붙이다가 글자 수(띄어쓰기 빼고)가 5를 넘으면 다음 줄
+    //   (한 단어가 5글자보다 길면 그 단어만 한 줄). 예: “안전 운전을 / 최우선으로 / 하겠습니다”
+    final lines = <String>[];
+    var cur = '';
+    for (final w in text.split(RegExp(r'\s+')).where((w) => w.isNotEmpty)) {
+      final next = cur.isEmpty ? w : '$cur $w';
+      if (cur.isNotEmpty && next.replaceAll(' ', '').length > 5) {
+        lines.add(cur);
+        cur = w;
+      } else {
+        cur = next;
+      }
+    }
+    if (cur.isNotEmpty) lines.add(cur);
     final shown = [for (final (i, l) in lines.indexed) '$l${quoted && i == lines.length - 1 ? '”' : ''}'];
     final q = quoted ? widthOf('“', _sayStyle) : 0.0;
     final widest = shown.map((l) => widthOf(l, _sayStyle)).reduce((a, b) => a > b ? a : b) + q;
     final base = _sayStyle.fontSize!;
     final byW = base * maxW / widest;
-    final byH = (maxH - 14 * (lines.length - 1)) / (lines.length * 1.3 * scaler.scale(1));
+    final byH = (maxH - 12 * (lines.length - 1)) / (lines.length * 1.3 * scaler.scale(1));
     final size = [base, byW, byH].reduce((a, b) => a < b ? a : b);
     return (shown, _sayStyle.copyWith(fontSize: size), q * size / base);
   }
@@ -206,7 +218,7 @@ class _QuizScreenState extends State<QuizScreen> {
                 // (12/25 사용자 요청) 카드에는 따라 말할 문장만 — “ ” 안에, 카드 정가운데(가로 · 세로), 글씨 크게, 줄마다 크기 똑같이
                 //   자연스러운 두 줄 (예: “안전 운전을 / 최우선으로 하겠습니다”) · 글자 시작선 맞춤 · 글 덩어리는 카드 가운데
                 Container(
-                  height: 212, // (12/25 사용자 요청) 글씨 크게 — 카드 좌우 여백을 줄여 글이 더 넓게 (18 → 8)
+                  height: 250, // (12/25 사용자 요청) 4~5글자씩 세 줄도 글씨 크게 들어가게 (212 → 250)
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 18),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(AppRadius.card),
@@ -220,7 +232,7 @@ class _QuizScreenState extends State<QuizScreen> {
                     return Center(
                       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
                         for (final (i, line) in lines.indexed) ...[
-                          if (i > 0) const SizedBox(height: 14), // (12/25 사용자 요청) 줄 사이 숨 쉴 틈 (4 → 14) · 모든 줄 같은 글씨 크기
+                          if (i > 0) const SizedBox(height: 12), // (12/25 사용자 요청) 줄 사이 숨 쉴 틈 · 모든 줄 같은 글씨 크기
                           Padding(
                             padding: EdgeInsets.only(left: i == 0 ? 0 : quoteW), // 둘째 줄부터는 따옴표 폭만큼 들여서 글자 시작선 맞춤
                             // (12/25 사용자 요청) 글자 더 두껍게 — 같은 글꼴(가장 굵은 Bold) 위에 같은 색 얇은 테두리를 한 번 더 그려서 굵게
@@ -265,7 +277,7 @@ class _QuizScreenState extends State<QuizScreen> {
                                     style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
                               ),
                             ]),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 18), // (12/25 사용자 요청) '…' 만 조금 아래로 (8 → 18)
                       Text(
                         _message.isNotEmpty ? _message : (_heard.isEmpty ? '…' : _heard),
                         // (12/25 사용자 요청) 아직 못 들었을 때 '…' 는 회색
@@ -275,7 +287,7 @@ class _QuizScreenState extends State<QuizScreen> {
                     ],
                   ),
                 ),
-                const SizedBox(height: 10), // (12/25 사용자 요청) '듣는 중' 칸을 아래로 (28 → 10) — 마이크는 계속 두 카드 사이 가운데
+                const SizedBox(height: 28), // (11/24) 아래 여백 — 칸을 조금 위로
               ],
             ),
           ),
