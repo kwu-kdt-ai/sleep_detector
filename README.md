@@ -202,7 +202,7 @@ xychart-beta
 | 로그인 · 메일 | 팀 Firebase · 메일 설정 | 새 서버용 Firebase 프로젝트 · 허용 주소 · 인증 메일 연결 | 서버 설정 |
 | 규정 도우미 | 자료 밖 질문에 일반 상식으로 답한 오답 2개 (졸음쉼터 간격 숫자 · 고속도로 갓길 정차) | 근거에 없는 단위 숫자 · 위험한 정차 안내를 막고 휴게소 · 졸음쉼터 안내로 대체 · 갓길 질문에 도로교통법 제64조(고속도로 정차 금지) 근거 · 답에 섞인 AI 내부 메모 · 지시문 제거 | [#16](https://github.com/kwu-kdt-ai/sleep_detector/pull/16) · [#17](https://github.com/kwu-kdt-ai/sleep_detector/pull/17) · [#18](https://github.com/kwu-kdt-ai/sleep_detector/pull/18) |
 | 관리자 웹 | 가입 화면 입력 칸 테두리 잘림 | 컴퓨터 · 휴대폰 너비에서 온전히 표시 | [#7](https://github.com/kwu-kdt-ai/sleep_detector/pull/7) |
-| 릴리스 | 제출 zip 6개 | 설치 파일(`v1.1`)과 [최종 제출본](https://github.com/kwu-kdt-ai/sleep_detector/releases/tag/v1.1-submission) 분리 · SHA-256 확인값 | [릴리스](https://github.com/kwu-kdt-ai/sleep_detector/releases) |
+| 릴리스 | 제출 zip 6개 | 설치 파일과 최종 제출본을 [v1.1 릴리스](https://github.com/kwu-kdt-ai/sleep_detector/releases/tag/v1.1) 하나에 정리 · SHA-256 확인값 | [릴리스](https://github.com/kwu-kdt-ai/sleep_detector/releases) |
 
 ### 고도화 서버 구조
 
