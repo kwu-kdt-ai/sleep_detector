@@ -194,14 +194,15 @@ class _QuizScreenState extends State<QuizScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const SizedBox(height: 22), // (12/25 사용자 요청) '크게 말하세요' · 문장 카드를 전체적으로 조금 아래로
+                const SizedBox(height: 48), // (12/25 사용자 요청) '크게 말하세요' · 문장 카드를 기사 눈높이에 맞게 더 아래로 (22 → 48)
                 // (12/25 사용자 요청) 위 단계 알약은 빼고, 그 자리에 카드 안에 있던 '이모지 + 크게 말하세요'를 올림
                 Row(children: [
-                  const Buddy(stage: 2, size: 30, breathe: false), // (11/23 사용자 요청) 2단계 주황
+                  // (12/25 사용자 요청) 이모지 · 글자 크기 맞추고 키움 — 이모지 높이 = 글자 한 줄 높이 (24 × 1.3 ≈ 32)
+                  const Buddy(stage: 2, size: 32, breathe: false), // (11/23 사용자 요청) 2단계 주황
                   const SizedBox(width: 10),
-                  const Text('크게 말하세요', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: Color(0xB31C2033))),
+                  const Text('크게 말하세요', style: TextStyle(fontSize: 24, height: 1.3, fontWeight: FontWeight.w700, letterSpacing: -0.5, color: AppColors.textPrimary)),
                 ]),
-                const SizedBox(height: 14),
+                const SizedBox(height: 16),
                 // (12/25 사용자 요청) 카드에는 따라 말할 문장만 — “ ” 안에, 카드 정가운데(가로 · 세로), 글씨 크게, 줄마다 크기 똑같이
                 //   자연스러운 두 줄 (예: “안전 운전을 / 최우선으로 하겠습니다”) · 글자 시작선 맞춤 · 글 덩어리는 카드 가운데
                 Container(
