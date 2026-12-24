@@ -1,29 +1,26 @@
 // ═══════════════════════════════════════════════════════════════
-// dots_loader.dart — 불러오는 중 표시: 단계 색 점 4개가 물결처럼 통통 (12/25 C)
+// dots_loader.dart — 불러오는 중 표시: 스플래시처럼 단계 얼굴 4개 파도타기 (12/25 C)
 // ═══════════════════════════════════════════════════════════════
-// [무엇] (12/25 사용자 요청) 금융 앱 로딩처럼 — 빙글빙글 도는 원 대신
-//   정상 초록 · 주의 노랑 · 휴식 권고 주황 · 긴급 빨강 점 4개가 차례로 위아래로 움직임
-// [쓰는 법] const Center(child: DotsLoader())   (작게: DotsLoader(dot: 8))
+// [무엇] (12/25 사용자 요청) 빙글빙글 도는 원 대신, 스플래시 화면처럼
+//   정상 · 주의 · 휴식 권고 · 긴급 얼굴 4개가 차례로 통통 뛰었다 내려옴 (스플래시와 같은 움직임)
+// [쓰는 법] const Center(child: DotsLoader())   (작게: DotsLoader(face: 20))
 // ═══════════════════════════════════════════════════════════════
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../theme.dart';
+import 'buddy.dart';
 
 class DotsLoader extends StatefulWidget {
-  final double dot; // 점 지름
-  const DotsLoader({super.key, this.dot = 12});
+  final double face; // 얼굴 하나 크기
+  const DotsLoader({super.key, this.face = 30});
 
   @override
   State<DotsLoader> createState() => _DotsLoaderState();
 }
 
 class _DotsLoaderState extends State<DotsLoader> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1100))..repeat();
-
-  // 우리 단계 색 (관리자 웹 · 디자인 시스템과 같은 색)
-  static const _colors = [AppColors.normal, AppColors.caution, AppColors.rest, AppColors.urgent];
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1400))..repeat();
 
   @override
   void dispose() {
@@ -31,30 +28,34 @@ class _DotsLoaderState extends State<DotsLoader> with SingleTickerProviderStateM
     super.dispose();
   }
 
+  /// 스플래시와 같은 파도: 얼굴마다 0.15 씩 늦게 뜀, 뛰지 않는 동안은 바닥에
+  double _hop(double t, int i) {
+    final x = (t - i * 0.15) % 1.0;
+    return x < 0.4 ? math.sin(x / 0.4 * math.pi) : 0;
+  }
+
   @override
   Widget build(BuildContext context) {
-    final d = widget.dot;
-    final gap = d * 0.45;
-    final jump = d * 0.7; // 위로 뛰는 높이
+    final f = widget.face;
+    final jump = f * 0.32; // 스플래시 56 → 18 과 같은 비율
     return Semantics(
       label: '불러오는 중',
       child: SizedBox(
-        width: d * 4 + gap * 3,
-        height: d + jump,
+        height: f + jump,
         child: AnimatedBuilder(
           animation: _c,
           builder: (context, _) => Row(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              for (var i = 0; i < 4; i++) ...[
-                if (i > 0) SizedBox(width: gap),
-                Transform.translate(
-                  // 점마다 조금씩 늦게 — 왼쪽에서 오른쪽으로 물결
-                  offset: Offset(0, -jump * math.max(0, math.sin((_c.value - i * 0.12) * 2 * math.pi))),
-                  child: Container(width: d, height: d, decoration: BoxDecoration(color: _colors[i], shape: BoxShape.circle)),
+              for (var i = 0; i < 4; i++)
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: f * 0.07),
+                  child: Transform.translate(
+                    offset: Offset(0, -jump * _hop(_c.value, i)),
+                    child: Buddy(stage: i, size: f, breathe: false),
+                  ),
                 ),
-              ],
             ],
           ),
         ),

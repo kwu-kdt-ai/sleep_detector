@@ -48,7 +48,7 @@ class _MonthReportState extends State<MonthReport> {
       future: _data,
       builder: (context, snap) {
         if (!snap.hasData) {
-          return const SizedBox(height: 120, child: Center(child: DotsLoader(dot: 10)));
+          return const SizedBox(height: 120, child: Center(child: DotsLoader(face: 24)));
         }
         final (events, spans) = snap.data!;
         final now = _sel; // (11/19 사용자 요청) 위에서 고른 달 기준
