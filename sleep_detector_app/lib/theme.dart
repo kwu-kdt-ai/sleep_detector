@@ -49,13 +49,17 @@ class AppColors {
   /// 단계 바탕 색 (12/21부터 맑은 단계 색): 정상 · 주의 · 휴식 권고 · 긴급
   // (12/21 사용자 요청) 파스텔 대신 맑은 단계 색 — 흰색 · 회색을 섞지 않은 색 그대로
   // (12/25 사용자 최종 선택 'trust 시안') 신뢰감 신호색 — 중간 밝기 · 살짝 차분하게: 정상 · 주의 · 휴식 권고 · 긴급
-  static const List<Color> _stageColor = [Color(0xFF2E9848), Color(0xFFE6B731), Color(0xFFE38305), Color(0xFFD74840)];
+  static const List<Color> _stageColor = [Color(0xFF008000), Color(0xFFE6B731), Color(0xFFE38305), Color(0xFFD74840)];
   static Color stageColor(int stage) => _stageColor[stage.clamp(0, 3)];
 
   /// (12/21 사용자 요청) 유리창 명암 — 위는 맑게, 아래로 살짝 깊게. 흰색을 섞지 않고 같은 색을 조금 어둡게만 한다
   static Gradient stageGlass(int stage) {
     // (12/25 사용자 최종 선택) 파란 기 없는 회색 유리 위에 단계 색 82% — 연한 회색 → 진한 회색
     final c = stageColor(stage);
+    // (12/25 사용자 요청) 정상 초록은 원색 #008000 그대로 — 회색 · 흰색 · 검정 아무것도 섞지 않음
+    if (stage.clamp(0, 3) == 0) {
+      return LinearGradient(colors: [c, c]);
+    }
     return LinearGradient(
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
