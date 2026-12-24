@@ -181,22 +181,21 @@ class DriveStatusStrip extends StatelessWidget {
           : cell(online ? Icons.cloud_done_rounded : Icons.cloud_off_rounded, _value(online ? '연결됨' : '끊김', color: online ? null : AppStatus.danger),
               iconColor: online ? const Color(0xFF2A75D4) : AppStatus.danger),
     ];
+    // (12/25 사용자 요청) 알약 → 애플 표 같은 격자: 네모 하나 · 세 칸 같은 폭 · 칸 사이 회색 세로선(높이 80%)
+    //   전체 폭은 카메라보다 살짝만 작게 (97%)
     return SizedBox(
       height: 32,
       child: FractionallySizedBox(
-        widthFactor: 0.94,
+        widthFactor: 0.97,
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8),
           decoration: BoxDecoration(
-            // (12/22 사용자 요청) 모양은 원래 알약 그대로, 색만 올리브영 '오늘드림' 칩의 연한 회색으로
-            color: const Color(0xFFF1F1F5),
-            borderRadius: BorderRadius.circular(AppRadius.pill),
+            color: const Color(0xFFF1F1F5), // (12/22) 올리브영 '오늘드림' 칩의 연한 회색
+            borderRadius: BorderRadius.circular(10),
           ),
-          // (11/24 사용자 요청 · 애플 느낌) 칸 사이 짧은 세로선 — 꽉 차지 않게 (높이 14 · 옅은 회색)
           child: Row(children: [
             for (var i = 0; i < cells.length; i++) ...[
-              if (i > 0) Container(width: 1, height: 14, decoration: BoxDecoration(color: const Color(0x261C2033), borderRadius: BorderRadius.circular(1))),
-              Expanded(child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: cells[i]))),
+              if (i > 0) const FractionallySizedBox(heightFactor: 0.8, child: SizedBox(width: 1, child: ColoredBox(color: Color(0xFFD1D1D6)))),
+              Expanded(child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: Padding(padding: const EdgeInsets.symmetric(horizontal: 6), child: cells[i])))),
             ],
           ]),
         ),
