@@ -67,6 +67,16 @@ class AppColors {
         colors: _stageLens[stage.clamp(0, 3)],
       );
 
+  /// (12/25 사용자 요청) 흐린 카메라 화면 위에 덮는 투명한 단계 색 — 위 80% → 아래 70% (StageGlassBackdrop)
+  static LinearGradient stageTint(int stage) {
+    final c = stageColor(stage);
+    return LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [c.withValues(alpha: 0.80), c.withValues(alpha: 0.70)],
+    );
+  }
+
   // 다른 화면이 쓰는 이름 (우리 색에 연결한 별명)
   static const Color primary = navy;
   static const Color danger = urgent;

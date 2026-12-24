@@ -46,6 +46,7 @@ import '../stage_texts.dart';
 import '../theme.dart';
 import '../utils/camera_image_utils.dart';
 import '../widgets/stage_layout.dart';
+import '../widgets/glass_backdrop.dart';
 import 'drive_report_screen.dart';
 import 'rest_screen.dart';
 import 'warning_screen.dart';
@@ -1006,8 +1007,10 @@ class _DriveScreenState extends State<DriveScreen> with WidgetsBindingObserver {
         if (!didPop) _confirmEnd();
       },
       // (12/21 사용자 요청) 유리창 명암 바탕 — 단계 색 그대로, 아래로 살짝 깊게
-      child: DecoratedBox(
-        decoration: BoxDecoration(gradient: AppColors.stageGlass(_stage)),
+      // (12/25 사용자 요청) 흐린 카메라가 비치는 투명한 단계 색 유리 (카메라 없으면 렌즈 색만)
+      child: StageGlassBackdrop(
+        stage: _stage,
+        camera: _cameraNote,
         child: Scaffold(
           backgroundColor: Colors.transparent,
           bottomNavigationBar: ServerCancelText(cancelled: _cancelNote, color: AppColors.textPrimary),
@@ -1134,7 +1137,7 @@ class _DriveScreenState extends State<DriveScreen> with WidgetsBindingObserver {
             ),
           ),
         ),
-      ), // DecoratedBox (유리창 명암)
+      ), // StageGlassBackdrop (투명 유리 바탕)
     );
   }
 
