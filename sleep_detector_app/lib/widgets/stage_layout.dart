@@ -201,13 +201,13 @@ class StageMessage extends StatelessWidget {
             Expanded(
               // (12/21 사용자 요청) 큰 글 · 캐릭터를 카드 남은 칸의 가운데에 — 네 단계 모두 같은 규칙
               child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                // (12/25 사용자 요청) 네 단계 모두 글 · 캐릭터 자리 똑같이 — 글 줄 칸 높이를 두 줄 높이(66)로 고정하고 글은 그 칸 맨 위부터,
+                // (12/25 사용자 요청) 네 단계 모두 글 · 캐릭터 자리 똑같이 — 글 줄 칸 높이를 두 줄 높이(66)로 고정하고 글은 그 칸 가운데(캐릭터와 같은 가운데),
                 //   캐릭터는 글 끝 바로 옆(12) · 칸 가운데 · 크기 66 (두 줄 높이와 같게, 예전 61). 쉼터 한 줄이 있으면 칸 · 캐릭터 56
                 SizedBox(
                   height: sub != null ? 56 : 66,
                   child: Row(children: [
                     Flexible( // 웹 시연판처럼 캐릭터를 큰 글 끝 바로 옆에
-                      child: Column(mainAxisAlignment: MainAxisAlignment.start, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [ // (12/25) 한 줄(정상)은 두 줄 칸의 가운데 = 캐릭터 가운데
                         for (final (i, line) in lines.indexed) ...[
                           if (i > 0) const SizedBox(height: 4), // 줄 사이 한 칸
                           FittedBox(
