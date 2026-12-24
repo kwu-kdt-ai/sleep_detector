@@ -93,8 +93,9 @@ def _before(rec):
     text = chat_service._check(rec["raw"], rec["query"], rec["sources"])
     if text is None:
         return "fail", chat_service.NO_AI_ANSWER
-    if chat_service.NOT_FOUND_ONLY.match(text.strip()):
-        return "not_found", chat_service._not_found_answer(rec["query"])
+    not_found = chat_service._not_found(text, rec["query"])
+    if not_found:
+        return "not_found", not_found
     return "ai", text
 
 
@@ -322,7 +323,36 @@ def selftest():
     changed = [name for name, text, *_ in cases if "[근거]" not in text and c._strip_notes(text) != text]
     bad += len(changed)
     print(f"{'통과' if not changed else '실패'} | 메모 없는 답 {len(cases) - 1}개는 그대로 | {changed or '바뀐 답 없음'}")
-    total = len(cases) + len(note_cases) + 1
+
+    # (12/24) 자료에 없는 답 + 휴식 권유 → 권유는 남기고 근거 카드만 숨김. answer() 를 AI · 검색만 바꿔 끼워 끝까지 확인
+    q = "졸음쉼터에는 얼마나 오래 세워 둘 수 있어?"
+    no = "제공된 자료에서 확인되지 않습니다."
+    tip = "안전운전을 위해 피곤할 때는 가까운 곳에서 충분히 휴식을 취해야 해요."
+    spot = "졸리면 가까운 휴게소나 졸음쉼터에서 쉬어 가세요."
+    rule = "다만 화물차는 2시간 연속 운전한 뒤 15분 이상 쉬어야 해요 [1]."
+    not_found_cases = [
+        # (이름, AI 답, 기대하는 답, 근거 카드가 보이는지)
+        ("한 문장", no, c.IN_TOPIC_NOT_FOUND, False),
+        ("휴식 권유가 붙음 (12/24 배포 확인)", f"{no} {tip}", f"{c.IN_TOPIC_NOT_FOUND} {tip}", False),
+        ("쉼터 안내가 붙음", f"{no} {spot}", f"{c.IN_TOPIC_NOT_FOUND} {spot}", False),
+        ("출처 있는 규정이 붙음 (그대로)", f"{no} {rule}", f"{no} {rule}", True),
+        ("출처 없는 규정이 붙음 (그대로)", f"{no} 휴게시간은 법으로 보장돼요.", f"{no} 휴게시간은 법으로 보장돼요.", True),
+        ("권유와 규정이 같이 붙음 (그대로)", f"{no} {tip} {rule}", f"{no} {tip} {rule}", True),
+        ("갓길 안내가 붙음 → 막음", f"{no} 졸리면 갓길에 세우고 쉬세요.", c.SAFE_REST_ANSWER, None),
+    ]
+    saved = c.rag_service.search_by_text, c._real_answer, c.llm_service.USE_REAL_AI
+    try:
+        c.rag_service.search_by_text = lambda *a, **k: [freight, rest]
+        c.llm_service.USE_REAL_AI = True
+        for name, raw, want, cards in not_found_cases:
+            c._real_answer = lambda messages, raw=raw: raw
+            got = c.answer(q)
+            ok = got["answer"] == want and (cards is None or bool(got["sources"]) == cards)
+            bad += not ok
+            print(f"{'통과' if ok else '실패'} | 자료에 없음: {name} | 근거 {len(got['sources'])}개 | {got['answer']!r}")
+    finally:
+        c.rag_service.search_by_text, c._real_answer, c.llm_service.USE_REAL_AI = saved
+    total = len(cases) + len(note_cases) + 1 + len(not_found_cases)
     print(f"\n전체 {total - bad}/{total} 통과")
     if bad:
         raise SystemExit(1)
