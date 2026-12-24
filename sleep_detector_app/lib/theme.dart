@@ -68,7 +68,7 @@ class AppColors {
       );
 
   /// (12/25 사용자 요청) 흐린 카메라 화면 위에 덮는 투명한 단계 색 — 위 80% → 아래 70% (StageGlassBackdrop)
-  static LinearGradient stageTint(int stage) {
+  static LinearGradient stageGlassTint(int stage) {
     final c = stageColor(stage);
     return LinearGradient(
       begin: Alignment.topLeft,

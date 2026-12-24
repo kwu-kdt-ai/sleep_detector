@@ -49,7 +49,7 @@ class StageGlassBackdrop extends StatelessWidget {
                   );
                 }),
                 // 유리 색: 단계 색을 투명하게
-                DecoratedBox(decoration: BoxDecoration(gradient: AppColors.stageTint(stage))),
+                DecoratedBox(decoration: BoxDecoration(gradient: AppColors.stageGlassTint(stage))),
               ]);
             },
           ),
