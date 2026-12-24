@@ -52,7 +52,12 @@ class StageLayout extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // (11/18 피드백) 글은 카메라 둥근 모서리 안쪽에서 시작 (좌우 12 들여씀)
-            if (header != null) ...[Padding(padding: EdgeInsets.symmetric(horizontal: headerInset), child: header!), SizedBox(height: headerInset == 0 ? 20 : 18)], // (12/25 사용자 요청) 카메라 · 카드를 기사 눈높이에 맞게 조금 아래로 (10 → 20)
+            // (12/25 사용자 요청) 상태 줄도 살짝 아래로 (위 6 띄움) — 카메라 자리는 그대로라 상태 줄 아래 간격 20 → 14
+            if (header != null) ...[
+              if (headerInset == 0) const SizedBox(height: 6),
+              Padding(padding: EdgeInsets.symmetric(horizontal: headerInset), child: header!),
+              SizedBox(height: headerInset == 0 ? 14 : 18), // (12/25 사용자 요청) 카메라 · 카드를 기사 눈높이에 맞게 조금 아래로
+            ],
             SizedBox(
               height: camH,
               child: Stack(
