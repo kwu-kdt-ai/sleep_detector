@@ -202,7 +202,7 @@ class StageMessage extends StatelessWidget {
               // (12/21 사용자 요청) 큰 글 · 캐릭터를 카드 남은 칸의 가운데에 — 네 단계 모두 같은 규칙
               child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
-                  Expanded( // (12/21) 캐릭터는 늘 카드 오른쪽 끝 같은 자리
+                  Flexible( // (12/25 사용자 요청) 웹 시연판처럼 캐릭터를 큰 글 바로 옆에 (예전 12/21: 카드 오른쪽 끝 고정)
                     child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
                       for (final (i, line) in lines.indexed) ...[
                         if (i > 0) const SizedBox(height: 4), // 줄 사이 한 칸
