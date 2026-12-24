@@ -57,6 +57,14 @@ class AppColors {
     // (12/25 사용자 선택 '2번') 네 단계 모두 같은 방법 — 연한 회색 → 진한 회색 위에 단계 색 70%
     //   (파란 기 없는 회색이라 색 방향은 그대로, 흰색으로 연하게 만들지 않음)
     final c = stageColor(stage);
+    // (12/25 사용자 요청) 빨강은 연한 회색과 섞이면 분홍(파스텔)이 돼서 — 회색 없이 같은 빨강을 살짝 어둡게만
+    if (stage.clamp(0, 3) == 3) {
+      return LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [c, Color.lerp(c, Colors.black, 0.16)!],
+      );
+    }
     return LinearGradient(
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
