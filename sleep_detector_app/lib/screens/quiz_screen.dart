@@ -155,7 +155,7 @@ class _QuizScreenState extends State<QuizScreen> {
     final widest = shown.map((l) => widthOf(l, _sayStyle)).reduce((a, b) => a > b ? a : b) + q;
     final base = _sayStyle.fontSize!;
     final byW = base * maxW / widest;
-    final byH = (maxH - 4 * (lines.length - 1)) / (lines.length * 1.3 * scaler.scale(1));
+    final byH = (maxH - 14 * (lines.length - 1)) / (lines.length * 1.3 * scaler.scale(1));
     final size = [base, byW, byH].reduce((a, b) => a < b ? a : b);
     return (shown, _sayStyle.copyWith(fontSize: size), q * size / base);
   }
@@ -220,7 +220,7 @@ class _QuizScreenState extends State<QuizScreen> {
                     return Center(
                       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
                         for (final (i, line) in lines.indexed) ...[
-                          if (i > 0) const SizedBox(height: 4),
+                          if (i > 0) const SizedBox(height: 14), // (12/25 사용자 요청) 줄 사이 숨 쉴 틈 (4 → 14) · 모든 줄 같은 글씨 크기
                           Padding(
                             padding: EdgeInsets.only(left: i == 0 ? 0 : quoteW), // 둘째 줄부터는 따옴표 폭만큼 들여서 글자 시작선 맞춤
                             // (12/25 사용자 요청) 글자 더 두껍게 — 같은 글꼴(가장 굵은 Bold) 위에 같은 색 얇은 테두리를 한 번 더 그려서 굵게
@@ -240,10 +240,10 @@ class _QuizScreenState extends State<QuizScreen> {
                     );
                   }),
                 ),
-                const Spacer(flex: 3), // (12/25 사용자 요청) 마이크 조금 아래로 — 위 여백 3 : 아래 여백 2
+                const Spacer(), // (12/25 사용자 요청) 마이크는 위 문장 카드와 아래 '듣는 중' 칸 사이 정가운데 (위 · 아래 여백 같게)
                 // 마이크 (듣는 중이면 물결)
                 Center(child: _MicOrbit(active: listening, color: stateColor)),
-                const Spacer(flex: 2),
+                const Spacer(),
                 // 들은 글자 · 결과 (11/24 사용자 요청으로 다시 넣음)
                 // (11/24 사용자 요청) 조금 위로 · 크게
                 Container(
@@ -268,7 +268,9 @@ class _QuizScreenState extends State<QuizScreen> {
                       const SizedBox(height: 8),
                       Text(
                         _message.isNotEmpty ? _message : (_heard.isEmpty ? '…' : _heard),
-                        style: const TextStyle(fontSize: 24, height: 1.35, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
+                        // (12/25 사용자 요청) 아직 못 들었을 때 '…' 는 회색
+                        style: TextStyle(fontSize: 24, height: 1.35, fontWeight: FontWeight.w700,
+                            color: _message.isEmpty && _heard.isEmpty ? AppColors.textMuted : AppColors.textPrimary),
                       ),
                     ],
                   ),
