@@ -53,17 +53,19 @@ class AppColors {
   static Color stageColor(int stage) => _stageColor[stage.clamp(0, 3)];
 
   /// (12/21 사용자 요청) 유리창 명암 — 위는 맑게, 아래로 살짝 깊게. 흰색을 섞지 않고 같은 색을 조금 어둡게만 한다
-  static LinearGradient stageGlass(int stage) {
+  static Gradient stageGlass(int stage) {
     final c = stageColor(stage);
     final s = stage.clamp(0, 3);
     // (12/25 사용자 요청) 주의 · 휴식 권고만 '안 비치는 유리' — 연한 하늘회색 → 어두운 남회색 위에 단계 색 72%
     //   (카메라는 비치지 않고 회색빛만 은은하게). 정상 · 긴급은 예전 그대로
-    // (12/25 사용자 요청) 정상 초록 #008000 — 회색 유리 위에 초록 82% (파란 기 없는 회색이라 초록 방향은 그대로)
+    // (12/25 사용자 요청) 정상 = 투명 초록 유리 — 흰색 · 회색을 섞지 않고 초록만으로
+    //   빛이 통과한 왼쪽 위는 밝은 초록, 가장자리로 갈수록 진한 초록
     if (s == 0) {
-      return LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [Color.lerp(const Color(0xFFC7C7CC), c, 0.82)!, Color.lerp(const Color(0xFF3A3A3C), c, 0.82)!],
+      return const RadialGradient(
+        center: Alignment(-0.3, -0.4),
+        radius: 1.3,
+        colors: [Color(0xFF0FAD0D), Color(0xFF008000), Color(0xFF006600)],
+        stops: [0.0, 0.5, 1.0],
       );
     }
     if (s == 1 || s == 2) {
