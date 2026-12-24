@@ -142,7 +142,7 @@ class _QuizScreenState extends State<QuizScreen> {
   // (11/18 피드백 · 애플 토큰) 흰 바탕 · 검정 제목 · 회색 설명 · 남색은 마이크에만
   static const Color _bg = AppColors.background;
 
-  /// (12/25 사용자 요청) 따라 말할 문장 — 4~5글자씩 끊기 · 모든 줄 같은 크기 · 왼쪽 시작선 맞춤 · 글 덩어리는 카드 가운데
+  /// (12/25 사용자 요청) 따라 말할 문장 — 4~5글자씩 끊기 · 모든 줄 같은 크기 · 카드 왼쪽 정렬(세로는 가운데)
   ///   여는 따옴표 “ 는 시작선 바깥으로 살짝 내밀어서(애플식) 글자 시작선이 줄마다 똑같이 맞게
   static const TextStyle _sayStyle = TextStyle(fontSize: 46, height: 1.3, fontWeight: FontWeight.w800, letterSpacing: -1.2, color: AppColors.textPrimary); // (12/25 사용자 요청) 더 크게 (38 → 최대 46)
   (List<String>, TextStyle, double) _fitLines(BuildContext context, String text, double maxW, double maxH, bool quoted) {
@@ -219,7 +219,7 @@ class _QuizScreenState extends State<QuizScreen> {
                 //   자연스러운 두 줄 (예: “안전 운전을 / 최우선으로 하겠습니다”) · 글자 시작선 맞춤 · 글 덩어리는 카드 가운데
                 Container(
                   height: 250, // (12/25 사용자 요청) 4~5글자씩 세 줄도 글씨 크게 들어가게 (212 → 250)
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 18),
+                  padding: const EdgeInsets.fromLTRB(22, 18, 12, 18), // (12/25 사용자 요청) 왼쪽 정렬 — 다른 카드처럼 왼쪽 여백 22
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(AppRadius.card),
                     color: Colors.white, // (11/24 신한 슈퍼SOL) 흰 카드 · 테두리 없이 부드러운 그림자
@@ -229,7 +229,8 @@ class _QuizScreenState extends State<QuizScreen> {
                     final plain = question.replaceAll('"', '').replaceAll('“', '').replaceAll('”', '').trim();
                     final quoted = _quiz.type != 'add'; // 계산 문제는 따옴표 없이
                     final (lines, style, quoteW) = _fitLines(context, plain, box.maxWidth, box.maxHeight, quoted);
-                    return Center(
+                    return Align(
+                      alignment: Alignment.centerLeft, // (12/25 사용자 요청) 가운데 말고 왼쪽 정렬 (세로는 가운데)
                       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
                         for (final (i, line) in lines.indexed) ...[
                           if (i > 0) const SizedBox(height: 12), // (12/25 사용자 요청) 줄 사이 숨 쉴 틈 · 모든 줄 같은 글씨 크기
