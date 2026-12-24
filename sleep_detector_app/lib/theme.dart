@@ -47,12 +47,12 @@ class AppColors {
   static const Color cardBorder = AppleGray.separator; // 카드 · 입력창 테두리
 
   /// 단계 바탕 색: 정상 · 주의 · 휴식 권고 · 긴급
-  // (12/25 사용자가 색 고르기 페이지에서 직접 고름) 투명도 100% — 흰색 · 회색 안 섞은 색 그대로
-  static const List<Color> _stageColor = [Color(0xFF28AF60), Color(0xFFF1C40E), Color(0xFFF39C12), Color(0xFFE74D3C)];
+  // (12/21 사용자 요청, 담당자 리뷰 때 버전) 파스텔 대신 맑은 단계 색 — 흰색 · 회색을 섞지 않은 색 그대로
+  static const List<Color> _stageColor = [Color(0xFF27AE60), Color(0xFFF1C40F), Color(0xFFF39C12), Color(0xFFE74C3C)];
   static Color stageColor(int stage) => _stageColor[stage.clamp(0, 3)];
 
-  /// (12/25 사용자가 직접 고름) 유리창 명암 16% — 같은 단계 색을 오른쪽 아래로 16% 깊게 (흰색 섞지 않음)
-  static Gradient stageGlass(int stage) {
+  /// (12/21 사용자 요청) 유리창 명암 — 위는 맑게, 아래로 살짝 깊게. 흰색을 섞지 않고 같은 색을 조금 어둡게만 한다
+  static LinearGradient stageGlass(int stage) {
     final c = stageColor(stage);
     return LinearGradient(
       begin: Alignment.topLeft,
