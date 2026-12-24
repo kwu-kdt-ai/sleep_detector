@@ -205,7 +205,8 @@ class _QuizScreenState extends State<QuizScreen> {
             tooltip: '닫기',
             onPressed: () => Navigator.of(context).pop(_stage),
           ),
-          title: const Text('음성 퀴즈'),
+          // (12/25 사용자 요청) 제목 '음성 퀴즈' 대신 지금 단계 — 예: '2단계 · 휴식 권고'
+          title: Text('${_stage.clamp(0, 3)}단계 · ${const ['정상', '주의', '휴식 권고', '긴급'][_stage.clamp(0, 3)]}'),
         ),
         body: SafeArea(
           child: Padding(
