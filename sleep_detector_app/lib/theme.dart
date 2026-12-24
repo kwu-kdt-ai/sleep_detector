@@ -58,7 +58,8 @@ class AppColors {
     final c = stageColor(stage);
     // (12/25 사용자 요청) 정상 초록은 원색 #008000 그대로 — 회색 · 흰색 · 검정 아무것도 섞지 않음
     if (stage.clamp(0, 3) == 0) {
-      return LinearGradient(colors: [c, c]);
+      // 원색 초록만으로 유리 느낌 — 빨강 · 파랑은 0 그대로, 초록 밝기만 살짝 (#007000 → #008000 → #009C00)
+      return const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF007000), Color(0xFF008000), Color(0xFF009C00)]);
     }
     return LinearGradient(
       begin: Alignment.topLeft,
