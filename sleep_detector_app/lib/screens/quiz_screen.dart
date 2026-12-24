@@ -24,6 +24,7 @@
 // 자세한 내용: 「파일 구조」 문서 · 「파이널 프로젝트 최종 기획안 10.13」 8-2
 // ═══════════════════════════════════════════════════════════════
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -245,49 +246,34 @@ class _QuizScreenState extends State<QuizScreen> {
                 const Spacer(flex: 3), // (12/25 사용자 요청) 마이크 조금 아래로 — 위 여백 3 : 아래 여백 2
                 // 마이크 (듣는 중이면 물결)
                 Center(child: _MicOrbit(active: listening, color: stateColor)),
-                const SizedBox(height: 12),
-                // (11/24 사용자 요청) 남색 점 + '듣는 중' — 카드 안 '크게 말하세요' 와 같은 시작선 · '들은 글자' 칸은 뺌 (결과는 이 줄에)
+                const SizedBox(height: 14),
+                // (12/25 사용자 요청) 애플(시리 · 받아쓰기)처럼 — 아래 흰 칸 없이 마이크 바로 밑 가운데에
+                //   작은 회색 '듣는 중' + 들은 말(또는 결과)을 크게. 아직 아무 말도 안 했으면 아무것도 안 보임
                 SizedBox(
-                  height: 30,
+                  height: 24,
                   child: listening
-                      ? Padding(
-                          padding: EdgeInsets.zero, // (11/25 사용자 요청) 아래 '들은 문장' 네모와 같은 시작선
-                          child: Row(children: [
-                            Container(width: 9, height: 9, decoration: const BoxDecoration(color: AppColors.navy, shape: BoxShape.circle)),
-                            const SizedBox(width: 8),
-                            Flexible(
-                              child: Text(again ? '다시 한번 말씀해 주세요' : '듣는 중',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: AppType.headline.copyWith(color: AppColors.textPrimary)),
-                            ),
-                          ]),
-                        )
+                      ? Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                          Container(width: 8, height: 8, decoration: const BoxDecoration(color: AppColors.navy, shape: BoxShape.circle)),
+                          const SizedBox(width: 7),
+                          Text(again ? '다시 한번 말씀해 주세요' : '듣는 중',
+                              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
+                        ])
                       : null,
                 ),
-                const Spacer(flex: 2),
-                // 들은 글자 · 결과 (11/24 사용자 요청으로 다시 넣음)
-                // (11/24 사용자 요청) 조금 위로 · 크게
-                Container(
-                  constraints: const BoxConstraints(minHeight: 110),
-                  padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
-                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(AppRadius.card), boxShadow: AppShadow.card),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // (12/25 사용자 요청) 애플식 문구 — 작은 회색 제목 + 큰 글, 아직 못 들었으면 회색 안내
-                      Text(_message.isNotEmpty ? '결과' : '들은 말',
-                          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
-                      const SizedBox(height: 8),
-                      Text(
-                        _message.isNotEmpty ? _message : (_heard.isEmpty ? '말씀하시면 여기에 보여요' : _heard),
-                        style: TextStyle(fontSize: _message.isEmpty && _heard.isEmpty ? 20 : 24, height: 1.35, fontWeight: FontWeight.w700,
-                            color: _message.isEmpty && _heard.isEmpty ? AppColors.textMuted : AppColors.textPrimary),
-                      ),
-                    ],
+                const SizedBox(height: 10),
+                SizedBox(
+                  height: 72,
+                  child: Center(
+                    child: Text(
+                      _message.isNotEmpty ? _message : _heard,
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 22, height: 1.35, fontWeight: FontWeight.w700, letterSpacing: -0.4, color: AppColors.textPrimary),
+                    ),
                   ),
                 ),
-                const SizedBox(height: 28), // (11/24) 아래 여백 — 칸을 조금 위로
+                const Spacer(flex: 2),
               ],
             ),
           ),
@@ -316,41 +302,39 @@ class _MicOrbitState extends State<_MicOrbit> with SingleTickerProviderStateMixi
     super.dispose();
   }
 
+  // (12/25 사용자 요청) 테두리 선 고리 대신 꽉 찬 동그라미 겹 (애플식) · 전체 크기 키움
+  //   바깥 두 겹 = 연한 남색 원, 가운데 = 남색 원 + 마이크. 듣는 중이면 바깥 원만 숨 쉬듯 살짝 커졌다 작아짐
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 200,
-      height: 200,
+      width: 240,
+      height: 240,
       child: AnimatedBuilder(
         animation: _c,
-        builder: (_, _) => Stack(
-          alignment: Alignment.center,
-          children: [
-            for (var i = 0; i < 3; i++)
-              Builder(builder: (_) {
-                final t = widget.active ? (_c.value + i / 3) % 1.0 : 0.25 + i * 0.25;
-                return Container(
-                  width: 96 + 100 * t,
-                  height: 96 + 100 * t,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                        color: AppColors.navy.withValues(alpha: widget.active ? (1 - t) * 0.35 : 0.06), width: 2),
-                  ),
-                );
-              }),
-            Container(
-              width: 96,
-              height: 96,
-              decoration: BoxDecoration(
-                color: AppColors.navy,
-                shape: BoxShape.circle,
-                boxShadow: [BoxShadow(color: AppColors.navy.withValues(alpha: 0.25), blurRadius: 16, offset: const Offset(0, 6))],
+        builder: (_, _) {
+          final wave = widget.active ? (1 - math.cos(_c.value * 2 * math.pi)) / 2 : 0.0; // 0 → 1 → 0
+          return Stack(
+            alignment: Alignment.center,
+            children: [
+              Container(
+                width: 208 + 32 * wave,
+                height: 208 + 32 * wave,
+                decoration: BoxDecoration(color: AppColors.navy.withValues(alpha: 0.06), shape: BoxShape.circle),
               ),
-              child: const Icon(Icons.mic_rounded, size: 42, color: Colors.white),
-            ),
-          ],
-        ),
+              Container(
+                width: 164 + 16 * wave,
+                height: 164 + 16 * wave,
+                decoration: BoxDecoration(color: AppColors.navy.withValues(alpha: 0.10), shape: BoxShape.circle),
+              ),
+              Container(
+                width: 120,
+                height: 120,
+                decoration: const BoxDecoration(color: AppColors.navy, shape: BoxShape.circle),
+                child: const Icon(Icons.mic_rounded, size: 50, color: Colors.white),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
