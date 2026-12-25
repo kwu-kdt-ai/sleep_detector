@@ -41,6 +41,7 @@ import '../services/rest_area_service.dart';
 import '../design_tokens.dart';
 import '../theme.dart';
 import '../widgets/press.dart';
+import '../widgets/dots_loader.dart';
 
 export '../services/rest_area_service.dart' show RestArea, LatLng;
 
@@ -255,7 +256,7 @@ class _MapScreenState extends State<MapScreen> {
         ],
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const Center(child: DotsLoader())
           : _error != null
               ? _ErrorView(message: _error!, onRetry: _load)
               : Stack(

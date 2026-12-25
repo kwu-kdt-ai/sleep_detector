@@ -36,6 +36,7 @@ import 'login_screen.dart';
 import '../widgets/web_ui.dart';
 import 'calibration_screen.dart';
 import 'privacy_screen.dart';
+import '../widgets/dots_loader.dart';
 
 /// 고른 사진 한 장 (바이트 + 파일 이름 — 서버는 이름의 확장자를 검사한다)
 class PickedPhoto {
@@ -89,7 +90,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         future: _future,
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
-            return const Center(child: CircularProgressIndicator());
+            return const Center(child: DotsLoader());
           }
           if (snapshot.hasError) {
             final error = snapshot.error;

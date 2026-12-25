@@ -27,6 +27,7 @@ import 'event_detail_screen.dart';
 import '../widgets/buddy.dart';
 import '../widgets/month_picker.dart';
 import 'privacy_screen.dart' show AppFooter;
+import '../widgets/dots_loader.dart';
 
 class HistoryScreen extends StatefulWidget {
   /// 경고 목록을 가져오는 함수. 비워 두면 기본(_defaultLoad). null 을 돌려주면 '아직 서버와 연결되지 않음'.
@@ -80,7 +81,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     return _scroll(const [
                       Padding(
                         padding: EdgeInsets.all(48),
-                        child: Center(child: CircularProgressIndicator()),
+                        child: Center(child: DotsLoader()),
                       ),
                     ]);
                   }
@@ -353,7 +354,7 @@ class _Summary extends StatelessWidget {
           ),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(color: AppColors.stage(top), borderRadius: BorderRadius.circular(999)),
+            decoration: BoxDecoration(color: AppColors.stage(top), borderRadius: BorderRadius.circular(4)),
             child: Text('경고 ${list.length}회',
                 style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.onStage(top))),
           ),
@@ -485,7 +486,7 @@ class _FilterBar extends StatelessWidget {
               decoration: BoxDecoration(
                 color: i == index ? AppColors.navy : AppColors.card,
                 borderRadius: BorderRadius.circular(999),
-                boxShadow: i == index ? AppShadow.button : AppShadow.card,
+                boxShadow: i == index ? AppShadow.button : AppShadow.card, // (사용자 요청) 고른 것만 납작 그림자 — 다시 살림
               ),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 if (i > 0) ...[
@@ -665,7 +666,7 @@ class _EventCard extends StatelessWidget {
                             ),
                             decoration: BoxDecoration(
                               color: c.withValues(alpha: 0.16),
-                              borderRadius: BorderRadius.circular(999),
+                              borderRadius: BorderRadius.circular(4),
                             ),
                             child: Text(
                               event.stageLabel,
@@ -1051,7 +1052,7 @@ class _MonthDonut extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
                   color: AppColors.field, // (11/18 피드백) 연한 회색 바탕 + 검정 글자
-                  borderRadius: BorderRadius.circular(999)),
+                  borderRadius: BorderRadius.circular(4)),
               child: Text('지난달보다 ${diff > 0 ? '+' : ''}$diff건',
                   style: TextStyle(
                       fontSize: 11.5,

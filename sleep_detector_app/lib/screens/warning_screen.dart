@@ -745,154 +745,159 @@ class _WarningScreenState extends State<WarningScreen> {
   @override
   Widget build(BuildContext context) {
     final r = widget.response;
-    // (11/16 R안) 바탕 = 지금 단계의 연한 색 (부엉이가 잘 보이게), 글자는 검정
-    final bg = AppColors.stagePastel(_stage);
+    // (R안에서 변경) 바탕 = 지금 단계의 맑은 색 (유리창 명암), 글자는 검정
+    final bg = AppColors.stageColor(_stage);
     const fg = AppColors.textPrimary;
     final stageChanged = _stage != r.stage; // 휴식 뒤 단계가 바뀌었으면 처음 경고의 글은 숨긴다
     final driving = widget.liveStage != null;
 
     return PopScope(
       canPop: !_locked,
-      child: Scaffold(
-        backgroundColor: bg,
-        // (11/23) 아래 안내 줄 자리는 늘 같게 — 맨 아래 버튼이 운행 · 측정 화면과 같은 높이
-        bottomNavigationBar: ServerCancelText(cancelled: widget.serverCancelled ?? noCancel, color: AppColors.textSecondary),
-        appBar: AppBar(
-          backgroundColor: bg,
-          foregroundColor: fg,
-          elevation: 0,
-          toolbarHeight: 34, // (11/24 사용자 요청) 상태 줄을 더 위로
-          automaticallyImplyLeading: true, // (11/24 사용자 요청) 3단계도 0 · 1 · 2단계처럼 '<' 표시 (3단계는 잠금이라 눌러도 나가지 않음)
-          // (11/19 사용자 요청) '운행 중' 은 맨 위 '<' 와 같은 줄 가운데
-          centerTitle: true,
-          title: const Text('운행 중', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
-        ),
-        body: SafeArea(
-          top: false,
-          // (11/15 팀장) 운행 화면과 같은 틀 — 카메라 크기 · 위치 고정, 아래 버튼 자리 고정
-          // (11/16 R안) 위에 '● 단계' + 큰 제목, 부엉이 말풍선 대신 큰 글
-          child: StageLayout(
-            // (11/19 사용자 요청) 위 제목('쉬어 가세요')은 빼고 작은 '● 운행 중' 만 — 단계 · 운전 시간은 아래 카드에
-            camRatio: 0.57, // (11/24 사용자 요청) 카메라 더 크게 · 모든 운행 · 경고 화면 같은 크기 · // (11/23 사용자 요청) 카메라 크기는 운행 0단계와 무조건 같게
-            actionsHeight: _stage >= 3 ? 100 : 76, // (11/24) 2단계 버튼은 나란히 한 줄 — 한 화면에 다 들어가게
-            header: DriveStatusStrip(stage: _stage, reportedAt: _stage >= 3 ? _openedAt : null, faceLost: widget.faceLost), // (11/23) 관리자에게 알린 시각
-            headerInset: 0,
-            gap: 28, // (11/24 사용자 요청) 카드 조금 더 아래로 · 모든 단계 같은 자리
-            cameraOverlay: (widget.faceLost == null && widget.checking == null)
-                ? null
-                : Column(mainAxisSize: MainAxisSize.min, children: [
-                    if (widget.faceLost != null) CameraBanner(faceLost: widget.faceLost!),
-                    if (widget.checking != null) CheckingBanner(checking: widget.checking!),
-                  ]),
-            camera: _topVisual(bg, fg),
-            // 글은 부엉이 말풍선 하나만 — 요약 · 음성 보고 글 · '지켜보고 있어요' 는 뺌 (음성으로 들려줌)
-            message: [
-              StageMessage(_headline, stage: _stage, sub: _stage == 2 ? _shortRest(_restLine) : null), // (11/24) 쉼터는 카드 안 한 줄
-              // (11/17 팀장) 2단계: 가까운 쉼터 한 줄 (음성으로 자동으로 읽지 않는 대신)
-              if (stageChanged && _restMessage.isNotEmpty) ...[
-                const SizedBox(height: 8),
-                Text(_restMessage.replaceAll('.', ''),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: fg)),
+      // (사용자 요청) 유리창 명암 바탕 — 단계 색 그대로, 아래로 살짝 깊게
+      child: DecoratedBox(
+        decoration: BoxDecoration(gradient: AppColors.stageGlass(_stage)),
+        child: Scaffold(
+          backgroundColor: Colors.transparent,
+          // 아래 안내 줄 자리는 늘 같게 — 맨 아래 버튼이 운행 · 측정 화면과 같은 높이
+          bottomNavigationBar: ServerCancelText(cancelled: widget.serverCancelled ?? noCancel, color: AppColors.textPrimary),
+          appBar: AppBar(
+            backgroundColor: Colors.transparent,
+            surfaceTintColor: Colors.transparent,
+            foregroundColor: fg,
+            elevation: 0,
+            toolbarHeight: 34, // (사용자 요청) 상태 줄을 더 위로
+            automaticallyImplyLeading: true, // (사용자 요청) 3단계도 0 · 1 · 2단계처럼 '<' 표시 (3단계는 잠금이라 눌러도 나가지 않음)
+            // (사용자 요청) '운행 중' 은 맨 위 '<' 와 같은 줄 가운데
+            centerTitle: true,
+            title: const Text('운행 중', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+          ),
+          body: SafeArea(
+            top: false,
+            // 운행 화면과 같은 틀 — 카메라 크기 · 위치 고정, 아래 버튼 자리 고정
+            // (R안) 위에 '● 단계' + 큰 제목, 부엉이 말풍선 대신 큰 글
+            child: StageLayout(
+              // (사용자 요청) 위 제목('쉬어 가세요')은 빼고 작은 '● 운행 중' 만 — 단계 · 운전 시간은 아래 카드에
+              camRatio: 0.57, // (사용자 요청) 카메라 더 크게 · 모든 운행 · 경고 화면 같은 크기 · // (사용자 요청) 카메라 크기는 운행 0단계와 무조건 같게
+              actionsHeight: _stage >= 3 ? 100 : 76, // 2단계 버튼은 나란히 한 줄 — 한 화면에 다 들어가게
+              header: DriveStatusStrip(stage: _stage, reportedAt: _stage >= 3 ? _openedAt : null, faceLost: widget.faceLost), // 관리자에게 알린 시각
+              headerInset: 0,
+              gap: 32, // (사용자 요청) 카드도 조금 아래로 (28 → 32) · // (사용자 요청) 카드 조금 더 아래로 · 모든 단계 같은 자리
+              cameraOverlay: (widget.faceLost == null && widget.checking == null)
+                  ? null
+                  : Column(mainAxisSize: MainAxisSize.min, children: [
+                      if (widget.faceLost != null) CameraBanner(faceLost: widget.faceLost!),
+                      if (widget.checking != null) CheckingBanner(checking: widget.checking!),
+                    ]),
+              camera: _topVisual(bg, fg),
+              // 글은 부엉이 말풍선 하나만 — 요약 · 음성 보고 글 · '지켜보고 있어요' 는 뺌 (음성으로 들려줌)
+              message: [
+                StageMessage(_headline, stage: _stage, sub: _stage == 2 ? _shortRest(_restLine) : null), // 쉼터는 카드 안 한 줄
+                // 2단계: 가까운 쉼터 한 줄 (음성으로 자동으로 읽지 않는 대신)
+                if (stageChanged && _restMessage.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Text(_restMessage.replaceAll('.', ''),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: fg)),
+                ],
               ],
-            ],
-            // 버튼 — 아래 자리 고정. 그 단계에서 할 일만
-            actions: [
-              // 3단계: 아주 큰 [깨어 있어요] + 남은 시간
-              // (11/24 사용자 요청) 누르기 전 = 아주 큰 [깨어 있어요] 하나 / 누른 뒤 = 2단계처럼 [쉼터 안내 | 정차했어요] 나란히
-              if (_stage >= 3 && driving && !_wakePressed) ...[
-                SizedBox(
-                  height: 94, // (11/23) 위 카드와 겹치지 않게 살짝 낮춤
-                  child: ElevatedButton(
-                    // (11/23 사용자 요청) 누른 뒤에는 초록 [정차했어요] 로 바뀜 → '정차하셨나요?' 확인 → 휴식 화면
-                    // (11/23 사용자 요청) 누른 뒤에는 [가까운 쉼터 안내] 로 바뀜
-                    onPressed: _wakePressed ? _listenRest : _onWakePressed,
-                    style: ElevatedButton.styleFrom(
-                      // (11/23 리디자인_2) 위 빨간 카드와 겹치지 않게 진한 남색 단색 · 흰 글 — 화면에서 가장 강한 버튼
-                      backgroundColor: _wakePressed ? const Color(0xFF7A4A24) : AppColors.navy, // (11/24 사용자 요청) 누른 뒤 [쉼터 안내] = 진한 갈색 (딥 브라운)
-                      foregroundColor: Colors.white,
-                      disabledBackgroundColor: const Color(0xFF7A4A24),
-                      disabledForegroundColor: Colors.white,
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.card)),
-                    ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(_wakePressed ? '쉼터 안내' : '깨어 있어요',
-                            style: const TextStyle(fontSize: 32, height: 1.15, fontWeight: FontWeight.w900)),
-                        if (_wakePressed) ...[
-                          const SizedBox(height: 4),
-                          const Text('확인했어요 · 가까운 졸음쉼터를 알려 드려요', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+              // 버튼 — 아래 자리 고정. 그 단계에서 할 일만
+              actions: [
+                // 3단계: 아주 큰 [깨어 있어요] + 남은 시간
+                // (사용자 요청) 누르기 전 = 아주 큰 [깨어 있어요] 하나 / 누른 뒤 = 2단계처럼 [쉼터 안내 | 정차했어요] 나란히
+                if (_stage >= 3 && driving && !_wakePressed) ...[
+                  SizedBox(
+                    height: 94, // 위 카드와 겹치지 않게 살짝 낮춤
+                    child: ElevatedButton(
+                      // (사용자 요청) 누른 뒤에는 초록 [정차했어요] 로 바뀜 → '정차하셨나요?' 확인 → 휴식 화면
+                      // (사용자 요청) 누른 뒤에는 [가까운 쉼터 안내] 로 바뀜
+                      onPressed: _wakePressed ? _listenRest : _onWakePressed,
+                      style: ElevatedButton.styleFrom(
+                        // (리디자인_2) 위 빨간 카드와 겹치지 않게 진한 남색 단색 · 흰 글 — 화면에서 가장 강한 버튼
+                        backgroundColor: _wakePressed ? const Color(0xFF7A4A24) : AppColors.navy, // (사용자 요청) 누른 뒤 [쉼터 안내] = 진한 갈색 (딥 브라운)
+                        foregroundColor: Colors.white,
+                        disabledBackgroundColor: const Color(0xFF7A4A24),
+                        disabledForegroundColor: Colors.white,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.card)),
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(_wakePressed ? '쉼터 안내' : '깨어 있어요',
+                              style: const TextStyle(fontSize: 32, height: 1.15, fontWeight: FontWeight.w900)),
+                          if (_wakePressed) ...[
+                            const SizedBox(height: 4),
+                            const Text('확인했어요 · 가까운 졸음쉼터를 알려 드려요', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                          ],
+                          if (!_wakePressed) ...[
+                            const SizedBox(height: 4),
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                  _wakeTimedOut ? '관리자가 곧 연락드려요 · 깨어 있으면 눌러 주세요' : '$_wakeLeft초 안에 눌러 주세요',
+                                  maxLines: 1,
+                                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                            ),
+                          ],
                         ],
-                        if (!_wakePressed) ...[
-                          const SizedBox(height: 4),
-                          FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                                _wakeTimedOut ? '관리자가 곧 연락드려요 · 깨어 있으면 눌러 주세요' : '$_wakeLeft초 안에 눌러 주세요',
-                                maxLines: 1,
-                                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-                          ),
-                        ],
-                      ],
+                      ),
                     ),
                   ),
-                ),
-              ],
-              if (_stage >= 3 && driving && _wakePressed)
-                Row(children: [
-                  Expanded(
-                    child: FilledButton.icon(
-                      onPressed: _listenRest,
-                      style: stageButtonBig('navy'), // (11/25) 2단계와 똑같이 · 크게
-                      icon: const Icon(Icons.location_on_rounded, size: 22),
-                      label: const FittedBox(child: Text('쉼터 안내')),
+                ],
+                if (_stage >= 3 && driving && _wakePressed)
+                  Row(children: [
+                    Expanded(
+                      child: FilledButton.icon(
+                        onPressed: _listenRest,
+                        style: stageButtonBig('navy'), // 2단계와 똑같이 · 크게
+                        icon: const Icon(Icons.location_on_rounded, size: 22),
+                        label: const FittedBox(child: Text('쉼터 안내')),
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: FilledButton.icon(
-                      onPressed: () async {
-                        if (await confirmRest(context) && mounted) _goRest();
-                      },
-                      style: stageButtonBig('navy'),
-                      icon: const Icon(Icons.local_parking_rounded, size: 22),
-                      label: const FittedBox(child: Text('정차했어요')),
-                    ),
-                  ),
-                ]),
-              // 2단계: 쉼터 안내 + 정차했어요 — 둘 다 퀴즈가 끝난 뒤 켜짐 (11/18 팀장: 퀴즈는 필수, 규정 보기는 뺌 → 휴식 화면)
-              if (_stage == 2) ...[
-                // (11/16 R안) [가까운 졸음쉼터 안내] 흰 버튼 + [정차했어요] 남색 꽉 찬 버튼
-                // (11/19 사용자 요청) 두 버튼 아이콘 시작선을 맞춤 — 같은 폭 칸 안에 [아이콘 · 글] 을 왼쪽부터
-                // (11/24 사용자 요청) 한 화면에 — 운행 화면처럼 나란히 · [쉼터 안내] 도 남색
-                Row(children: [
-                Expanded(child: FilledButton.icon(
-                  onPressed: _voiceDone ? _listenRest : null,
-                  style: stageButtonBig('navy'),
-                  icon: const Icon(Icons.location_on_rounded, size: 22),
-                  label: const FittedBox(child: Text('쉼터 안내')),
-                )),
-                const SizedBox(width: 10),
-                Expanded(child: FilledButton.icon(
-                  onPressed: _voiceDone
-                      ? () async {
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: FilledButton.icon(
+                        onPressed: () async {
                           if (await confirmRest(context) && mounted) _goRest();
-                        }
-                      : null,
-                  style: stageButtonBig('navy'), // 이 단계에서 가장 중요한 행동
-                  icon: const Icon(Icons.local_parking_rounded, size: 22), // (11/19) 애플 'P' 주차 표시
-                  label: const FittedBox(child: Text('정차했어요')),
-                )),
-                ]),
+                        },
+                        style: stageButtonBig('navy'),
+                        icon: const Icon(Icons.local_parking_rounded, size: 22),
+                        label: const FittedBox(child: Text('정차했어요')),
+                      ),
+                    ),
+                  ]),
+                // 2단계: 쉼터 안내 + 정차했어요 — 둘 다 퀴즈가 끝난 뒤 켜짐 (퀴즈는 필수, 규정 보기는 뺌 → 휴식 화면)
+                if (_stage == 2) ...[
+                  // (R안) [가까운 졸음쉼터 안내] 흰 버튼 + [정차했어요] 남색 꽉 찬 버튼
+                  // (사용자 요청) 두 버튼 아이콘 시작선을 맞춤 — 같은 폭 칸 안에 [아이콘 · 글] 을 왼쪽부터
+                  // (사용자 요청) 한 화면에 — 운행 화면처럼 나란히 · [쉼터 안내] 도 남색
+                  Row(children: [
+                  Expanded(child: FilledButton.icon(
+                    onPressed: _voiceDone ? _listenRest : null,
+                    style: stageButtonBig('navy'),
+                    icon: const Icon(Icons.location_on_rounded, size: 22),
+                    label: const FittedBox(child: Text('쉼터 안내')),
+                  )),
+                  const SizedBox(width: 10),
+                  Expanded(child: FilledButton.icon(
+                    onPressed: _voiceDone
+                        ? () async {
+                            if (await confirmRest(context) && mounted) _goRest();
+                          }
+                        : null,
+                    style: stageButtonBig('navy'), // 이 단계에서 가장 중요한 행동
+                    icon: const Icon(Icons.local_parking_rounded, size: 22), // 애플 'P' 주차 표시
+                    label: const FittedBox(child: Text('정차했어요')),
+                  )),
+                  ]),
+                ],
+                // (팀 결정) 1 · 3단계 [규정 듣기] 뺌 — 경고 화면은 깨우기 · 멈추기만. 규정은 휴식 화면 · 경고 기록 상세 · 규정 도우미에서
               ],
-              // (11/18 팀 결정) 1 · 3단계 [규정 듣기] 뺌 — 경고 화면은 깨우기 · 멈추기만. 규정은 휴식 화면 · 경고 기록 상세 · 규정 도우미에서
-            ],
+            ),
           ),
         ),
-      ),
+      ), // DecoratedBox (유리창 명암)
     );
   }
 }

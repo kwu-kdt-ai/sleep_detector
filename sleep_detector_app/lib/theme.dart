@@ -46,9 +46,20 @@ class AppColors {
   static const Color textMuted = AppleGray.tertiaryLabel; // 시각 · 힌트 · 비활성
   static const Color cardBorder = AppleGray.separator; // 카드 · 입력창 테두리
 
-  /// 단계 바탕 (부엉이가 잘 보이는 연한 단계 색 — 사용자 지정 11/16): 정상 · 주의 · 휴식 권고 · 긴급
-  static const List<Color> _stagePastel = [Color(0xFF82C59D), Color(0xFFF7D078), Color(0xFFF7BA7E), Color(0xFFE8837C)]; // (11/24 사용자 요청) 단계 원래 색에 투명도 40% (흰 바탕 위) — 파스텔 아님
-  static Color stagePastel(int stage) => _stagePastel[stage.clamp(0, 3)];
+  /// 단계 바탕 색 (담당자 리뷰 때 버전): 정상 · 주의 · 휴식 권고 · 긴급
+  // (사용자 요청) 파스텔 대신 맑은 단계 색 — 흰색 · 회색을 섞지 않은 색 그대로
+  static const List<Color> _stageColor = [Color(0xFF27AE60), Color(0xFFF1C40F), Color(0xFFF39C12), Color(0xFFE74C3C)];
+  static Color stageColor(int stage) => _stageColor[stage.clamp(0, 3)];
+
+  /// (사용자 요청) 유리창 명암 — 위는 맑게, 아래로 살짝 깊게. 흰색을 섞지 않고 같은 색을 조금 어둡게만 한다
+  static LinearGradient stageGlass(int stage) {
+    final c = stageColor(stage);
+    return LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [c, Color.lerp(c, Colors.black, 0.16)!],
+    );
+  }
 
   // 다른 화면이 쓰는 이름 (우리 색에 연결한 별명)
   static const Color primary = navy;

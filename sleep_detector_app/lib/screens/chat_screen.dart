@@ -338,7 +338,7 @@ class _ChatScreenState extends State<ChatScreen> {
                     Container(
                       margin: const EdgeInsets.only(bottom: 8),
                       padding: const EdgeInsets.fromLTRB(7, 3, 9, 3),
-                      decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(AppRadius.pill)),
+                      decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(4)),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
                         const Icon(Icons.menu_book_rounded, size: 13, color: AppColors.textSecondary),
                         const SizedBox(width: 4),

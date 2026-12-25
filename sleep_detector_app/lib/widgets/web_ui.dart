@@ -70,7 +70,7 @@ class StageBadge extends StatelessWidget {
     final name = text ?? stageShortName(s);
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 10, vertical: vPad),
-      decoration: BoxDecoration(color: AppColors.stageTint(s), borderRadius: BorderRadius.circular(999)),
+      decoration: BoxDecoration(color: AppColors.stageTint(s), borderRadius: BorderRadius.circular(4)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Container(width: 6, height: 6, decoration: BoxDecoration(color: AppColors.stage(s), shape: BoxShape.circle)),
         const SizedBox(width: 6),

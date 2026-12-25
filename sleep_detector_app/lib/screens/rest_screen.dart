@@ -50,6 +50,7 @@ import '../widgets/buddy.dart';
 import '../widgets/auth_ui.dart';
 import '../design_tokens.dart';
 import '../widgets/owl_says.dart' show balancedLines;
+import '../widgets/dots_loader.dart';
 
 class RestScreen extends StatefulWidget {
   /// 휴식 시작 (POST /drive/rest). 서버 JSON 을 돌려준다.
@@ -233,7 +234,7 @@ class _RestScreenState extends State<RestScreen> {
     switch (_phase) {
       case _Phase.starting:
         return const _Centered(children: [
-          CircularProgressIndicator(),
+          DotsLoader(),
           SizedBox(height: 16),
           Text('휴식을 시작하는 중이에요', style: TextStyle(fontSize: 15, color: AppColors.textSecondary)),
         ]);
@@ -288,7 +289,7 @@ class _RestScreenState extends State<RestScreen> {
                 Row(children: [
                   Container(
                     padding: const EdgeInsets.fromLTRB(9, 3, 11, 3),
-                    decoration: BoxDecoration(color: accent.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(AppRadius.pill)),
+                    decoration: BoxDecoration(color: accent.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(4)),
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
                       Container(width: 6, height: 6, decoration: BoxDecoration(color: accent, shape: BoxShape.circle)),
                       const SizedBox(width: 5),

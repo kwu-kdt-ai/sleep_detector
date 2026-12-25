@@ -3,7 +3,7 @@
 // ═══════════════════════════════════════════════════════════════
 // [무엇] Headspace 통계 화면처럼 한 달 기록을 한눈에
 //   ① 그라데이션 카드: '11월 · 졸음 경고 n건' + 지난달과 비교
-//   ② 숫자 칸 4개: 운행 · 1단계 주의 · 2단계 휴식 권고 · 3단계 위험
+//   ② 숫자 칸 4개: 운행 · 1단계 주의 · 2단계 휴식 권고 · 3단계 긴급
 //   ③ 시간대 막대: 새벽 · 오전 · 오후 · 저녁 중 언제 졸음이 많았는지
 //   ④ 이번 달 정리: 기록으로 만든 짧은 문장 (가장 많은 시간대 · 원인 · 조언)
 // [데이터] GET /events/my (경고 기록) + 폰에 적어 둔 운행 시작 · 종료 (drive_log)
@@ -19,6 +19,7 @@ import '../theme.dart';
 import 'buddy.dart';
 import 'web_ui.dart';
 import 'month_picker.dart';
+import 'dots_loader.dart';
 
 class MonthReport extends StatefulWidget {
   const MonthReport({super.key});
@@ -47,7 +48,7 @@ class _MonthReportState extends State<MonthReport> {
       future: _data,
       builder: (context, snap) {
         if (!snap.hasData) {
-          return const SizedBox(height: 120, child: Center(child: CircularProgressIndicator(strokeWidth: 2)));
+          return const SizedBox(height: 120, child: Center(child: DotsLoader(face: 24)));
         }
         final (events, spans) = snap.data!;
         final now = _sel; // (11/19 사용자 요청) 위에서 고른 달 기준
@@ -120,7 +121,7 @@ class _MonthReportState extends State<MonthReport> {
           Row(children: [
             Expanded(child: _tile(2, '휴식 권고', '${n(2)}', '건')),
             const SizedBox(width: 10),
-            Expanded(child: _tile(3, '위험', '${n(3)}', '건')),
+            Expanded(child: _tile(3, '긴급', '${n(3)}', '건') /* (사용자 요청) 운행 화면과 같은 이름 (위험 → 긴급) */),
           ]),
           const SizedBox(height: 22),
           // ③ 시간대 막대
@@ -184,7 +185,7 @@ class _MonthReportState extends State<MonthReport> {
     return [
       if (peak >= 0) '${_slots[peak]}(${_slotHours[peak]})에 졸음이 가장 많았어요',
       if (reason != null) '가장 많은 경고는 \'$reason\' 이었어요',
-      if (urgent > 0) '3단계(위험)까지 간 적이 $urgent번 있어요',
+      if (urgent > 0) '3단계(긴급)까지 간 적이 $urgent번 있어요',
       switch (peak) {
         0 => '새벽 운행 전에는 충분히 자고 출발하세요',
         1 => '오전에도 2시간마다 쉼터에서 쉬어 가세요',
@@ -216,11 +217,16 @@ class _MonthReportState extends State<MonthReport> {
           const SizedBox(width: 8),
           Text(label, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
         ]),
-        const SizedBox(height: 8),
-        Text.rich(TextSpan(children: [
-          TextSpan(text: value, style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700, color: c.withValues(alpha: 0.72))), // 단계 색 (운행은 남색) · (11/19) 살짝 투명
-          TextSpan(text: unit, style: const TextStyle(fontSize: 14, color: AppColors.textSecondary)),
-        ])),
+        const SizedBox(height: 14),
+        // (사용자 요청) 애플 건강 앱처럼 — 큰 숫자 바로 옆에 작은 단위를 글자 바닥선에 맞춰 붙임 (숫자와 단위 사이 3)
+        Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
+          Text(value,
+              style: TextStyle(fontSize: 30, height: 1.0, fontWeight: FontWeight.w700, letterSpacing: -0.8,
+                  color: stage == 3 ? c.withValues(alpha: 0.72) : AppColors.textPrimary, // (사용자 요청) 숫자는 앱 검정, 긴급만 빨강
+                  fontFeatures: const [FontFeature.tabularFigures()])),
+          const SizedBox(width: 3),
+          Text(unit, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
+        ]),
       ]),
     );
   }
