@@ -1,7 +1,7 @@
 <!--
 ═══════════════════════════════════════════════════════════════
 static/admin.html — 관리자 웹 (홈 · 졸음 경고 · 기사 관리 · 내 정보)
-담당: D   |   우선: P0
+담당: 권덕윤   |   우선: P0
 
 [11/16 디자인 전면 교체 — Readdy 시안과 똑같이]
   시안: https://readdy.cc/preview/689ad06e-de96-4ef9-8262-036363d1377e/15959345/  (사용자 지시: 원래 디자인은 버리고 로직만 두고, 시안과 똑같이, 애플 느낌)
@@ -978,7 +978,7 @@ static/admin.html — 관리자 웹 (홈 · 졸음 경고 · 기사 관리 · �
     }
     const stageNum = (s) => { const n = Number(s); return n >= 0 && n <= 3 ? n : 0; };
     const isOpenUrgent = (e) => !!e.urgent && e.status !== '조치완료';
-    // (11/15 팀장) 3단계 [깨어 있어요] 응답 — 서버가 경고 report.wake 에 {pressed, sec} 로 붙여 줌
+    // (11/15 박은비) 3단계 [깨어 있어요] 응답 — 서버가 경고 report.wake 에 {pressed, sec} 로 붙여 줌
     const wakeOf = (e) => (e.report && e.report.wake) || null;
     const noWake = (e) => isOpenUrgent(e) && !!wakeOf(e) && wakeOf(e).pressed === false;
     const isToday = (iso) => new Date(iso).toDateString() === new Date().toDateString();
@@ -1706,7 +1706,7 @@ static/admin.html — 관리자 웹 (홈 · 졸음 경고 · 기사 관리 · �
         h('h3', { class: 'sheet-title', id: 'pageTitle', tabindex: '-1' }, nameKids),
         sub ? h('p', { class: 'sheet-sub' }, sub) : null);
     }
-    // (11/23 팀장) 사진이 없는 이유 — 30일 지나 지움 · 운전 시간 기록 · 퀴즈 기록 · 고개를 떨궈 얼굴이 안 찍힘
+    // (11/23 박은비) 사진이 없는 이유 — 30일 지나 지움 · 운전 시간 기록 · 퀴즈 기록 · 고개를 떨궈 얼굴이 안 찍힘
     function noPhotoText(e) {
       if (Date.now() - new Date(e.created_at).getTime() > 30 * 864e5) return '보관 기간(30일)이 지나 사진을 지웠어요';
       if (e.reason === 'rest_overdue') return '운전 시간 기록이라 사진이 없어요';
@@ -1745,7 +1745,7 @@ static/admin.html — 관리자 웹 (홈 · 졸음 경고 · 기사 관리 · �
         h('div', { class: 'info-row' }, icon('car', 18), e.user_vehicle_no ? h('div', null, h('b', null, e.user_vehicle_no)) : unsetText()),      // 차량번호 (11/17): 위치와 연락처 사이
         h('div', { class: 'info-row' }, icon('phone', 18), digits ? copyable(e.user_phone, '번호') : unsetText()));
     }
-    // (11/26 팀장) AI 보고서 '기사님이 한 일' — 퀴즈 결과 · [깨어 있어요] · [정차했어요] · 휴식을 일어난 순서대로 한 줄씩
+    // (11/26 박은비) AI 보고서 '기사님이 한 일' — 퀴즈 결과 · [깨어 있어요] · [정차했어요] · 휴식을 일어난 순서대로 한 줄씩
     function driverActions(e, r) {
       const lines = [];
       const hm = (t) => { const [hh, mm] = String(t || '').split(':'); return mm ? Number(hh) + '시 ' + mm + '분' : String(t || ''); };   // '01:45' → '1시 45분'
@@ -1784,7 +1784,7 @@ static/admin.html — 관리자 웹 (홈 · 졸음 경고 · 기사 관리 · �
         reportRow('참고한 법규', r.regulation),
         reportRow(who + '께 전달한 안내', e.guidance),
         reportRow(who + '이 한 일', driverActions(e, r)),
-        reportRow('휴식 기록', restText),   // (11/26 팀장) 휴식 기록 칸은 그대로, '기사님이 한 일' 에도 정차 · 운행 재개를 같이 적음
+        reportRow('휴식 기록', restText),   // (11/26 박은비) 휴식 기록 칸은 그대로, '기사님이 한 일' 에도 정차 · 운행 재개를 같이 적음
       ];
       const ai = rows.some(Boolean) ? h('div', { class: 'sheet-sec' }, h('div', { class: 'ai-card' }, h('h4', null, 'AI 분석 결과'), h('div', { class: 'r-grid' }, rows))) : null;
 

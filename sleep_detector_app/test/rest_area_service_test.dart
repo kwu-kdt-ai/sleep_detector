@@ -1,4 +1,4 @@
-// rest_area_service 도로 거리 시험 (B, 11/09) — 서버 · 카카오 없이 가짜 응답으로
+// rest_area_service 도로 거리 시험 (장수연, 11/09) — 서버 · 카카오 없이 가짜 응답으로
 //   flutter test test/rest_area_service_test.dart
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sleep_detector_app/services/rest_area_service.dart';

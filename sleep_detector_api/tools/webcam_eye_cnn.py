@@ -1,7 +1,7 @@
 # ═══════════════════════════════════════════════════════════════
 # tools/webcam_eye_cnn.py — 웹캠 실시간 시연 · 확인: CNN 두 모델 (MRL만 vs 미세조정) + EAR
 # ═══════════════════════════════════════════════════════════════
-# 담당: B (CNN)   |   서버 코드가 아니라 PC 에서 돌리는 시험 · 발표 시연 도구
+# 담당: 장수연 (CNN)   |   서버 코드가 아니라 PC 에서 돌리는 시험 · 발표 시연 도구
 #
 # [하는 일]
 #   - 웹캠 프레임(BGR) → MediaPipe 눈 점(픽셀) → 서버 crop_eye → prep_eye → CNN → 두 눈 평균 감음 확률 (서버 face_service 와 같은 흐름)
@@ -17,7 +17,7 @@
 #   q = 끝내기 → 모델 · 기준값별 정확도 · 감음 재현율 · 뜸 재현율 출력, 기록 CSV 저장
 #
 # [실행] (sleep_detector_api 폴더, 서버 venv — torch CPU 판 필요)
-#   pip install -r tools/requirements-cnn.txt   (처음 한 번 · A · B · 팀장 PC 만)
+#   pip install -r tools/requirements-cnn.txt   (처음 한 번 · 김세호 · 장수연 · 박은비 PC 만)
 #   venv\Scripts\python tools/webcam_eye_cnn.py --person p1 --model_dir D:\aihub173\models
 #   (웹캠이 안 열리면 --cam 1, 기본 모델 위치 ml_models\eye_cnn.pt · eye_cnn_aihub.pt)
 #

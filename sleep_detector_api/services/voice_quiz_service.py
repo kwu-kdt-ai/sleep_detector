@@ -1,11 +1,11 @@
 # ═══════════════════════════════════════════════════════════════
 # services/voice_quiz_service.py — 운전 중 음성 퀴즈 출제 · 채점 (코드, LLM 안 씀)
 # ═══════════════════════════════════════════════════════════════
-# 담당: B   |   우선: P1
+# 담당: 장수연   |   우선: P1
 #
 # [이 파일이 하는 일]
 #   - 출제: 따라 말하기 · 받아올림 없는 덧셈 중 랜덤 1문제 → quiz_id · type · speak(읽을 문장) · display(화면 글자) · listen_sec
-#     → (11/19 팀장) 운전 중에는 **따라 말하기만** (config.VOICE_QUIZ_TYPES). 덧셈은 숫자를 기억해 계산하느라 폰 화면을 보게 돼서 뺌
+#     → (11/19 박은비) 운전 중에는 **따라 말하기만** (config.VOICE_QUIZ_TYPES). 덧셈은 숫자를 기억해 계산하느라 폰 화면을 보게 돼서 뺌
 #       덧셈 출제(_make_add) · 채점(parse_answer_number) 코드는 남겨 둠 — 안 부를 뿐 (부품 B 화면 퀴즈 · 되돌리기용)
 #   -   정답과 event_id 는 서버에만 보관 (응답에 정답을 넣지 않음)
 #   -   따라 말하기 문장은 knowledge/voice_quiz/repeat_sentences.txt, 덧셈은 코드가 생성
@@ -122,9 +122,9 @@ def make_quiz(user_id, qtype=None, event_id=None):
     first = qtype is None
     if QUIZ_MODE == "screen":  # 부품 B: STT 가 없으니 덧셈 보기 고르기만
         qtype = "add"
-    elif qtype not in VOICE_QUIZ_TYPES:  # (11/19 팀장) 운전 중에는 config.VOICE_QUIZ_TYPES 안에서만 — 지금은 따라 말하기만 (두 번째 문제도)
+    elif qtype not in VOICE_QUIZ_TYPES:  # (11/19 박은비) 운전 중에는 config.VOICE_QUIZ_TYPES 안에서만 — 지금은 따라 말하기만 (두 번째 문제도)
         qtype = random.choice(VOICE_QUIZ_TYPES)
-    intro = "깨어 있는지 확인할게요. " if first else ""  # (11/18 팀장) 퀴즈를 하는 이유를 먼저 말함
+    intro = "깨어 있는지 확인할게요. " if first else ""  # (11/18 박은비) 퀴즈를 하는 이유를 먼저 말함
 
     if qtype == "repeat":
         sentences = _load_sentences()
@@ -132,7 +132,7 @@ def make_quiz(user_id, qtype=None, event_id=None):
         sentence = random.choice([s for s in sentences if s != last] or sentences)
         _last_sentence[user_id] = sentence
         answer, display = sentence, sentence
-        speak = f"크게 말하세요. {sentence}."  # (11/19 C) 안내는 한 문장 ('깨어 있는지 확인할게요' 뺌)  # (11/19 팀장) "따라 말하세요" → "크게 말하세요" (소리 내어 크게 = 깨우기 · 시끄러운 차 안에서도 잘 들리게)
+        speak = f"크게 말하세요. {sentence}."  # (11/19 전지혜) 안내는 한 문장 ('깨어 있는지 확인할게요' 뺌)  # (11/19 박은비) "따라 말하세요" → "크게 말하세요" (소리 내어 크게 = 깨우기 · 시끄러운 차 안에서도 잘 들리게)
     else:
         a, b = _make_add()
         answer, display = a + b, f"{a} + {b} = ?"

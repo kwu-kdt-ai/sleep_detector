@@ -1,8 +1,8 @@
 // ═══════════════════════════════════════════════════════════════
 // tools/eye_measure_main.dart — 사진 여러 장 ML Kit 측정 도구 (앱과 따로 실행)
 // ═══════════════════════════════════════════════════════════════
-// 담당: A   |   우선: P0 (KPI ① · 기준값 측정)
-// 참고: 앱 화면이 아니라 A 측정용. 로그인 · 서버 없이 폰 안에서만 돈다
+// 담당: 김세호   |   우선: P0 (KPI ① · 기준값 측정)
+// 참고: 앱 화면이 아니라 김세호 측정용. 로그인 · 서버 없이 폰 안에서만 돈다
 //
 // [실행]  (sleep_detector_app 폴더, 시연 폰 USB 연결)
 //   flutter run -t lib/tools/eye_measure_main.dart
@@ -20,7 +20,7 @@
 //
 // [주의]
 //   - 팀 얼굴 사진 · 결과 CSV 는 GitHub 에 올리지 않는다 (Google Drive 에만)
-//   - 기준값(config.dart)은 이 도구로 바꾸지 않는다 — 숫자를 보고 A 가 직접 고친다
+//   - 기준값(config.dart)은 이 도구로 바꾸지 않는다 — 숫자를 보고 김세호가 직접 고친다
 // ═══════════════════════════════════════════════════════════════
 import 'dart:io';
 
@@ -127,7 +127,7 @@ class _EyeMeasureScreenState extends State<EyeMeasureScreen> {
     final noFace = _rows.where((r) => r.r.eyeOpenProb == null).length;
     final avgMs = _rows.isEmpty ? 0 : _rows.map((r) => r.r.ms).reduce((a, b) => a + b) / _rows.length;
     return Scaffold(
-      appBar: AppBar(title: const Text('눈 측정 도구 (A)')),
+      appBar: AppBar(title: const Text('눈 측정 도구 (김세호)')),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(

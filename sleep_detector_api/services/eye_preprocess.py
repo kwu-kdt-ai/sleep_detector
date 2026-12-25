@@ -1,7 +1,7 @@
 # ═══════════════════════════════════════════════════════════════
 # services/eye_preprocess.py — 눈 사진 전처리 (CNN 학습 노트북 · 서버 공통)
 # ═══════════════════════════════════════════════════════════════
-# 담당: prep_eye = B (CNN 학습)  |  crop_eye = A (눈 점 · face_service.py)   |   우선: P2 (CNN)
+# 담당: prep_eye = 장수연 (CNN 학습)  |  crop_eye = 김세호 (눈 점 · face_service.py)   |   우선: P2 (CNN)
 #
 # [이 파일이 하는 일]
 #   [학습]  MRL 눈 사진 ─────────────────→ prep_eye → CNN      (노트북 eye_cnn.ipynb)
@@ -39,7 +39,7 @@ MIN_EYE_PX = 8  # 잘라낸 눈이 이보다 작으면 None (CNN 에 넣을 만�
 
 
 def crop_eye(image, eye_points):
-    """얼굴 사진에서 눈 부분을 MRL 과 같은 모양(정사각형)으로 자른다.  ← A 담당, 서버만 씀
+    """얼굴 사진에서 눈 부분을 MRL 과 같은 모양(정사각형)으로 자른다.  ← 김세호 담당, 서버만 씀
 
     image      : cv2 로 읽은 얼굴 사진 (BGR, H×W×3)
     eye_points : 한 눈의 MediaPipe 눈 점 픽셀 좌표 [(x, y), ...] — EAR 과 같은 순서 p1~p6
@@ -52,7 +52,7 @@ def crop_eye(image, eye_points):
         W = |p1 − p4| (눈꼬리 사이 거리),  눈 중심 = (p1 + p4) / 2
         한 변 S = W × CROP_SCALE,  자르기 중심 = 눈 중심에서 위로 S × CROP_SHIFT_UP
     """
-    h, w = image.shape[:2]          # 흑백(H×W) 사진이 와도 멈추지 않게 (10/27 팀장)
+    h, w = image.shape[:2]          # 흑백(H×W) 사진이 와도 멈추지 않게 (10/27 박은비)
 
     # 1. 픽셀 좌표 리스트 추출 (eye_points는 이전 face_service.py에서 이미 x*w, y*h 계산을 거친 픽셀 좌표가 들어옵니다)
     px_points = np.array([[int(pt[0]), int(pt[1])] for pt in eye_points])
@@ -86,7 +86,7 @@ def crop_eye(image, eye_points):
     valid_y1, valid_y2 = max(0, y1), min(h, y2)
     valid_x1, valid_x2 = max(0, x1), min(w, x2)
     if valid_y2 - valid_y1 < MIN_EYE_PX or valid_x2 - valid_x1 < MIN_EYE_PX:
-        return None                 # 눈이 사진 밖으로 나감 — 남은 부분이 없어 채울 수도 없음 (B 학습이 멈췄던 경우)
+        return None                 # 눈이 사진 밖으로 나감 — 남은 부분이 없어 채울 수도 없음 (장수연의 학습이 멈췄던 경우)
     eye_crop = image[valid_y1:valid_y2, valid_x1:valid_x2]
 
     # 사진 밖으로 나갔다면 np.pad를 이용해 가장자리 픽셀(edge) 값으로 연장 채우기

@@ -1,5 +1,5 @@
 # ═══════════════════════════════════════════════════════════════
-# services/employee_service.py — 사번 확인 · 전화번호 인증 (시연용) (11/17 C)
+# services/employee_service.py — 사번 확인 · 전화번호 인증 (시연용) (11/17 전지혜)
 # ═══════════════════════════════════════════════════════════════
 # [이 파일이 하는 일]
 #   - ensure_schema(engine)  : 이미 만들어진 DB 의 users 표에 emp_no 칸이 없으면 붙이고,
@@ -146,7 +146,7 @@ def use_phone_token(phone: str, token: str | None) -> bool:
     return _use(_phone_key(phone), token)
 
 
-# (11/17 C) 이메일 인증 — 시연용: 메일을 보내지 않고 인증번호를 응답으로 돌려준다
+# (11/17 전지혜) 이메일 인증 — 시연용: 메일을 보내지 않고 인증번호를 응답으로 돌려준다
 def send_email_code(email: str) -> str:
     return _send(_email_key(email))
 

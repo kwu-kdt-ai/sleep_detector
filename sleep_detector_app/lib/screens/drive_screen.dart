@@ -1,16 +1,16 @@
 // ═══════════════════════════════════════════════════════════════
 // screens/drive_screen.dart — 운행 화면 (카메라 · 눈 판정 · 의심 전송 · ping)  ⭐ 핵심
 // ═══════════════════════════════════════════════════════════════
-// 담당: C   |   우선: P0
+// 담당: 전지혜   |   우선: P0
 //
 // [이 파일이 하는 일]
 //   - 전면 카메라 미리보기 + startImageStream → eye_monitor.processFrame
 //   - onSuspect → camera_image_utils.toJpg → api_service.sendDetect (위도 · 경도 포함)
 //   -   → 응답 isSleep 이면 warning_screen 을 이 화면 위에 띄움 (이 화면은 살아 있어 카메라 · 판정은 계속)
 //   -   → 서버 답을 못 받으면 알람 (연결 실패는 바로, 답이 없으면 10초 뒤, 단계는 안 올림, 401 제외)
-//   - 인터넷 연결 끊김 (ping · 졸음 전송 실패) → "인터넷 연결이 끊겼어요" [다시 시도] 창 + 음성 한 번 (반복 안 함), 따로 다시 확인하지 않고 평소 30초 ping 이 성공하면 창 닫힘 (11/10 팀장)
+//   - 인터넷 연결 끊김 (ping · 졸음 전송 실패) → "인터넷 연결이 끊겼어요" [다시 시도] 창 + 음성 한 번 (반복 안 함), 따로 다시 확인하지 않고 평소 30초 ping 이 성공하면 창 닫힘 (11/10 박은비)
 //   - 30초마다 sendPing → stage 로 화면 색 (1단계 자동 해제 · 조치완료 반영), restDue 면 휴게 배너 + 🔊 1번
-//   - onHalfCheck (A, 11/10, 기본 꺼짐) → sendDetect(reason: 'half') → 피로 확정일 때만 경고, 아니면 아무것도 안 함
+//   - onHalfCheck (김세호, 11/10, 기본 꺼짐) → sendDetect(reason: 'half') → 피로 확정일 때만 경고, 아니면 아무것도 안 함
 //   - onCheckCamera → '카메라를 확인하세요' 배너 (얼굴이 다시 잡힐 때까지) + 🔊 10초마다
 //   - 화면 꺼짐 방지 (wakelock_plus)
 //   - 기사님 화면에는 숫자(눈 기준 · 눈 뜸 확률 · 감은 비율)를 보여 주지 않음 (11/09 팀장 — 관리자 웹에서 확인). "서버 확인: 취소"는 유지
@@ -18,7 +18,7 @@
 //
 // [주의]
 //   - 경고 알람 · 음성 · 휴식 중에는 졸음 판정을 쉰다 (pauseDetect, 11/03 팀장 확인)
-//     2단계 퀴즈 중에는 판정을 계속한다 (11/26 팀장) — 졸음이 확정되면 퀴즈를 닫고 바로 3단계
+//     2단계 퀴즈 중에는 판정을 계속한다 (11/26 박은비) — 졸음이 확정되면 퀴즈를 닫고 바로 3단계
 //   - 위치(geolocator)는 경고 기록용만 — 속도 · 정차 판단에 쓰지 않음
 //
 // 자세한 내용: 「파일 구조」 문서 · 「파이널 프로젝트 최종 기획안 10.13」
@@ -56,7 +56,7 @@ import '../design_tokens.dart';
 import 'package:flutter/services.dart';
 
 class DriveScreen extends StatefulWidget {
-  /// 측정 화면(D)이 돌려준 "내 눈 기준값". 측정을 건너뛰었으면 null → 기본 기준을 쓴다.
+  /// 측정 화면(권덕윤)이 돌려준 "내 눈 기준값". 측정을 건너뛰었으면 null → 기본 기준을 쓴다.
   /// 홈 화면에서 이렇게 연다:  DriveScreen(threshold: t)
   final double? threshold;
 
@@ -71,7 +71,7 @@ class DriveScreen extends StatefulWidget {
 }
 
 class _DriveScreenState extends State<DriveScreen> with WidgetsBindingObserver {
-  late final EyeMonitor _eye; // 눈 감시 도구 (A)
+  late final EyeMonitor _eye; // 눈 감시 도구 (김세호)
   CameraController? _controller; // 앞 카메라
 
   int _stage = 0; // 지금 단계 (0 정상 ~ 3 긴급)
@@ -100,7 +100,7 @@ class _DriveScreenState extends State<DriveScreen> with WidgetsBindingObserver {
   DateTime? _cameraSpokeAt;
   // 배너 "카메라를 확인하세요" · 글자 "서버 확인: 취소" — 경고 화면도 같이 보여 준다
   final ValueNotifier<bool> _faceLostNote = ValueNotifier<bool>(false);
-  // (11/15 팀장) 단계가 바뀌면 카메라 테두리가 3초 깜빡임 · 1단계 음성에 기사님 이름
+  // (11/15 박은비) 단계가 바뀌면 카메라 테두리가 3초 깜빡임 · 1단계 음성에 기사님 이름
   // ignore: unused_field
   bool _flashOn = true; // (11/18) 카메라 테두리를 빼서 지금은 화면에 안 쓰임 (깜빡임 타이머만 남음)
   Timer? _flashTimer;
@@ -143,7 +143,7 @@ class _DriveScreenState extends State<DriveScreen> with WidgetsBindingObserver {
       onSuspect: _onSuspect,
       onCheckCamera: _onCheckCamera,
       onFrameResult: _onFrameResult,
-      onHalfCheck: _onHalfCheck, // 반쯤 감은 눈 확인 (A, 11/10 — 기본 꺼짐: AppConfig.halfCheckOn, 꺼져 있으면 안 불림)
+      onHalfCheck: _onHalfCheck, // 반쯤 감은 눈 확인 (김세호, 11/10 — 기본 꺼짐: AppConfig.halfCheckOn, 꺼져 있으면 안 불림)
     );
 
     // ⭐ 측정 화면이 돌려준 기준값을 눈 감시 도구에 넣는다 (없으면 기본값 그대로)
@@ -188,7 +188,7 @@ class _DriveScreenState extends State<DriveScreen> with WidgetsBindingObserver {
       _setStage(state.stage);
       DriveClock.minutes.value = state.driveMin; // (11/18) 맨 위 '○분 운전 중'
       // 2 · 3단계이거나 쉬던 중이면 경고 화면을 이어 연다 (3단계는 10초 반복 음성도 다시, 쉬던 중이면 남은 시간으로 휴식 화면)
-      // (11/28 팀장) 2단계를 이어 열 때는 경고음 · 음성 없이 화면만 (이미 들은 경고 · 퀴즈 없음). 3단계는 안전상 그대로 다시 울림
+      // (11/28 박은비) 2단계를 이어 열 때는 경고음 · 음성 없이 화면만 (이미 들은 경고 · 퀴즈 없음). 3단계는 안전상 그대로 다시 울림
       if (state.resting || state.stage >= 2) {
         _showWarning(_restoredResponse(state), resumeRest: state.resting, silent: state.stage == 2 && !state.resting);
       }
@@ -249,7 +249,7 @@ class _DriveScreenState extends State<DriveScreen> with WidgetsBindingObserver {
     _watchRelease();
   }
 
-  // (11/26 팀장) 관리자 [조치완료] 를 바로 알아채기 — 전에는 다음 ping(최대 30초)까지 3단계로 남음
+  // (11/26 박은비) 관리자 [조치완료] 를 바로 알아채기 — 전에는 다음 ping(최대 30초)까지 3단계로 남음
   //   ping 은 연속 운전 시간 · 휴게 알림까지 다루므로 그대로 두고, 3단계 동안만 GET /drive/state (읽기만) 를 2초마다
   void _watchRelease() {
     if (_stage < 3) {
@@ -298,12 +298,12 @@ class _DriveScreenState extends State<DriveScreen> with WidgetsBindingObserver {
     } catch (_) {}
   }
 
-  String get _callName { // (11/17 팀장) 음성은 '이름 + 님' (이름이 없으면 '기사님')
+  String get _callName { // (11/17 박은비) 음성은 '이름 + 님' (이름이 없으면 '기사님')
     final n = AuthService.driverName(_driverName);
     return n.isEmpty ? '기사님' : '$n님';
   }
 
-  // (11/15 팀장) 1단계 음성 — 이름 부르기 + 다음에 일어날 일
+  // (11/15 박은비) 1단계 음성 — 이름 부르기 + 다음에 일어날 일
   String get _stage1Voice => '$_callName, 졸음이 감지됐어요. 정신 차려 주세요'; // (11/16) 말풍선과 같은 말 + 이름
 
   // 출발할 때 위치 권한을 한 번 묻는다 (졸음 전송 때 묻으면 경고가 늦어지므로)
@@ -346,7 +346,7 @@ class _DriveScreenState extends State<DriveScreen> with WidgetsBindingObserver {
       _markOnline();
       if (status.restDue) _restMessage = status.restMessage; // 연속 운전 2시간 → 휴게 배너
       // 졸음 의심을 보내고 답을 기다리는 중이면 단계는 그 답으로 바꾼다 — ping 이 먼저 올린 단계로 떠 있던 경고 화면이
-      //   잠깐 새 단계 모양으로 바뀌었다가 새 경고로 다시 바뀌던 것 (11/16 팀장)
+      //   잠깐 새 단계 모양으로 바뀌었다가 새 경고로 다시 바뀌던 것 (11/16 박은비)
       if (!_sending) _setStage(status.stage);
       // 휴게 알림은 서버가 한 번만 true 로 보내 줌 → 한 번만 읽기
       // (경고 음성 · 퀴즈 · 휴식 중이면 배너만 띄우고 소리는 내지 않음)
@@ -441,7 +441,7 @@ class _DriveScreenState extends State<DriveScreen> with WidgetsBindingObserver {
     if (mounted) _retryingNote.value = false;
   }
 
-  // 측정 화면(D)이 카메라를 늦게 정리하면, 막 켠 운행 화면 카메라까지 같이 꺼질 때가 있다.
+  // 측정 화면(권덕윤)이 카메라를 늦게 정리하면, 막 켠 운행 화면 카메라까지 같이 꺼질 때가 있다.
   // 이때는 오류 없이 사진만 안 들어오므로, 3초 넘게 사진이 없으면 카메라를 다시 켠다.
   Future<void> _checkCamera() async {
     if (!mounted || _restarting || _controller == null) return;
@@ -458,7 +458,7 @@ class _DriveScreenState extends State<DriveScreen> with WidgetsBindingObserver {
   }
 
   // 앞 카메라를 켠다.
-  // 측정 화면(D)이 막 닫힌 직후에는 카메라가 아직 정리되는 중이라 첫 시도가 실패할 수 있다.
+  // 측정 화면(권덕윤)이 막 닫힌 직후에는 카메라가 아직 정리되는 중이라 첫 시도가 실패할 수 있다.
   // 그래서 잠깐 기다렸다가 켜고, 안 켜지면 1초 쉬고 최대 3번까지 다시 시도한다.
   Future<void> _startCamera() async {
     await Future.delayed(const Duration(milliseconds: 500)); // 이전 화면이 카메라를 놓을 시간
@@ -488,7 +488,7 @@ class _DriveScreenState extends State<DriveScreen> with WidgetsBindingObserver {
       front,
       ResolutionPreset.medium, // 11/09 팀장: max → medium 으로 되돌림 (max 는 1440x1080 · 약 7프레임/초로 무거움)
       enableAudio: false,
-      imageFormatGroup: ImageFormatGroup.nv21, // ⭐ 꼭 (A님 camera_image_utils 약속)
+      imageFormatGroup: ImageFormatGroup.nv21, // ⭐ 꼭 (김세호 님 camera_image_utils 약속)
     );
     try {
       await controller.initialize();
@@ -504,7 +504,7 @@ class _DriveScreenState extends State<DriveScreen> with WidgetsBindingObserver {
     _cameraNote.value = controller; // 경고 화면에도 새 카메라를 알려 줌
     _lastFrameAt = DateTime.now(); // 지킴이 시계를 새로 시작
     try {
-      // 프레임이 올 때마다 A님 눈 감시 도구에 넘긴다 (바쁘면 A님 코드가 알아서 버림)
+      // 프레임이 올 때마다 김세호 님 눈 감시 도구에 넘긴다 (바쁘면 김세호 님 코드가 알아서 버림)
       await controller.startImageStream((image) {
         _lastFrameAt = DateTime.now(); // 사진이 들어왔다고 지킴이에게 알림
         final snap = _snap;
@@ -549,7 +549,7 @@ class _DriveScreenState extends State<DriveScreen> with WidgetsBindingObserver {
     super.dispose();
   }
 
-  // (11/26 팀장) 다음 카메라 프레임 1장 → JPG (2번째 퀴즈가 끝난 순간의 사진). 카메라가 꺼져 2초 안에 못 받으면 null
+  // (11/26 박은비) 다음 카메라 프레임 1장 → JPG (2번째 퀴즈가 끝난 순간의 사진). 카메라가 꺼져 2초 안에 못 받으면 null
   Completer<Uint8List?>? _snap;
   Future<Uint8List?> _takePhoto() {
     final snap = _snap ??= Completer<Uint8List?>();
@@ -563,7 +563,7 @@ class _DriveScreenState extends State<DriveScreen> with WidgetsBindingObserver {
   Future<void> _onSuspect(String reason, double closedSec, double perclos,
       double eyeOpenProb, Uint8List? frame) async {
     if (!mounted || _pauseDetect.value) return;
-    // (11/25 팀장) 앱 밖 감지('운행 중' 알림 서비스)는 뺌 — 쉼터 화면을 보는 동안만 경고음
+    // (11/25 박은비) 앱 밖 감지('운행 중' 알림 서비스)는 뺌 — 쉼터 화면을 보는 동안만 경고음
     if (shelterOpen.value) {
       _backgroundAlarm(); // (11/24 사용자 요청) 가까운 쉼터 · 카카오맵 길찾기 — 단계에 맞는 경고음만 (서버 · 단계 올림 없음)
       return;
@@ -572,14 +572,14 @@ class _DriveScreenState extends State<DriveScreen> with WidgetsBindingObserver {
     _sending = true;
     _checkingNote.value = true; // 답이 올 때까지 "졸음인지 확인하고 있어요…" (11/12)
     // 보내기 전 단계 — 서버 답을 기다리는 몇 초 사이에 ping 이 새 단계를 먼저 받아 와 _stage 가 바뀌면,
-    //   "단계 그대로"로 잘못 보고 알람 · 경고를 건너뛸 수 있어서 보내기 전 값과 비교한다 (11/09 팀장)
+    //   "단계 그대로"로 잘못 보고 알람 · 경고를 건너뛸 수 있어서 보내기 전 값과 비교한다 (11/09 박은비)
     final stageBefore = _stage;
-    // 감는 동안의 사진 (A eye_monitor, 11/09) — 눈 감김 · 고개 숙임 · PERCLOS 1장 · 재전송 0장.
-    //   (11/23 팀장) 눈 감김도 3장 → 1장으로 통일 (AppConfig.microsleepPhotos = 1). 여러 장 코드는 꺼 둔 채 남김
+    // 감는 동안의 사진 (김세호 eye_monitor, 11/09) — 눈 감김 · 고개 숙임 · PERCLOS 1장 · 재전송 0장.
+    //   (11/23 박은비) 눈 감김도 3장 → 1장으로 통일 (AppConfig.microsleepPhotos = 1). 여러 장 코드는 꺼 둔 채 남김
     //   다음 의심 때 덮어써지므로 바로 복사해 둔다. frame(대표 1장)은 이 목록의 마지막 장과 같음
     final frames = List<Uint8List>.of(_eye.lastSuspectJpgs);
     // 서버 답을 못 받아도 기사를 깨운다 — 연결 실패는 바로, 답이 늦으면 10초 뒤 (응답은 계속 기다림).
-    //   서버가 졸음을 확인한 것이 아니라 단계는 올리지 않고, 의심 1건에 한 번만 울린다 (11/04 팀장)
+    //   서버가 졸음을 확인한 것이 아니라 단계는 올리지 않고, 의심 1건에 한 번만 울린다 (11/04 박은비)
     var alarmed = false;
     void ringOnce() {
       if (alarmed || !mounted || _pauseDetect.value) return;
@@ -603,7 +603,7 @@ class _DriveScreenState extends State<DriveScreen> with WidgetsBindingObserver {
       if (!mounted) return;
       _checkingNote.value = false;
       _markOnline();
-      // (11/12 팀장) 예비 경고 — 운행 중 첫 졸음. 단계 · 경고 화면 · 퀴즈 없이 알람 + 음성 + 노란 띠 10초
+      // (11/12 박은비) 예비 경고 — 운행 중 첫 졸음. 단계 · 경고 화면 · 퀴즈 없이 알람 + 음성 + 노란 띠 10초
       //   계속 감고 있으면 눈 감시 도구가 한 번 더 보내고 → 그때는 주의(1단계)
       if (res.preWarning) {
         _eye.serverCancelled(faceFound: res.faceFound);
@@ -611,7 +611,7 @@ class _DriveScreenState extends State<DriveScreen> with WidgetsBindingObserver {
         await _lightWarn(res.driverVoice);
         return;
       }
-      // 서버가 취소하면 눈 감시 도구에 알린다 (고개 숙인 채 계속 자면 사진 없이 한 번 더 보내게, A)
+      // 서버가 취소하면 눈 감시 도구에 알린다 (고개 숙인 채 계속 자면 사진 없이 한 번 더 보내게, 김세호)
       if (!res.isSleep) {
         // 얼굴이 보였는데 취소 = 눈 뜬 채 숙임 → 재전송은 숙임 시작부터 10초 + 안내 음성 한 번 (11/11 팀장, 단계 변화 없음)
         _eye.serverCancelled(faceFound: res.faceFound);
@@ -626,9 +626,9 @@ class _DriveScreenState extends State<DriveScreen> with WidgetsBindingObserver {
       _setStage(res.stage);
       // 경고 화면이 떠 있는 동안에도 다음 졸음을 받을 수 있게 여기서 '보내는 중'을 푼다
       _sending = false;
-      // (11/15 팀장) 1단계 = '정신 차리세요' — 경고 화면 없이 알림음 + 짧은 음성 + 노란 띠 (예비 경고와 같은 전달)
+      // (11/15 박은비) 1단계 = '정신 차리세요' — 경고 화면 없이 알림음 + 짧은 음성 + 노란 띠 (예비 경고와 같은 전달)
       if (res.isSleep && res.stage == 1 && _warningRoute == null) {
-        // (11/16 A) 계속 자면 약 6초 뒤 한 번 더 → 2단계 · 눈을 뜨면 그때부터 10초 봐줌
+        // (11/16 김세호) 계속 자면 약 6초 뒤 한 번 더 → 2단계 · 눈을 뜨면 그때부터 10초 봐줌
         _eye.afterLightWarning(faceFound: res.faceFound);
         await _lightWarn(_stage1Voice);
         return;
@@ -637,7 +637,7 @@ class _DriveScreenState extends State<DriveScreen> with WidgetsBindingObserver {
       if (res.isSleep && res.stage >= 2 && (!sameStage || res.voiceQuiz != null)) {
         _showWarning(res, silent: sameStage);
       }
-      // (11/16 팀장) 2단계 경고를 받고도 계속 감고 있으면 → 2단계 경고부터 10초 뒤 사진 없이 한 번 더 → 서버 '2단계에서 또 졸면 3단계'
+      // (11/16 박은비) 2단계 경고를 받고도 계속 감고 있으면 → 2단계 경고부터 10초 뒤 사진 없이 한 번 더 → 서버 '2단계에서 또 졸면 3단계'
       //   경고 음성 · 퀴즈를 기다리지 않는다 (판정 쉬기 중이어도 보냄). 눈을 뜨면 취소
       if (res.isSleep && res.stage == 2) _watchStillAsleep();
     } on UnauthorizedException {
@@ -652,7 +652,7 @@ class _DriveScreenState extends State<DriveScreen> with WidgetsBindingObserver {
     }
   }
 
-  // (11/16 팀장) 2단계 뒤 계속 자는지 — 2단계 경고가 나간 뒤에도 같은 감김이 _stage2ResendSec(10초) 이어지면 다시 보낸다
+  // (11/16 박은비) 2단계 뒤 계속 자는지 — 2단계 경고가 나간 뒤에도 같은 감김이 _stage2ResendSec(10초) 이어지면 다시 보낸다
   //   (1단계 → 2단계는 감기 시작부터 6초, 2단계 → 3단계는 2단계 경고부터 10초 → 계속 감으면 3단계까지 약 16초)
   static const int _stage2ResendSec = 10;
   void _watchStillAsleep() {
@@ -678,9 +678,9 @@ class _DriveScreenState extends State<DriveScreen> with WidgetsBindingObserver {
     });
   }
 
-  // 반쯤 감은 눈 확인 사진 (A eye_monitor, 11/10) — 눈을 뜬 상태에서 10초마다 1장, 기본 꺼짐 (AppConfig.halfCheckOn)
+  // 반쯤 감은 눈 확인 사진 (김세호 eye_monitor, 11/10) — 눈을 뜬 상태에서 10초마다 1장, 기본 꺼짐 (AppConfig.halfCheckOn)
   //   서버가 피로 확정(isSleep)일 때만 지금 졸음 확정과 똑같이 경고를 띄운다.
-  //   확정이 아니면 아무것도 안 한다 — '서버 확인: 취소' 글자 X, _eye.serverCancelled() X, 실패해도 알람 X (A 요청)
+  //   확정이 아니면 아무것도 안 한다 — '서버 확인: 취소' 글자 X, _eye.serverCancelled() X, 실패해도 알람 X (김세호 요청)
   Future<void> _onHalfCheck(Uint8List jpg) async {
     if (!mounted || _pauseDetect.value || _sending) return; // 11/10 팀장: 경고 화면이 떠 있어도 음성 · 퀴즈가 끝났으면 계속 (반쯤으로 1단계가 된 뒤 2 · 3단계로 오를 수 있게). 다른 의심 전송 중이면 건너뜀 // 경고 · 퀴즈 · 휴식 화면이 떠 있으면 보내지 않음
     final stageBefore = _stage; // _onSuspect 와 같은 이유 (서버 답을 기다리는 사이 ping 이 단계를 바꿀 수 있음)
@@ -693,7 +693,7 @@ class _DriveScreenState extends State<DriveScreen> with WidgetsBindingObserver {
       final sameStage = _warningRoute != null && res.stage == stageBefore;
       _setStage(res.stage);
       if (res.stage == 1 && _warningRoute == null) {
-        _eye.afterLightWarning(faceFound: res.faceFound); // (11/16 A) 눈 뜬 상태 → 10초 봐주기만
+        _eye.afterLightWarning(faceFound: res.faceFound); // (11/16 김세호) 눈 뜬 상태 → 10초 봐주기만
         await _lightWarn(_stage1Voice); // (11/15) 1단계는 경고 화면 없이
       } else if (res.stage >= 2 && (!sameStage || res.voiceQuiz != null)) {
         _showWarning(res, silent: sameStage);
@@ -703,7 +703,7 @@ class _DriveScreenState extends State<DriveScreen> with WidgetsBindingObserver {
     }
   }
 
-  // (11/15 팀장) 1단계 '정신 차리세요': 경고 화면 없이 알림음 + 짧은 음성 한 문장 (카메라 테두리 노랑 깜빡임은 _setStage)
+  // (11/15 박은비) 1단계 '정신 차리세요': 경고 화면 없이 알림음 + 짧은 음성 한 문장 (카메라 테두리 노랑 깜빡임은 _setStage)
   Future<void> _lightWarn(String voice) async {
     await VoiceService.alarm();
     if (mounted && !_pauseDetect.value && voice.isNotEmpty) VoiceService.speak(voice);
@@ -736,7 +736,7 @@ class _DriveScreenState extends State<DriveScreen> with WidgetsBindingObserver {
       if (quiz != null && !_quizOpen && _warningRoute == null) {
         _quizOpen = true;
         setState(() => _quizDone = false);
-        // (11/26 팀장) 퀴즈 동안에도 졸음 판정을 계속한다 — 졸면 서버가 3단계로 올리고, 아래에서 퀴즈를 닫고 3단계 화면 (그때 newStage 는 null)
+        // (11/26 박은비) 퀴즈 동안에도 졸음 판정을 계속한다 — 졸면 서버가 3단계로 올리고, 아래에서 퀴즈를 닫고 3단계 화면 (그때 newStage 는 null)
         final quizRoute = MaterialPageRoute<int>(builder: (_) => QuizScreen(quiz: quiz, stage: 2, takePhoto: _takePhoto));
         _quizRoute = quizRoute;
         final newStage = await Navigator.of(context).push<int>(quizRoute);
@@ -771,7 +771,7 @@ class _DriveScreenState extends State<DriveScreen> with WidgetsBindingObserver {
       if (res.stage < 3) return;
       Navigator.of(context).popUntil((r) => r == old);
     }
-    // (11/26 팀장) 퀴즈 중에 졸아서 3단계 → 경고 화면을 위에 띄운 뒤 아래 퀴즈를 없앤다 (두면 퀴즈 음성 · 듣기가 경고와 겹침)
+    // (11/26 박은비) 퀴즈 중에 졸아서 3단계 → 경고 화면을 위에 띄운 뒤 아래 퀴즈를 없앤다 (두면 퀴즈 음성 · 듣기가 경고와 겹침)
     final closingQuiz = _quizRoute;
     final route = MaterialPageRoute<int>(
       builder: (_) => WarningScreen(
@@ -792,7 +792,7 @@ class _DriveScreenState extends State<DriveScreen> with WidgetsBindingObserver {
       ),
     );
     _warningRoute = route;
-    // (11/16 팀장) 앞 경고 화면이 있으면 닫지 않고 새 경고로 바로 바꾼다 — 닫고 0.3초 뒤 띄우던 사이에 운행 화면이 번쩍 보였음
+    // (11/16 박은비) 앞 경고 화면이 있으면 닫지 않고 새 경고로 바로 바꾼다 — 닫고 0.3초 뒤 띄우던 사이에 운행 화면이 번쩍 보였음
     final int? restedStage;
     if (old != null) {
       Navigator.of(context).replace(oldRoute: old, newRoute: route);
@@ -809,12 +809,12 @@ class _DriveScreenState extends State<DriveScreen> with WidgetsBindingObserver {
     }
     if (_warningRoute == route) {
       _warningRoute = null; // 이 경고 화면이 닫혔으면 다시 띄울 수 있게
-      _eye.reset(); // 경고 화면 동안 쌓인 눈 감김으로 돌아오자마자 의심이 나지 않게 (11/03 팀장)
+      _eye.reset(); // 경고 화면 동안 쌓인 눈 감김으로 돌아오자마자 의심이 나지 않게 (11/03 박은비)
       if (restedStage != null) _setStage(restedStage); // 휴식 뒤 단계로 화면 색을 바로 맞춤 (다음 ping 을 기다리지 않게)
     }
   }
 
-  // 2시간 연속 운전 — 배너 · 음성 같은 문장 한 번 (11/24 팀장)
+  // 2시간 연속 운전 — 배너 · 음성 같은 문장 한 번 (11/24 박은비)
   //   "○○님, 2시간 연속 운전했어요. 15분 이상 쉬어 가세요. 태인 졸음쉼터 약 14킬로미터에 있습니다."
   //   앞 두 문장은 서버 rest_message, 쉼터 문장은 앱이 붙임 (최대 5초 찾고, 못 찾으면 서버 문장만)
   Future<void> _announceRestDue(String message, Future<NearRestArea?> near) async {
@@ -846,16 +846,16 @@ class _DriveScreenState extends State<DriveScreen> with WidgetsBindingObserver {
   }
 
   // 판정을 쉬다가(경고 음성 · 퀴즈 · 휴식) 다시 켤 때 — 그동안 쌓인 눈 감김(쉬면서 감은 눈 등)은 세지 않음
-  //   안 비우면 [운행 재개] 하자마자 PERCLOS 의심 → 1단계가 바로 2단계 (11/03 팀장)
+  //   안 비우면 [운행 재개] 하자마자 PERCLOS 의심 → 1단계가 바로 2단계 (11/03 박은비)
   void _onPauseChanged() {
     if (!_pauseDetect.value) _eye.reset();
   }
 
-  // 얼굴이 3초 이상 안 보임 (A님 도구가 알려 줌) → 글 + 🔊
+  // 얼굴이 3초 이상 안 보임 (김세호 님 도구가 알려 줌) → 글 + 🔊
   void _onCheckCamera() => _warnCamera();
 
   // 2초마다: 얼굴이 3초 넘게 안 잡히면 안내한다.
-  //   A님 도구는 얼굴이 사라질 때 한 번만 알려 주는데, 그게 경고 음성 · 퀴즈 · 휴식 중(판정 쉬는 중)이면
+  //   김세호 님 도구는 얼굴이 사라질 때 한 번만 알려 주는데, 그게 경고 음성 · 퀴즈 · 휴식 중(판정 쉬는 중)이면
   //   무시되고 다시 안 와서, 돌아와도 얼굴이 안 보이는데 조용한 문제가 있었다 → 운행 화면이 직접 확인
   void _checkFace() {
     if (_controller == null) return;
@@ -916,17 +916,17 @@ class _DriveScreenState extends State<DriveScreen> with WidgetsBindingObserver {
     }
   }
 
-  // 운행 중 앱이 뒤로 가거나(다른 앱 · 홈 버튼) 화면이 잠기면 카메라가 멈춰 졸음을 못 본다 → 한 번 말해 준다 (11/12 팀장)
+  // 운행 중 앱이 뒤로 가거나(다른 앱 · 홈 버튼) 화면이 잠기면 카메라가 멈춰 졸음을 못 본다 → 한 번 말해 준다 (11/12 박은비)
   //   안드로이드는 화면 밖 앱의 카메라를 막아서 계속 지켜볼 수는 없음 (발표 한계). 돌아오면 카메라 지킴이가 다시 켬
   bool _pausedSpoken = false;
   DateTime _bgAlarmAt = DateTime(2000);
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.paused || state == AppLifecycleState.hidden) {
-      // (11/25 팀장) 쉼터 화면에서 카카오맵 등으로 넘어갈 때는 말하지 않음 (쉬러 가는 중이라 안내가 방해)
+      // (11/25 박은비) 쉼터 화면에서 카카오맵 등으로 넘어갈 때는 말하지 않음 (쉬러 가는 중이라 안내가 방해)
       if (!_pausedSpoken && !shelterOpen.value) {
         _pausedSpoken = true;
-        VoiceService.speak('졸음 감지가 멈췄어요. 졸음 가드 앱으로 돌아와 주세요'); // (11/25 팀장) 앱 밖 감지는 뺐으므로 예전 안내로
+        VoiceService.speak('졸음 감지가 멈췄어요. 졸음 가드 앱으로 돌아와 주세요'); // (11/25 박은비) 앱 밖 감지는 뺐으므로 예전 안내로
       }
     } else if (state == AppLifecycleState.resumed) {
       _pausedSpoken = false;
@@ -945,7 +945,7 @@ class _DriveScreenState extends State<DriveScreen> with WidgetsBindingObserver {
     }
   }
 
-  // [운행 종료] · 뒤로 가기 — 운전 중 잘못 눌러 감지가 꺼지지 않게 한 번 묻는다 (11/12 팀장)
+  // [운행 종료] · 뒤로 가기 — 운전 중 잘못 눌러 감지가 꺼지지 않게 한 번 묻는다 (11/12 박은비)
   Future<void> _confirmEnd() async {
     // (11/24 사용자 요청) '정차하셨나요?' 창과 같은 아이폰 알림창 — 가운데 제목 · 설명 · 아래 [계속 운행 | 운행 종료]
     final yes = await showDialog<bool>(
@@ -980,7 +980,7 @@ class _DriveScreenState extends State<DriveScreen> with WidgetsBindingObserver {
     if (!mounted) return;
     DriveLog.end().ignore(); // (11/19) 운행 한 번의 끝 — 홈 리포트 '운행 1 · 운행 2' 를 나누는 기준
     // 서버에 운행이 끝났다고 알림 (홈 배너가 안 뜨게, 2 · 3단계는 그대로)
-    // (11/16 팀장) + 서버가 오늘 운행 AI 리포트를 돌려줌 → 리포트 화면. 못 받으면(연결 끊김 · 8초) 그냥 홈으로
+    // (11/16 박은비) + 서버가 오늘 운행 AI 리포트를 돌려줌 → 리포트 화면. 못 받으면(연결 끊김 · 8초) 그냥 홈으로
     Map<String, dynamic>? report;
     try {
       final r = await ApiService.endDrive().timeout(const Duration(seconds: 8));

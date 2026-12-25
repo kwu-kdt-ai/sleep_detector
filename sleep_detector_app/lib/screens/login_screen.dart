@@ -1,7 +1,7 @@
 // ═══════════════════════════════════════════════════════════════
 // screens/login_screen.dart — 로그인 · 회원가입
 // ═══════════════════════════════════════════════════════════════
-// 담당: C (10/14 D → C)   |   우선: P0
+// 담당: 전지혜 (권덕윤 → 전지혜)   |   우선: P0
 //
 // [이 파일이 하는 일]
 //   - 이메일 · 구글 로그인 (서버 JWT 로 통일)
@@ -118,7 +118,7 @@ class _LoginScreenState extends State<LoginScreen> { // 상태 클래스(알맹�
     setState(() {_isLoading = true; _googleOpen = true; _error = null;});
     try {
       // 구글 로그인 3단계 (구글 계정 선택 → Firebase 확인 → 서버 JWT 저장)는
-      // D 의 AuthService.loginWithGoogle() 이 한 번에 처리한다 (google_sign_in 7 의 initialize 포함) — 10/15 팀장
+      // 권덕윤의 AuthService.loginWithGoogle() 이 한 번에 처리한다 (google_sign_in 7 의 initialize 포함) — 10/15 팀장
       await AuthService.loginWithGoogle();
       if (mounted) _goHome();
     } on GoogleCanceled {
@@ -203,7 +203,7 @@ class _LoginScreenState extends State<LoginScreen> { // 상태 클래스(알맹�
           const SizedBox(height: 6),
           _findRow(), // 이메일 찾기 | 비밀번호 찾기
           const SizedBox(height: 6),
-          // (11/25 팀장) 구글 로그인 다시 살림 — 구글로 처음 들어온 기사는 main_screen 에서 전화번호 · 차량번호 입력 창(contact_dialog)이 뜸
+          // (11/25 박은비) 구글 로그인 다시 살림 — 구글로 처음 들어온 기사는 main_screen 에서 전화번호 · 차량번호 입력 창(contact_dialog)이 뜸
           _divider(), // 또는
           const SizedBox(height: 14),
           AuthButton(

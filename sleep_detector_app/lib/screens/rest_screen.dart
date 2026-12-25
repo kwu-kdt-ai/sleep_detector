@@ -1,12 +1,12 @@
 // ═══════════════════════════════════════════════════════════════
 // screens/rest_screen.dart — 휴식 화면 (15분 → 운행 재개 → 1단계)
 // ═══════════════════════════════════════════════════════════════
-// 담당: D   |   우선: P0
+// 담당: 권덕윤   |   우선: P0
 //
 // [이 파일이 하는 일]
 //   - startRest() → 15분 카운트다운 (눈 판정 멈춤, ping 은 계속) 🔊 '15분 쉬고 출발하세요'
 //   - 15분이 지나야 [운행 재개] 켜짐 → resumeDrive() → 1단계로 drive_screen 🔊 '주의 단계로 다시 출발합니다'
-//   - (11/18 팀장) [관련 규정 보기] → 휴식 관련 고정 규정 카드 창 (rest_regulations.dart · regulation_screen 의 showRegulationSheet)
+//   - (11/18 박은비) [관련 규정 보기] → 휴식 관련 고정 규정 카드 창 (rest_regulations.dart · regulation_screen 의 showRegulationSheet)
 //       경고 화면에서 규정을 뺀 대신 쉬는 동안 여기서 본다
 //
 // [주의]
@@ -18,7 +18,7 @@
 //   - 화면을 열면 바로 startRest() 를 부른다. [운행 재개] 가 성공하면 서버 응답(stage · status · message)을 담아 닫힌다
 //     → 받은 쪽(drive_screen)은 result['stage'] 로 화면 색을 바꾸고 카메라 판정을 다시 시작한다
 //   - 휴식 중에는 뒤로 가기를 막는다 (나가는 길은 [운행 재개] 뿐). 시작 실패 때만 [돌아가기] 로 닫을 수 있고 null 을 돌려준다
-//   - 눈 판정 멈춤 · ping 계속은 이 화면을 연 drive_screen(C) 쪽 몫이다
+//   - 눈 판정 멈춤 · ping 계속은 이 화면을 연 drive_screen(전지혜) 쪽 몫이다
 //
 // [서버 약속 — sleep_detector_api/routers/detect.py]
 //   - POST /drive/rest   → {success, message: '15분 쉬고 출발하세요', rest_sec: 900, started}   (DEMO_MODE 면 60초)
@@ -26,12 +26,12 @@
 //   - 카운트다운 시간(rest_sec)은 서버 값을 쓴다 (앱에 15분을 박아 두지 않는다)
 //
 // [연결됨]
-//   - C 의 ApiService.startRest() · resumeDrive()  → 서버 JSON(Map)을 그대로 돌려주고, 실패하면 서버 detail 을 담은
+//   - 전지혜의 ApiService.startRest() · resumeDrive()  → 서버 JSON(Map)을 그대로 돌려주고, 실패하면 서버 detail 을 담은
 //     Exception 을 던진다 (409 의 'N초 남음' 문구가 그대로 화면에 나온다)
 //   - 팀장의 VoiceService.speak()  (11/02 — 안내 문구가 소리로 나온다)
 //
 // [연결 대기]
-//   - 이 화면을 여는 warning_screen 의 [정차했어요] (C, 지금 warning_screen.dart 는 주석뿐)
+//   - 이 화면을 여는 warning_screen 의 [정차했어요] (전지혜, 지금 warning_screen.dart 는 주석뿐)
 //   - 아래 생성자의 startRest · resumeDrive · speak · now 는 테스트 · 미리보기에서 바꿔 끼우는 입구다 (비우면 기본)
 //
 // 자세한 내용: 「파일 구조」 문서 · 「파이널 프로젝트 최종 기획안 10.13」

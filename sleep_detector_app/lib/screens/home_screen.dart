@@ -1,18 +1,18 @@
 // ═══════════════════════════════════════════════════════════════
 // screens/home_screen.dart — 홈
 // ═══════════════════════════════════════════════════════════════
-// 담당: D   |   우선: P0
+// 담당: 권덕윤   |   우선: P0
 //
 // [이 파일이 하는 일]
 //   - [운행 시작] → calibration_screen (내 눈 기준 측정) → drive_screen
 //   - [사진 1장 테스트] 는 ≡ 메뉴로 옮김 (main_screen, 11/11 — 기사님 홈에는 운전에 필요한 것만)
-//   - [가까운 졸음쉼터] → map_screen (B 의 카카오맵 지도)
+//   - [가까운 졸음쉼터] → map_screen (장수연의 카카오맵 지도)
 //   - 최근 경고 2~3건 (GET /events/my). 운행 · 사진 1장 테스트에서 돌아오면 다시 불러온다
 //   - 맨 위 상태 카드: 서버 GET /drive/state 의 지금 단계 (11/16). 서버에 못 물으면 내 경고 기록으로 가늠한 단계 (currentStage — 3단계는 조치완료 전까지, 2단계는 휴식 전까지, 1단계는 10분)
 //
 // [연결됨]
-//   - 최근 경고 : C 의 ApiService.fetchMyEvents() (GET /events/my). 실패하면 '불러오지 못했어요 + 다시 시도'
-//   - [운행 시작]      : D 의 CalibrationScreen → C 의 DriveScreen(threshold: 기준 값)
+//   - 최근 경고 : 전지혜의 ApiService.fetchMyEvents() (GET /events/my). 실패하면 '불러오지 못했어요 + 다시 시도'
+//   - [운행 시작]      : 권덕윤의 CalibrationScreen → 전지혜의 DriveScreen(threshold: 기준 값)
 //
 // 자세한 내용: 「파일 구조」 문서 · 「파이널 프로젝트 최종 기획안 10.13」
 // ═══════════════════════════════════════════════════════════════
@@ -84,7 +84,7 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _scrolled = false; // (11/19) 아래로 내렸는지 — 내렸을 때만 위쪽을 흐리게
   bool _expanded = false; // (11/18 피드백) [n건 전체 보기] 를 누르면 그 자리에서 아래로 펼침 (운행 기록 탭으로 가지 않음)
 
-  // (11/16 팀장) 홈의 '출발 준비 (카메라 · 음성 안내)' 줄은 뺐다 — 권한은 [운행 시작] 때 안내창 → 휴대폰 권한 창으로 받음
+  // (11/16 박은비) 홈의 '출발 준비 (카메라 · 음성 안내)' 줄은 뺐다 — 권한은 [운행 시작] 때 안내창 → 휴대폰 권한 창으로 받음
 
   /// 카메라 · 마이크 · 위치 중 아직 없는 권한을 안내창 → 휴대폰 권한 창으로 받는다.
   /// 안내창을 닫으면 false. 두 번 거절해 휴대폰이 더는 묻지 않으면 앱 설정 화면을 연다.
@@ -224,14 +224,14 @@ class _HomeScreenState extends State<HomeScreen> {
 
   // 측정 화면이 돌려주는 값: 기준 값(double) / null = 시작 전에 뒤로 가기 (운행을 시작하지 않는다)
   // 기준 값은 DriveScreen(threshold: t) 로 넘긴다 (측정을 건너뛰었으면 기본 기준이 들어 있다)
-  // restFirst (11/28 팀장): 쉬는 중(정차 뒤)에 [새로운 운행 시작] — 눈 측정 → 휴식 화면(남은 시간, 15분이 지났으면 완료 상태) → [운행 재개] → 새 운행 (0단계)
+  // restFirst (11/28 박은비): 쉬는 중(정차 뒤)에 [새로운 운행 시작] — 눈 측정 → 휴식 화면(남은 시간, 15분이 지났으면 완료 상태) → [운행 재개] → 새 운행 (0단계)
   //   /drive/start 를 휴식이 끝난 뒤에 부른다 (먼저 부르면 서버가 휴식을 취소하고 2단계로 출발시킴)
   Future<void> _startDrive({bool restFirst = false}) async {
-    // 카메라 · 마이크 · 위치 권한이 아직 없으면 시안의 안내창 → [계속] → 휴대폰 권한 창 (11/12 팀장)
+    // 카메라 · 마이크 · 위치 권한이 아직 없으면 시안의 안내창 → [계속] → 휴대폰 권한 창 (11/12 박은비)
     //   이미 다 허용했으면 안내창 없이 바로 측정 화면. 안내창을 닫으면 운행을 시작하지 않음
     if (!await _askPermissions()) return;
     if (!mounted) return;
-    // (11/26 팀장) [운행 시작] · [새로운 운행 시작] 은 매번 눈 기준 측정 (그날 눈 상태 · 조명 · 안경에 맞춤)
+    // (11/26 박은비) [운행 시작] · [새로운 운행 시작] 은 매번 눈 기준 측정 (그날 눈 상태 · 조명 · 안경에 맞춤)
     //   [이어서 운행] 만 측정 없이 저장된 기준으로 (_resumeDrive). 내 정보에서 다시 재기도 그대로
     final t = await Navigator.of(context).push<double>(
       MaterialPageRoute(
@@ -259,7 +259,7 @@ class _HomeScreenState extends State<HomeScreen> {
       // [운행 재개] 성공 (2 → 1단계) → 아래 /drive/start 가 1단계를 0단계로 → 새 운행
     }
     // 서버에 새 운행 시작을 알린다 — 연속 운전 시간 · 퀴즈 실패 수 · 반쯤 감은 눈 기록을 새로 세고, 0 · 1단계는 정상으로 (2 · 3단계는 서버가 유지).
-    //   (11/12 팀장) 지금까지 앱이 /drive/start 를 한 번도 안 불러서 지난 운행의 1단계 · 기록이 이어졌음. 실패해도 운행은 시작 (ping 이 대신 시작함)
+    //   (11/12 박은비) 지금까지 앱이 /drive/start 를 한 번도 안 불러서 지난 운행의 1단계 · 기록이 이어졌음. 실패해도 운행은 시작 (ping 이 대신 시작함)
     if (widget.driveBuilder == null) {
       try {
         await ApiService.startDrive().timeout(const Duration(seconds: 5));
@@ -332,7 +332,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 final st = drive.data;
                 final active = st?.active ?? false;
                 return HomeStateCard(
-                  // (11/16 팀장) 서버가 아는 단계를 먼저 — 아래 [이어서 운행]과 같은 답이라 어긋나지 않음.
+                  // (11/16 박은비) 서버가 아는 단계를 먼저 — 아래 [이어서 운행]과 같은 답이라 어긋나지 않음.
                   //   서버에 못 물어봤을 때(연결 끊김)만 경고 기록으로 가늠 (currentStage)
                   stage: st?.stage ?? currentStage(snapshot.data),
                   onStart: _startDrive,
@@ -340,14 +340,14 @@ class _HomeScreenState extends State<HomeScreen> {
 
                   // 진행 중인 운행이 있으면 운행 시간 · 오늘 졸음 · 휴식 숫자 (readdy 운행 요약)
                   stats: active ? _stats(st!, snapshot.data) : const [],
-                  // (11/16 팀장) 진행 중인 운행이 있으면 [운행 시작] 자리에 [이어서 운행] + [새로운 운행 시작]
+                  // (11/16 박은비) 진행 중인 운행이 있으면 [운행 시작] 자리에 [이어서 운행] + [새로운 운행 시작]
                   //   (11/16 사용자 요청 3) 두 버튼을 작게
                   resume: active
                       ? _ResumeInCard(
                           state: st!,
                           onResume: () => _resumeDrive(st),
-                          // (11/26 팀장) 새 운행도 눈 측정부터
-                          // (11/28 팀장) 단, 정차 뒤 15분이 안 지났으면 눈 측정 → 같은 휴식 화면 → 다 쉬면 0단계 새 운행
+                          // (11/26 박은비) 새 운행도 눈 측정부터
+                          // (11/28 박은비) 단, 정차 뒤 15분이 안 지났으면 눈 측정 → 같은 휴식 화면 → 다 쉬면 0단계 새 운행
                           onNew: () => _startDrive(restFirst: st.resting), // (11/28) 15분이 이미 지났어도 쉬던 중이면 휴식 화면(완료 상태)부터
                         )
                       : null,
@@ -793,7 +793,7 @@ class _OldResumeInCard extends StatelessWidget {
     return '운행 중이던 상태 그대로 이어서 운행해요';
   }
 
-  // (11/16 팀장) 남색 카드 안의 흰 상자 — 바꾸기 전 배너 모양 그대로 (흰 바탕 · 단계 색 테두리) + 남색 [이어서 운행]
+  // (11/16 박은비) 남색 카드 안의 흰 상자 — 바꾸기 전 배너 모양 그대로 (흰 바탕 · 단계 색 테두리) + 남색 [이어서 운행]
   @override
   Widget build(BuildContext context) {
     final color = AppColors.stage(state.stage);

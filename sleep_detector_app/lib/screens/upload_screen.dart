@@ -1,7 +1,7 @@
 // ═══════════════════════════════════════════════════════════════
 // screens/upload_screen.dart — 사진 1장 테스트 (비상 시연 · KPI ① 측정)
 // ═══════════════════════════════════════════════════════════════
-// 담당: C   |   우선: P0
+// 담당: 전지혜   |   우선: P0
 //
 // [이 파일이 하는 일]
 //   - 갤러리 / 촬영으로 사진 1장 → eye_monitor.analyzeFile 로 ML Kit 눈 뜸 확률 재기 (화면에는 안 보여 줌)
@@ -40,14 +40,14 @@ class _UploadScreenState extends State<UploadScreen> {
   String? _error; // 화면에 보여 줄 오류 글
   bool _loading = false; // 서버 응답을 기다리는 중
 
-  // A님 눈 감시 도구 — 여기서는 사진 1장의 ML Kit 눈 뜸 확률만 잰다 (analyzeFile)
+  // 김세호 님 눈 감시 도구 — 여기서는 사진 1장의 ML Kit 눈 뜸 확률만 잰다 (analyzeFile)
   final EyeMonitor _eye = EyeMonitor();
   double? _mlkitProb; // ML Kit 눈 뜸 확률 (얼굴 없으면 null)
   bool _analyzing = false; // ML Kit 재는 중
 
   @override
   void dispose() {
-    _eye.close(); // 다 쓰면 닫기 (A님 약속)
+    _eye.close(); // 다 쓰면 닫기 (김세호 님 약속)
     super.dispose();
   }
 
@@ -146,7 +146,7 @@ class _UploadScreenState extends State<UploadScreen> {
                 ),
               ],
             ),
-            // ML Kit 눈 뜸 확률은 화면에 보여 주지 않고 서버로만 보낸다 (11/10 팀장)
+            // ML Kit 눈 뜸 확률은 화면에 보여 주지 않고 서버로만 보낸다 (11/10 박은비)
             const SizedBox(height: 12),
             FilledButton(
               onPressed: (_photo == null || _loading || _analyzing) ? null : _send,

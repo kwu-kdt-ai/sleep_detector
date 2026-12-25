@@ -1,7 +1,7 @@
 // ═══════════════════════════════════════════════════════════════
 // services/eye_monitor.dart — ML Kit 눈 판정 (앱의 실시간 1차 판정)  ⭐ 핵심
 // ═══════════════════════════════════════════════════════════════
-// 담당: A   |   우선: P0 (개인 기준은 P1)
+// 담당: 김세호   |   우선: P0 (개인 기준은 P1)
 // 참고: google_mlkit_face_detection 예제
 //
 // [이 파일이 하는 일]
@@ -54,7 +54,7 @@
 //   - onFrameResult(eyeOpenProb, perclos, ear)  ← (선택) 0단계 화면 표시용, 모름이면 eyeOpenProb · ear = null
 //   - analyzeFile(String path) → 눈 뜸 확률
 //   - analyzeFileDetail(String path) → EyeReading(눈 뜸 확률 · 폰 EAR · 처리 ms) — 사진 비교 · KPI ① 측정용
-//   - lastFaceBox · lastImageSize — 카메라 칸 표시용 (11/05 C 요청, 판정에는 안 씀)
+//   - lastFaceBox · lastImageSize — 카메라 칸 표시용 (11/05 전지혜 요청, 판정에는 안 씀)
 //   - lastProcessMs · avgProcessMs · processedFps — 성능 시험용 (ML Kit 이 실제로 도는지 숫자로 확인)
 //   - calibrate(List<String> paths) → 개인 기준 (얼굴이 잡힌 사진이 3장 미만이면 StateError, 기준은 기본값으로)
 //   - currentPerclos (ping 에 실어 보낼 값) · close()
@@ -62,7 +62,7 @@
 // [주의]
 //   - 눈 + 고개 숙임으로 판단 — 웃음 확률은 감김 오판을 막는 데만 쓴다 (웃음 · 하품으로 졸음을 판정하지 않음)
 //       (10/28 CNN 채택 회의: 고개 숙임은 CNN 으로 해결 안 됨 → 앱 고개 규칙. 고개 좌우 각도는 쓰지 않음)
-//   - C 의 drive_screen 과는 위 함수 이름만 약속하고 서로 파일을 고치지 않는다
+//   - 전지혜의 drive_screen 과는 위 함수 이름만 약속하고 서로 파일을 고치지 않는다
 //   - 실제 fps 는 폰마다 다름 → 시연 폰에서 측정, 판정은 프레임 수가 아니라 시간(초) 기준
 //
 // 자세한 내용: 「파일 구조」 문서 · 「파이널 프로젝트 최종 기획안 10.13」
@@ -149,7 +149,7 @@ class EyeMonitor {
   DateTime? _cancelledAt;      // 고개 숙임 · 눈 감김 의심을 서버가 취소한 시각 (얼굴이 정상으로 돌아오면 null)
   String _cancelCause = 'head'; // 취소된 의심의 원인 (head · eye) → 재전송 시간 · 이름
   bool _cancelFace = false;     // (11/11) 취소된 숙임 의심 사진에 서버가 얼굴을 찾았는지 → 재전송 headResendFaceSec
-  /// 🆕 (11/11 팀장) 방금 serverCancelled 가 '고개 숙임 + 얼굴 보임 (눈 뜸으로 취소)' 이었는지
+  /// 🆕 (11/11 박은비) 방금 serverCancelled 가 '고개 숙임 + 얼굴 보임 (눈 뜸으로 취소)' 이었는지
   ///   drive_screen 이 serverCancelled 바로 뒤에 보고 '고개를 들고 앞을 봐 주세요' 를 한 번 말함 (단계 변화 없음)
   bool lastCancelHeadFace = false;
   DateTime? _normalSince;      // 취소 뒤 얼굴이 정상으로 보이기 시작한 시각
@@ -167,7 +167,7 @@ class EyeMonitor {
   Rect? lastFaceBox;   // 마지막 프레임 얼굴 위치 (얼굴을 놓치면 null)
   Size? lastImageSize; // 마지막 프레임 사진 크기 (회전 전 카메라 프레임 크기)
   bool get isHeadDown => _headDown;
-  // (11/16 팀장) 지금 이어서 감고 있는 감김의 시작 시각 (뜨면 null) — drive_screen 이 2단계 경고 뒤 계속 자는지 볼 때 씀
+  // (11/16 박은비) 지금 이어서 감고 있는 감김의 시작 시각 (뜨면 null) — drive_screen 이 2단계 경고 뒤 계속 자는지 볼 때 씀
   DateTime? get closedSince => _closedStartTime;
 
   // 감긴 순간의 프레임 임시 보관
@@ -467,7 +467,7 @@ class EyeMonitor {
   /// 서버가 의심을 취소했을 때 drive_screen 이 부름 — 이번 숙임에서 난 의심이면 headResendSec 에 한 번 더 보낼 수 있게
   ///   숙여서 사진에 얼굴이 안 잡히면 서버는 손으로 가린 경우처럼 취소 → 숙인 채 계속 자면 들 때까지 경고가 안 남 (11/04 시연 폰 시험)
   ///   (11/10 팀장, 11/05 빈틈) 눈 감김 의심도 취소 뒤 계속 감고 있으면 한 번 더 (eyeResendOn) — 전에는 눈을 뜨기 전까지 다시 안 보냄
-  ///   (11/11 팀장) faceFound = 서버 응답 face_found. 숙임 + 얼굴 보임 → headResendFaceSec (10초), 아니면 headResendSec (6초)
+  ///   (11/11 박은비) faceFound = 서버 응답 face_found. 숙임 + 얼굴 보임 → headResendFaceSec (10초), 아니면 headResendSec (6초)
   ///   faceFound 를 안 주면 (null) 얼굴 없음과 같게 6초 — 지금까지와 같음
   void serverCancelled({bool? faceFound}) {
     lastCancelHeadFace = false;
@@ -482,7 +482,7 @@ class EyeMonitor {
 
   /// 🆕 (11/16) 서버가 1단계로 확정해 경고 화면 없이 알림만 울릴 때 drive_screen 이 부름 (_onSuspect · _onHalfCheck 의 _lightWarn 앞)
   ///   1단계는 경고 화면이 없어 reset() 이 안 불림 → 전에는 이번 감김 · 숙임으로 의심을 이미 낸 상태 (_microsleepTriggered)
-  ///   그대로라 알람을 듣고도 계속 자면 눈을 뜰 때까지 다시 안 보냄 → 2단계가 안 됨 (11/16 A 발견, 팀장 확인)
+  ///   그대로라 알람을 듣고도 계속 자면 눈을 뜰 때까지 다시 안 보냄 → 2단계가 안 됨 (11/16 김세호 발견, 팀장 확인)
   ///   - 아직 감고 있거나 숙이고 있으면 → 서버 취소 때처럼 시작부터 약 6초 (headResendSec) 에 사진 없이 한 번 더
   ///       서버는 '1단계에서 또 졸면 최소 2단계' → 2단계 경고 화면
   ///   - 눈을 뜨고 고개를 든 첫 프레임 → 그 재전송을 지우고 그때부터 graceAfterWarningSec (10초) 봐줌 (reset 뒤와 같음)
@@ -671,7 +671,7 @@ class EyeMonitor {
     } else {
       // 눈을 다시 뜨면 미세수면 플래그 및 타이머 리셋
       //   (_lastClosedFrame 은 PERCLOS 사진용으로 남김 — PERCLOS 15% 면 최근 30초 안의 감긴 프레임이라 오래된 사진이 아님)
-      //   (11/12 팀장) 감는 중 openBlipSec 이하로 잠깐 '뜸'은 깜빡 오판으로 보고 타이머를 유지 — 그보다 길게 떠야 리셋
+      //   (11/12 박은비) 감는 중 openBlipSec 이하로 잠깐 '뜸'은 깜빡 오판으로 보고 타이머를 유지 — 그보다 길게 떠야 리셋
       _openSince ??= now;
       final blip = _closedStartTime != null &&
           now.difference(_openSince!).inMilliseconds < (AppConfig.openBlipSec * 1000).round();
@@ -765,7 +765,7 @@ class EyeMonitor {
 
   /// 출발 시 정면 사진 5장으로 개인 기준 설정 (중간값 * 0.5, 0.2~0.4 제한)
   ///   눈 확률이 나온 사진이 calibMinFaces(3)장 미만이면 기준을 기본값으로 되돌리고 StateError
-  ///   → calibration_screen(D) 이 잡아서 "얼굴을 확인하지 못해 기본 기준으로 시작해요" (서버 CALIB_MIN_FACES 와 같은 기준)
+  ///   → calibration_screen(권덕윤) 이 잡아서 "얼굴을 확인하지 못해 기본 기준으로 시작해요" (서버 CALIB_MIN_FACES 와 같은 기준)
   Future<double> calibrate(List<String> paths) async {
     final List<double> probs = [];
     for (final path in paths) {
@@ -775,7 +775,7 @@ class EyeMonitor {
     return calibrateFromProbs(probs);
   }
 
-  /// (11/28 팀장) 사진마다 analyzeFile 로 미리 구한 눈 뜸 확률들로 기준 계산 — calibration_screen 이 찍는 즉시 분석할 때 씀
+  /// (11/28 박은비) 사진마다 analyzeFile 로 미리 구한 눈 뜸 확률들로 기준 계산 — calibration_screen 이 찍는 즉시 분석할 때 씀
   ///   규칙은 calibrate 와 같음 (calibMinFaces 장 미만이면 기본값으로 되돌리고 StateError)
   double calibrateFromProbs(List<double> probs) {
     probs = List<double>.of(probs);

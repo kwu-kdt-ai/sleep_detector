@@ -1,7 +1,7 @@
 // ═══════════════════════════════════════════════════════════════
 // models/sleep_response.dart — POST /detect 응답 모양
 // ═══════════════════════════════════════════════════════════════
-// 담당: C   |   우선: P0
+// 담당: 전지혜   |   우선: P0
 //
 // [이 파일이 하는 일]
 //   - isSleep · stage · status · ear · eyeOpenProb · method · perclos · reason
@@ -23,7 +23,7 @@
 class SleepResponse {
   // 필드(멤버 변수) 선언
   final bool isSleep;
-  final bool preWarning; // (11/12 팀장) 운행 중 첫 졸음 = 예비 경고 (단계 그대로, 알림 · 음성 · 노란 띠만)
+  final bool preWarning; // (11/12 박은비) 운행 중 첫 졸음 = 예비 경고 (단계 그대로, 알림 · 음성 · 노란 띠만)
   final bool faceFound; // 서버 사진에서 얼굴을 찾았는지 (11/11 — 고개 숙임 취소 뒤 재전송 시간 · 안내 음성)
   final int stage;
   final String status;
