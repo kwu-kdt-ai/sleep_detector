@@ -142,7 +142,7 @@ class _QuizScreenState extends State<QuizScreen> {
   // (11/18 피드백 · 애플 토큰) 흰 바탕 · 검정 제목 · 회색 설명 · 남색은 마이크에만
   static const Color _bg = AppColors.background;
 
-  /// (12/25 사용자 요청) 따라 말할 문장 — 4~5글자씩 끊기 · 모든 줄 같은 크기 · 카드 왼쪽 정렬(세로는 가운데)
+  /// (12/25 사용자 요청) 따라 말할 문장 — 4~5글자씩 끊기 · 모든 줄 같은 크기 · 줄 시작선 맞춤 · 글 덩어리는 카드 가운데
   ///   여는 따옴표 “ 는 시작선 바깥으로 살짝 내밀어서(애플식) 글자 시작선이 줄마다 똑같이 맞게
   static const TextStyle _sayStyle = TextStyle(fontSize: 46, height: 1.3, fontWeight: FontWeight.w800, letterSpacing: -1.2, color: AppColors.textPrimary); // (12/25 사용자 요청) 더 크게 (38 → 최대 46)
   (List<String>, TextStyle, double) _fitLines(BuildContext context, String text, double maxW, double maxH, bool quoted) {
@@ -206,7 +206,8 @@ class _QuizScreenState extends State<QuizScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const SizedBox(height: 34), // (12/25 사용자 요청) '크게 말하세요' · 문장 카드 기사 눈높이로 (22 → 48 → 조금 위로 34)
+                const SizedBox(height: 22), // (12/25 사용자 요청) '크게 말하세요' 조금 위로 (34 → 22)
+
                 // (12/25 사용자 요청) 위 단계 알약은 빼고, 그 자리에 카드 안에 있던 '이모지 + 크게 말하세요'를 올림
                 Row(children: [
                   // (12/25 사용자 요청) 이모지 · 글자 크기 맞추고 키움 — 이모지 높이 = 글자 한 줄 높이 (24 × 1.3 ≈ 32)
@@ -214,12 +215,12 @@ class _QuizScreenState extends State<QuizScreen> {
                   const SizedBox(width: 8), // (12/25 사용자 요청) 이모지와 글자 사이 (10 → 6 → 아주 조금 띄워 8)
                   const Text('크게 말하세요', style: TextStyle(fontSize: 24, height: 1.3, fontWeight: FontWeight.w700, letterSpacing: -0.5, color: AppColors.textPrimary)),
                 ]),
-                const SizedBox(height: 16),
+                const SizedBox(height: 28), // (12/25) '크게 말하세요'만 올리고 문장 카드는 그 자리 그대로 (16 → 28)
                 // (12/25 사용자 요청) 카드에는 따라 말할 문장만 — “ ” 안에, 카드 정가운데(가로 · 세로), 글씨 크게, 줄마다 크기 똑같이
                 //   자연스러운 두 줄 (예: “안전 운전을 / 최우선으로 하겠습니다”) · 글자 시작선 맞춤 · 글 덩어리는 카드 가운데
                 Container(
                   height: 250, // (12/25 사용자 요청) 4~5글자씩 세 줄도 글씨 크게 들어가게 (212 → 250)
-                  padding: const EdgeInsets.fromLTRB(0, 18, 12, 18), // (12/25 사용자 요청) 왼쪽 정렬 — 글자 시작선은 아래 '듣는 중' 칸의 시작선(20)에 맞춤 (아래 Padding)
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 18), // (12/25 사용자 요청) 왼쪽 정렬은 안 예뻐서 다시 가운데
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(AppRadius.card),
                     color: Colors.white, // (11/24 신한 슈퍼SOL) 흰 카드 · 테두리 없이 부드러운 그림자
@@ -228,11 +229,10 @@ class _QuizScreenState extends State<QuizScreen> {
                   child: LayoutBuilder(builder: (context, box) {
                     final plain = question.replaceAll('"', '').replaceAll('“', '').replaceAll('”', '').trim();
                     final quoted = _quiz.type != 'add'; // 계산 문제는 따옴표 없이
-                    final (lines, style, quoteW) = _fitLines(context, plain, box.maxWidth - 20, box.maxHeight, quoted);
-                    return Align(
-                      alignment: Alignment.centerLeft, // (12/25 사용자 요청) 가운데 말고 왼쪽 정렬 (세로는 가운데)
-                      // (12/25 사용자 요청) 글자 시작선 = '듣는 중' 칸 시작선(20) — 여는 따옴표만 그 바깥으로 내밈
-                      child: Padding(padding: EdgeInsets.only(left: (20 - quoteW).clamp(0.0, 20.0)), child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    final (lines, style, quoteW) = _fitLines(context, plain, box.maxWidth, box.maxHeight, quoted);
+                    // (12/25 사용자 요청) 글 덩어리는 카드 정가운데 · 줄끼리는 시작선 맞춤 (여는 따옴표만 바깥으로)
+                    return Center(
+                      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
                         for (final (i, line) in lines.indexed) ...[
                           if (i > 0) const SizedBox(height: 12), // (12/25 사용자 요청) 줄 사이 숨 쉴 틈 · 모든 줄 같은 글씨 크기
                           Padding(
@@ -250,7 +250,7 @@ class _QuizScreenState extends State<QuizScreen> {
                             ]),
                           ),
                         ],
-                      ])),
+                      ]),
                     );
                   }),
                 ),
