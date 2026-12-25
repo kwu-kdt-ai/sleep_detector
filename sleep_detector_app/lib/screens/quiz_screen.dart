@@ -200,8 +200,17 @@ class _QuizScreenState extends State<QuizScreen> {
           // (12/25 사용자 요청) 제목 '음성 퀴즈' 대신 지금 단계 — 예: '2단계 · 휴식 권고'
           title: Text('${_stage.clamp(0, 3)}단계 · ${const ['정상', '주의', '휴식 권고', '긴급'][_stage.clamp(0, 3)]}'),
         ),
+        // (12/25 사용자 요청) 어떤 폰에서든 이 화면 비율 그대로 — 폭 390 기준으로 그린 화면을 폰 크기에 맞게 통째로 키우거나 줄임
+        //   (키 작은 폰이라 세로가 모자라면 세로 기준으로 줄임 → 글자 · 카드 · 마이크가 같은 비율로 같이 작아져서 넘치지 않음)
         body: SafeArea(
-          child: Padding(
+          child: LayoutBuilder(builder: (context, box) {
+            const designW = 390.0, minH = 720.0;
+            var k = box.maxWidth / designW;
+            if (box.maxHeight / k < minH) k = box.maxHeight / minH;
+            return FittedBox(
+              fit: BoxFit.contain,
+              alignment: Alignment.topCenter,
+              child: SizedBox(width: box.maxWidth / k, height: box.maxHeight / k, child: Padding(
             padding: const EdgeInsets.fromLTRB(AppSpace.l, 4, AppSpace.l, AppSpace.l),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -292,7 +301,9 @@ class _QuizScreenState extends State<QuizScreen> {
                 const SizedBox(height: 28), // (11/24) 아래 여백 — 칸을 조금 위로
               ],
             ),
-          ),
+          )),
+            );
+          }),
         ),
       ),
     );
