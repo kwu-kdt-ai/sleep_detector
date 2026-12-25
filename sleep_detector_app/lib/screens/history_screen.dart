@@ -1,14 +1,14 @@
 // ═══════════════════════════════════════════════════════════════
 // screens/history_screen.dart — 운행 기록 (내 경고 목록)
 // ═══════════════════════════════════════════════════════════════
-// 담당: D   |   우선: P2
+// 담당: 권덕윤   |   우선: P2
 //
 // [이 파일이 하는 일]
 //   - GET /events/my 목록 · 단계 필터 칩 · 상태 배지 (미확인 · 확인 · 조치완료 · 휴식완료)
 //   - 맨 위 요약(오늘 · 누적 · 1~3단계 건수, 단계 필터와 상관없이 전체 기준) + 날짜가 바뀔 때마다 구분 줄 (오늘 · 어제 · 11월 1일 (토))
 //
 // [연결]
-//   - 목록은 C 의 ApiService.fetchMyEvents() (GET /events/my) 로 받는다. 실패하면 '불러오지 못했어요 + 다시 시도'
+//   - 목록은 전지혜의 ApiService.fetchMyEvents() (GET /events/my) 로 받는다. 실패하면 '불러오지 못했어요 + 다시 시도'
 //
 // [쓰는 법]
 //   - main_screen 은 const HistoryScreen() 으로 부른다 (loadEvents 를 비우면 fetchMyEvents)
@@ -1027,7 +1027,7 @@ class _MonthDonut extends StatelessWidget {
   final DateTime? day; // 고른 날짜 (null = 그 달 전체)
   final List<SleepEvent> events;
   final int diff; // 지난달보다 몇 건 많은지 (음수면 적음, 날짜를 고르면 0)
-  final DateTime? month; // (11/18 팀장) 통계가 몇 월 것인지 위에 표시
+  final DateTime? month; // (11/18 박은비) 통계가 몇 월 것인지 위에 표시
   const _MonthDonut({required this.day, required this.events, required this.diff, this.month});
 
   @override

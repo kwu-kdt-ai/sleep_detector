@@ -1,7 +1,7 @@
 # ═══════════════════════════════════════════════════════════════
 # models/models.py — DB 테이블 2개 (users · sleep_events)
 # ═══════════════════════════════════════════════════════════════
-# 담당: 팀장   |   우선: P0
+# 담당: 박은비   |   우선: P0
 #
 # [이 파일이 하는 일]
 #   - User — role 값 user / admin
@@ -13,7 +13,7 @@
 # [주의]
 #   - 칸을 새로 추가하지 않는다. 새 정보는 report JSON 안에 넣는다 (파일 구조 3장)
 #     단 하나 예외: users 에 phone · vehicle_no (기사 연락용, 팀장 결정 10/29 — 관리자가 경고를 보고 바로 전화하려고)
-#   - 칸 이름은 schema/response.py 의 SleepEventResponse (D) 와 같다 — 바꾸면 앱 · 관리자 웹까지 바뀜
+#   - 칸 이름은 schema/response.py 의 SleepEventResponse (권덕윤) 와 같다 — 바꾸면 앱 · 관리자 웹까지 바뀜
 #   - 표는 서버가 시작할 때 자동으로 만든다 (main.py). 칸을 바꿨으면 MySQL 에서 표를 지우고 다시 시작
 #
 # 자세한 내용: 「파일 구조」 문서 · 「파이널 프로젝트 최종 기획안 10.13」
@@ -160,7 +160,7 @@ class User(Base):
         String(20),
         nullable=True,
     )
-    # (11/17 C) 회사 사번 — 앱 회원가입은 사번 확인부터 (employees 표에 있는 사번만 가입 가능, 한 사번 = 한 계정).
+    # (11/17 전지혜) 회사 사번 — 앱 회원가입은 사번 확인부터 (employees 표에 있는 사번만 가입 가능, 한 사번 = 한 계정).
     #   이미 만들어진 DB 에는 main.py 가 서버를 켤 때 이 칸을 자동으로 붙인다 (services/employee_service.ensure_schema)
     emp_no: Mapped[str | None] = mapped_column(
         String(20),
@@ -179,7 +179,7 @@ class User(Base):
 
 
 class Employee(Base):
-    """(11/17 C) 회사에 등록된 기사 사번 — 이 표에 있는 사번만 앱에 가입할 수 있다.
+    """(11/17 전지혜) 회사에 등록된 기사 사번 — 이 표에 있는 사번만 앱에 가입할 수 있다.
 
     관리자가 미리 넣어 둔다 (시연용 사번은 서버를 켤 때 표가 비어 있으면 자동으로 들어감).
     """

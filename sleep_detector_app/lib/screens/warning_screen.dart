@@ -1,17 +1,17 @@
 // ═══════════════════════════════════════════════════════════════
 // screens/warning_screen.dart — 경고 화면 (1·2·3단계) + 운전 중 음성 퀴즈
 // ═══════════════════════════════════════════════════════════════
-// 담당: C   |   우선: P0 (음성 · 퀴즈는 P1)
+// 담당: 전지혜   |   우선: P0 (음성 · 퀴즈는 P1)
 //
 // [이 파일이 하는 일]
 //   - 단계별 색 · 내 얼굴(카메라) · 큰 글씨 한 줄 (11/18 2단계 [규정 보기] · 1 · 3단계 [규정 듣기] 모두 뺌 → 규정은 휴식 화면 · 경고 기록 상세 · 규정 도우미)
-//   - 2단계 순서 (11/18 팀장): 🔔 + 'OOO님, 쉼터에서 쉬어 가세요' → 퀴즈 (필수, 버튼 꺼짐) → 통과하면 쉼터 한 줄 + [가까운 졸음쉼터 안내] · [정차했어요]
+//   - 2단계 순서 (11/18 박은비): 🔔 + 'OOO님, 쉼터에서 쉬어 가세요' → 퀴즈 (필수, 버튼 꺼짐) → 통과하면 쉼터 한 줄 + [가까운 졸음쉼터 안내] · [정차했어요]
 //   - 소리 순서: 🔔 알람 → 서버 한 문장 driverVoice ('OOO님, 쉼터에서 쉬어 가세요' / '… 지금 바로 정차하세요', 없으면 stage_texts.dart 고정 문구) (11/17)
-//   - 운전 중 음성 퀴즈 (부품 A): D 의 quiz_screen 을 띄우고, 돌려받은 단계로 색 갱신 (2번 실패면 한 단계 위 + 알람)
+//   - 운전 중 음성 퀴즈 (부품 A): 권덕윤의 quiz_screen 을 띄우고, 돌려받은 단계로 색 갱신 (2번 실패면 한 단계 위 + 알람)
 //   - 같은 단계에서 또 졸면 알람 · 음성 보고 없이 낼 퀴즈만 (silent, 기획안 6-6)
 //   - 3단계: 관리자 조치완료 전까지 10초마다 알람 + 'OOO님, 지금 바로 정차하세요' ('관리자에게 알렸어요' 는 화면 큰 글씨, 11/17)
-//     [깨어 있어요] 를 누르면 10초 반복을 멈추고 [쉼터 안내 | 정차했어요] 로 바뀜 (11/25 C) — 화면 잠금 · 감지는 조치완료까지 그대로
-//   - 졸음쉼터 안내 (B 의 rest_area_service): 자동으로 읽지 않음 (11/17) — 2단계 화면에 '📍 가까운 ○○ 졸음쉼터, ○○방향, 약 ○킬로미터' 한 줄
+//     [깨어 있어요] 를 누르면 10초 반복을 멈추고 [쉼터 안내 | 정차했어요] 로 바뀜 (11/25 전지혜) — 화면 잠금 · 감지는 조치완료까지 그대로
+//   - 졸음쉼터 안내 (장수연의 rest_area_service): 자동으로 읽지 않음 (11/17) — 2단계 화면에 '📍 가까운 ○○ 졸음쉼터, ○○방향, 약 ○킬로미터' 한 줄
 //     + [가까운 졸음쉼터 듣기] → 다시 읽고 지도 화면 (새 창 없음, 3단계는 길안내를 먼저 권하지 않음, 10초 반복은 짧게 그대로)
 //   - 2단계 [정차했어요] → 확인 창 (음성 · 1분 뒤 저절로 취소) → rest_screen → [운행 재개] 뒤 운행 화면으로 복귀
 //
@@ -54,7 +54,7 @@ const int confirmRestSec = 60;
 Future<bool> confirmRest(BuildContext context) async {
   var open = true;
   Timer? autoClose;
-  // (11/16 팀장) 휴식 시간은 서버 값(REST_WAIT_SEC)이라 앱에 '15분'을 박지 않음 — 시연 5초인데 15분이라고 말하던 것
+  // (11/16 박은비) 휴식 시간은 서버 값(REST_WAIT_SEC)이라 앱에 '15분'을 박지 않음 — 시연 5초인데 15분이라고 말하던 것
   VoiceService.speak('정차하셨나요? 휴식을 시작하면 쉬는 시간이 끝나야 운행을 다시 시작할 수 있어요');
   final yes = await showDialog<bool>(
     context: context,
@@ -110,7 +110,7 @@ Color stageTint(int stage) {
   return Color.alphaBlend(AppColors.stage(s).withValues(alpha: _stageTintAlpha[s]), AppColors.background);
 }
 
-/// 가까운 졸음쉼터 1곳 음성 문장 — "가까운 ○○ 졸음쉼터, ○○방향, 약 ○킬로미터" (B 의 rest_area_service 문장 그대로)
+/// 가까운 졸음쉼터 1곳 음성 문장 — "가까운 ○○ 졸음쉼터, ○○방향, 약 ○킬로미터" (장수연의 rest_area_service 문장 그대로)
 ///   경고 화면(2 · 3단계) · 운행 화면 휴게 띠(2시간 연속 운전)가 같이 쓴다. 위치를 모르거나 5초 안에 못 찾으면 null
 Future<String?> nearRestVoice(double? lat, double? lng) async => (await nearRestArea(lat, lng))?.voice;
 
@@ -125,15 +125,15 @@ Future<NearRestArea?> nearRestArea(double? lat, double? lng) async {
   }
 }
 
-/// (11/24 팀장) 2시간 연속 운전 안내 끝 문장 — "태인 졸음쉼터 약 14킬로미터에 있습니다." (쉼터를 못 찾으면 null)
+/// (11/24 박은비) 2시간 연속 운전 안내 끝 문장 — "태인 졸음쉼터 약 14킬로미터에 있습니다." (쉼터를 못 찾으면 null)
 String? restDueLine(NearRestArea? r) {
   if (r == null) return null;
   final km = r.bestKm < 1 ? '1킬로미터 안' : '약 ${r.bestKm.round()}킬로미터';
   return '${r.area.name} $km에 있습니다.';
 }
 
-/// [가까운 졸음쉼터 듣기] — 쉼터 문장을 다시 읽어 주고 B 의 지도 화면을 연다 (목록 · [길찾기] · 반대편 차로면 다른 쉼터)
-///   새 창(길안내를 시작할까요?)은 만들지 않음 — 운전 중에 버튼 여러 개짜리 창을 보고 누르지 않게 (11/11 팀장)
+/// [가까운 졸음쉼터 듣기] — 쉼터 문장을 다시 읽어 주고 장수연의 지도 화면을 연다 (목록 · [길찾기] · 반대편 차로면 다른 쉼터)
+///   새 창(길안내를 시작할까요?)은 만들지 않음 — 운전 중에 버튼 여러 개짜리 창을 보고 누르지 않게 (11/11 박은비)
 ///   (11/23 사용자 요청) 탭바의 쉼터 화면과 따로 — 운행용 큰 글씨 · 큰 버튼. 쉼터를 보는 동안은 졸음 감지를 쉰다 (pause)
 /// (11/24 사용자 요청) 쉼터 화면을 보는 중인지 — 이때 새 단계는 화면을 띄우지 않고 그 단계 안내 음성으로만
 final ValueNotifier<bool> shelterOpen = ValueNotifier<bool>(false);
@@ -214,7 +214,7 @@ class OnePageLayout extends StatelessWidget {
   final List<Widget> above; // 카메라 위 내용
   final Widget camera;
   final List<Widget> below; // 카메라 아래 내용 (자리가 모자라면 같이 줄어듦)
-  final List<Widget> fixedBottom; // 맨 아래 버튼 — 줄어들지 않고 원래 크기 그대로 (11/09 팀장)
+  final List<Widget> fixedBottom; // 맨 아래 버튼 — 줄어들지 않고 원래 크기 그대로 (11/09 박은비)
   final double aboveMax; // 위 내용이 쓸 수 있는 높이 비율
   final double belowMax; // 아래 내용이 쓸 수 있는 높이 비율
 
@@ -440,7 +440,7 @@ class _WarningScreenState extends State<WarningScreen> {
   Future<String?>? _nearRest; // 2 · 3단계 — 가까운 졸음쉼터 안내 문장 (알람이 울리는 동안 미리 찾아 둠, 못 찾으면 null)
   String? _restLine; // (11/17) 찾은 쉼터 문장 — 2단계 화면에 한 줄로
 
-  // (11/15 팀장) 3단계 [깨어 있어요] — 10초 안에 누르는지. 결과는 눌러도 · 안 눌러도 서버(관리자 웹)로
+  // (11/15 박은비) 3단계 [깨어 있어요] — 10초 안에 누르는지. 결과는 눌러도 · 안 눌러도 서버(관리자 웹)로
   static const int _wakeSec = 10;
   bool _wakeStarted = false;
   bool _wakePressed = false;
@@ -515,11 +515,11 @@ class _WarningScreenState extends State<WarningScreen> {
   // 3단계 10초 반복 시작 (이미 돌고 있으면 그대로) — 알람 + 고정 문구 (기획안 8-7)
   void _startRepeat() {
     if (_wakePressed) return; // (11/24 사용자 요청) [깨어 있어요] 를 누른 뒤에는 10초 반복을 다시 켜지 않음
-    _repeat ??= Timer.periodic(const Duration(seconds: 10), (_) async { // (11/25 팀장) 30초 → 10초
+    _repeat ??= Timer.periodic(const Duration(seconds: 10), (_) async { // (11/25 박은비) 30초 → 10초
       if (_wakePressed) return; // (11/24) 누른 뒤에는 울리지 않음
       await VoiceService.alarm();
       if (!mounted || _repeat == null || _wakePressed) return;
-      await VoiceService.speak('$_voiceName, 지금 바로 정차하세요'); // (11/17 팀장) 이름 + 할 일만 ('관리자에게 알렸어요' 는 화면에)
+      await VoiceService.speak('$_voiceName, 지금 바로 정차하세요'); // (11/17 박은비) 이름 + 할 일만 ('관리자에게 알렸어요' 는 화면에)
     });
   }
 
@@ -534,19 +534,19 @@ class _WarningScreenState extends State<WarningScreen> {
     if (!widget.silent) {
       await VoiceService.alarm(); // 시작음
       if (!mounted || _flowStopped) return;
-      // (11/16 팀장) 음성은 Agent 한 문장 하나만 — "○○ 기사님, 10분 새 2번 졸았어요. 가까운 쉼터에서 쉬어 가세요" (약 4초)
+      // (11/16 박은비) 음성은 Agent 한 문장 하나만 — "○○ 기사님, 10분 새 2번 졸았어요. 가까운 쉼터에서 쉬어 가세요" (약 4초)
       //   고정 문구 + 음성 보고를 둘 다 읽던 것을 바꿈 (너무 길었음). 서버 문장이 없으면 고정 문구 (stage_texts.dart)
       final agentVoice = widget.response.driverVoice;
       await VoiceService.speak(agentVoice.isNotEmpty ? agentVoice : StageTexts.voice(_stage));
       if (!mounted || _flowStopped) return;
-      // (11/17 팀장) 쉼터는 자동으로 읽지 않음 (음성이 너무 길었음) — 화면에 이름 · 거리를 띄우고, [가까운 졸음쉼터 안내] 를 누르면 읽어 줌
+      // (11/17 박은비) 쉼터는 자동으로 읽지 않음 (음성이 너무 길었음) — 화면에 이름 · 거리를 띄우고, [가까운 졸음쉼터 안내] 를 누르면 읽어 줌
       if (_stage >= 2) _findNearRest();
     } else {
       // 화면이 만들어지는 중에는 퀴즈 화면을 띄울 수 없어서 잠깐 기다린다
       await Future.delayed(const Duration(milliseconds: 300));
       if (!mounted || _flowStopped) return;
     }
-    // 운전 중 음성 퀴즈 (D님 QuizScreen) — 서버가 2단계에 들어갈 때마다 보냄 (11/18 2분 간격 뺌)
+    // 운전 중 음성 퀴즈 (권덕윤 님 QuizScreen) — 서버가 2단계에 들어갈 때마다 보냄 (11/18 2분 간격 뺌)
     final quiz = widget.response.voiceQuiz;
     if (quiz != null) {
       final before = _stage;
@@ -579,7 +579,7 @@ class _WarningScreenState extends State<WarningScreen> {
     if (_stage == 3) _startRepeat();
   }
 
-  // (11/15 팀장) 3단계: 알림음 → 한 문장 → 누를 때까지 알림음 반복 (10초). 결과는 관리자 웹으로
+  // (11/15 박은비) 3단계: 알림음 → 한 문장 → 누를 때까지 알림음 반복 (10초). 결과는 관리자 웹으로
   Future<void> _stage3Flow() async {
     if (_wakeStarted) return;
     setState(() {
@@ -634,7 +634,7 @@ class _WarningScreenState extends State<WarningScreen> {
     widget.pauseDetect?.value = false;
     await VoiceService.stop();
     if (!mounted) return;
-    VoiceService.speak('확인했어요. 관리자가 확인하면 정상 화면으로 돌아가요'); // (11/17 팀장) 버튼 글씨와 같은 말
+    VoiceService.speak('확인했어요. 관리자가 확인하면 정상 화면으로 돌아가요'); // (11/17 박은비) 버튼 글씨와 같은 말
   }
 
   // 2 · 3단계 — 가장 빨리 갈 수 있는 졸음쉼터 1곳 문장 미리 찾기 (알람이 울리는 동안)
@@ -646,23 +646,23 @@ class _WarningScreenState extends State<WarningScreen> {
     });
   }
 
-  // [가까운 졸음쉼터 듣기] — 다시 읽어 주고 B 의 지도 화면 (목록 · [길찾기] · 다른 쉼터). 도착하면 [정차했어요]
+  // [가까운 졸음쉼터 듣기] — 다시 읽어 주고 장수연의 지도 화면 (목록 · [길찾기] · 다른 쉼터). 도착하면 [정차했어요]
   void _listenRest() {
     _findNearRest();
     listenRestMap(context, _nearRest!, pause: _stage >= 3 ? null : widget.pauseDetect); // (11/24 사용자 요청) 3단계는 쉼터를 봐도 감지 계속
   }
 
   // 단계별 큰 글씨 — 운행 화면 · 홈 화면 · 음성과 같은 문구 (stage_texts.dart, 11/11)
-  // (11/16 팀장) 말풍선 = 음성과 같은 Agent 문장 (이름만 빼고 문장마다 줄바꿈)
+  // (11/16 박은비) 말풍선 = 음성과 같은 Agent 문장 (이름만 빼고 문장마다 줄바꿈)
   //   "김기사님, 10분 새 2번 졸았어요. 가까운 쉼터에서 쉬어 가세요" → "10분 새 2번 졸았어요.(줄바꿈)가까운 쉼터에서 쉬어 가세요"
   //   서버 문장이 없거나, 화면을 연 뒤 단계가 바뀌었으면(관리자 해제 등) 고정 문구 (stage_texts.dart)
-  // (11/17 팀장) 음성에서 부르는 이름 — 서버 문장 앞의 'OOO님' 을 그대로 씀 (없으면 '기사님')
+  // (11/17 박은비) 음성에서 부르는 이름 — 서버 문장 앞의 'OOO님' 을 그대로 씀 (없으면 '기사님')
   String get _voiceName =>
       RegExp(r'^([^,.]{1,20}님),').firstMatch(widget.response.driverVoice.trim())?.group(1) ?? '기사님';
 
   String get _headline {
     final v = widget.response.driverVoice.trim();
-    // (11/17 팀장) 3단계는 고정 문구 '관리자에게 알렸어요 / 지금 바로 정차하세요' (관리자 알림은 음성 대신 화면으로)
+    // (11/17 박은비) 3단계는 고정 문구 '관리자에게 알렸어요 / 지금 바로 정차하세요' (관리자 알림은 음성 대신 화면으로)
     if (v.isEmpty || _stage != widget.response.stage || _stage < 2 || _stage >= 3) return StageTexts.headline(_stage);
     return v
         .replaceFirst(RegExp(r'^[^,.]{1,20}님,\s*'), '')
@@ -698,7 +698,7 @@ class _WarningScreenState extends State<WarningScreen> {
     );
   }
 
-  // [정차했어요] → D님 RestScreen 으로 갔다가, 닫히면 돌려받은 단계로 색 바꾸기
+  // [정차했어요] → 권덕윤 님 RestScreen 으로 갔다가, 닫히면 돌려받은 단계로 색 바꾸기
   Future<void> _goRest() async {
     // RestScreen 은 닫힐 때 서버 응답(Map: stage · status · message)을 돌려줘요.
     // 휴식 시작에 실패해서 닫히면 null 이 와요.
@@ -734,7 +734,7 @@ class _WarningScreenState extends State<WarningScreen> {
     });
   }
 
-  // (11/15 팀장) 단계별 제목 — 기사님이 느끼는 상태로 (11/19 화면 위 제목은 뺌 · 되돌릴 때 참고)
+  // (11/15 박은비) 단계별 제목 — 기사님이 느끼는 상태로 (11/19 화면 위 제목은 뺌 · 되돌릴 때 참고)
   // ignore: unused_element
   String get _title => switch (_stage) {
         2 => '쉬어 가세요',

@@ -1,7 +1,7 @@
 # ═══════════════════════════════════════════════════════════════
 # schema/request.py — 앱이 보내는 JSON 모양 (Pydantic)
 # ═══════════════════════════════════════════════════════════════
-# 담당: D   |   우선: P0
+# 담당: 권덕윤   |   우선: P0
 #
 # [이 파일이 하는 일]
 #   - 로그인 · 회원가입 · 채팅 · StatusUpdate (StatusUpdate 는 졸음용 상태)
@@ -12,7 +12,7 @@
 # [주의]
 #   - /detect 는 사진 업로드라 JSON 이 아니라 Form 으로 받음 (detect.py)
 #
-# [연결 약속 — D 가 정한 것. user.py · chat.py 가 이 이름으로 부르는지 확인]
+# [연결 약속 — 권덕윤이 정한 것. user.py · chat.py 가 이 이름으로 부르는지 확인]
 #   - SignupRequest(email · password · name · phone? · vehicle_no? · privacy_agreed?) · LoginRequest(email · password) · GoogleLoginRequest(email · name · firebase_uid) · ChatRequest(message · history)
 #
 # 자세한 내용: 「파일 구조」 문서 · 「파이널 프로젝트 최종 기획안 10.13」
@@ -50,7 +50,7 @@ class SignupRequest(BaseModel):
     phone         : Optional[str]  = Field(None, max_length=30, description="전화번호 (예: 010-1234-5678). 하이픈 형식으로 정리해 저장")
     vehicle_no    : Optional[str]  = Field(None, max_length=30, description="차량번호 (예: 12가 3456). 형식을 맞춰 저장")
     privacy_agreed: Optional[bool] = Field(None, description="개인정보 수집 · 이용 동의. false 로 보내면 가입 거절 (DB 에는 저장하지 않음)")
-    # (11/17 C) 앱 회원가입은 사번 확인 → 전화번호 인증 뒤 가입. emp_no 를 보내면 phone_token(전화 인증 표)도 꼭 있어야 함.
+    # (11/17 전지혜) 앱 회원가입은 사번 확인 → 전화번호 인증 뒤 가입. emp_no 를 보내면 phone_token(전화 인증 표)도 꼭 있어야 함.
     #   스크립트 · 관리자 웹처럼 emp_no 없이 가입하는 곳은 예전 그대로
     emp_no        : Optional[str]  = Field(None, max_length=20, description="사번 (employees 표에 있는 것만)")
     phone_token   : Optional[str]  = Field(None, max_length=64, description="POST /users/phone/verify 가 준 전화 인증 표")
@@ -76,13 +76,13 @@ class SignupRequest(BaseModel):
 
 
 class EmployeeCheckRequest(BaseModel):
-    """(11/17 C) POST /users/employee/check — 회원가입 첫 단계 사번 확인"""
+    """(11/17 전지혜) POST /users/employee/check — 회원가입 첫 단계 사번 확인"""
     emp_no: str           = Field(..., min_length=1, max_length=20, description="사번")
     name  : Optional[str] = Field(None, max_length=50, description="이름 (명단에 이름이 있으면 같아야 함)")
 
 
 class PhoneSendRequest(BaseModel):
-    """(11/17 C) POST /users/phone/send — 인증번호 받기 (시연용: 문자 대신 응답으로 번호를 줌)"""
+    """(11/17 전지혜) POST /users/phone/send — 인증번호 받기 (시연용: 문자 대신 응답으로 번호를 줌)"""
     phone: str = Field(..., max_length=30)
 
     @field_validator("phone")
@@ -91,7 +91,7 @@ class PhoneSendRequest(BaseModel):
 
 
 class PhoneVerifyRequest(BaseModel):
-    """(11/17 C) POST /users/phone/verify — 인증번호 확인"""
+    """(11/17 전지혜) POST /users/phone/verify — 인증번호 확인"""
     phone: str = Field(..., max_length=30)
     code : str = Field(..., min_length=4, max_length=10)
 
@@ -101,18 +101,18 @@ class PhoneVerifyRequest(BaseModel):
 
 
 class EmailSendRequest(BaseModel):
-    """(11/17 C) POST /users/email/send — 이메일 인증번호 받기 (시연용: 메일 대신 응답으로 번호를 줌)"""
+    """(11/17 전지혜) POST /users/email/send — 이메일 인증번호 받기 (시연용: 메일 대신 응답으로 번호를 줌)"""
     email: EmailStr
 
 
 class EmailVerifyRequest(BaseModel):
-    """(11/17 C) POST /users/email/verify — 이메일 인증번호 확인"""
+    """(11/17 전지혜) POST /users/email/verify — 이메일 인증번호 확인"""
     email: EmailStr
     code : str = Field(..., min_length=4, max_length=10)
 
 
 class FindEmailRequest(BaseModel):
-    """(11/18 C) POST /users/find-email — 전화번호 인증 뒤 가입한 이메일 찾기"""
+    """(11/18 전지혜) POST /users/find-email — 전화번호 인증 뒤 가입한 이메일 찾기"""
     phone      : str = Field(..., max_length=30)
     phone_token: str = Field(..., max_length=64)
 
@@ -122,7 +122,7 @@ class FindEmailRequest(BaseModel):
 
 
 class PasswordResetRequest(BaseModel):
-    """(11/18 C) POST /users/password/reset — 이메일 인증 뒤 새 비밀번호로 바꾸기 (로그인 안 한 상태)"""
+    """(11/18 전지혜) POST /users/password/reset — 이메일 인증 뒤 새 비밀번호로 바꾸기 (로그인 안 한 상태)"""
     email       : EmailStr
     email_token : str = Field(..., max_length=64)
     new_password: str
@@ -203,7 +203,7 @@ class ProfileUpdate(BaseModel):
     name      : Optional[str] = Field(None, max_length=50, description="이름 (관리자 설정 화면). 안 보내면 그대로, 빈 글자는 거절")
     phone     : Optional[str] = Field(None, max_length=30, description="전화번호 (예: 010-1234-5678). ''면 지움, 안 보내면 그대로")
     vehicle_no: Optional[str] = Field(None, max_length=30, description="차량번호 (예: 12가 3456). ''면 지움, 안 보내면 그대로")
-    # (11/25 팀장) 구글로 처음 들어온 기사의 사번 — 회사 명단에 있고 아직 안 쓰인 사번만, 한 번 넣으면 못 바꿈 (사번으로 가입한 계정은 이미 있음)
+    # (11/25 박은비) 구글로 처음 들어온 기사의 사번 — 회사 명단에 있고 아직 안 쓰인 사번만, 한 번 넣으면 못 바꿈 (사번으로 가입한 계정은 이미 있음)
     emp_no    : Optional[str] = Field(None, max_length=20, description="사번 (사번이 아직 없는 계정만 한 번). 안 보내면 그대로")
 
     @field_validator("name")

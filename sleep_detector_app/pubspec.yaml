@@ -50,7 +50,7 @@ dependencies:
   wakelock_plus: ^1.8.1     # 운행 중 화면 꺼짐 방지
   flutter_tts: ^4.2.5       # 음성 경고 · 기사 음성 보고 · 음성 퀴즈 질문 (voice_service)
   speech_to_text: ^7.5.0    # 운전 중 음성 퀴즈 답 듣기 (voice_service)
-  google_mlkit_face_detection: ^0.15.1   # 폰 안에서 눈 뜸 확률 (eye_monitor, A) — Android minSdk 21 이상
+  google_mlkit_face_detection: ^0.15.1   # 폰 안에서 눈 뜸 확률 (eye_monitor, 김세호) — Android minSdk 21 이상
   image: ^4.12.0                        # 졸음 의심 순간 프레임 → jpg 변환 (camera_image_utils)
   url_launcher: ^6.3.3      # 졸음쉼터 [길찾기] → 카카오맵 앱 · 폰 브라우저 (map_screen)
   audioplayers: ^6.8.1
@@ -69,7 +69,7 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   flutter_launcher_icons: ^0.14.1  # 앱 아이콘 만들기 (dart run flutter_launcher_icons)
 
-# 앱 아이콘 — (11/25 팀장) 단계 표정 4개 (초록 · 노랑 · 주황 · 빨강). 바꾸면 dart run flutter_launcher_icons 다시 실행
+# 앱 아이콘 — (11/25 박은비) 단계 표정 4개 (초록 · 노랑 · 주황 · 빨강). 바꾸면 dart run flutter_launcher_icons 다시 실행
 flutter_launcher_icons:
   android: true
   ios: true
@@ -94,7 +94,7 @@ flutter:
     - assets/rest_areas.json   # 졸음쉼터 (rest_area_service · map_screen, notebooks/rest_areas_json.py 로 만듦)
     - assets/sounds/alarm.wav  # 경고음 (voice_service.alarm, 코드로 직접 만든 소리)
 
-  # (11/17 C) 앱 글꼴 Pretendard — 애플 글꼴(SF Pro · Apple SD Gothic Neo) 느낌의 무료 글꼴 (SIL OFL, assets/fonts/Pretendard-LICENSE.txt)
+  # (11/17 전지혜) 앱 글꼴 Pretendard — 애플 글꼴(SF Pro · Apple SD Gothic Neo) 느낌의 무료 글꼴 (SIL OFL, assets/fonts/Pretendard-LICENSE.txt)
   #   theme.dart 의 fontFamily: 'Pretendard' 로 앱 전체에 씀
   fonts:
     # (11/24 사용자 요청) 새 앱 글꼴 — 스포카 한 산스 Neo (SIL OFL, assets/fonts/SpoqaHanSansNeo-LICENSE.txt)

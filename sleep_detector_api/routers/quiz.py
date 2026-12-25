@@ -1,13 +1,13 @@
 # ═══════════════════════════════════════════════════════════════
 # routers/quiz.py — 운전 중 음성 퀴즈 채점 API
 # ═══════════════════════════════════════════════════════════════
-# 담당: 팀장   |   우선: P1
+# 담당: 박은비   |   우선: P1
 #
 # [이 파일이 하는 일]
 #   - POST /quiz/answer — VoiceQuizAnswer 를 받아 voice_quiz_service 로 채점
 #   -   정답 → 단계 그대로  /  1번 실패 → 응답에 next_quiz (같은 유형 새 문제)
 #   -   2번 실패 → 단계 +1 (최대 3) · 관리자 알림 · reason = no_response 경고 1줄 저장
-#   - POST /quiz/no-response-photo — (11/26 팀장) 2번째 퀴즈가 끝난 순간 앱이 찍은 사진을 그 no_response 경고에 붙임
+#   - POST /quiz/no-response-photo — (11/26 박은비) 2번째 퀴즈가 끝난 순간 앱이 찍은 사진을 그 no_response 경고에 붙임
 #       (11/26 시연 폰에서 2번 확인 — 새 사진 저장 · 관리자 웹 '2번째 퀴즈가 끝난 뒤 사진')
 #   - 채점 결과는 그 경고의 report.driving_quiz 에 덧붙임
 #   - 응답: success · passed · next_quiz · stage_up · stage · status · message (기획안 9-6) · no_response_event_id (2번 실패일 때만)
@@ -20,9 +20,9 @@
 # ═══════════════════════════════════════════════════════════════
 
 # [연결 약속 — 다른 사람 파일의 이름]
-#   - voice_quiz_service (B): get_quiz(quiz_id) → 문제 정보(정답 빼고, user_id · type · attempt · event_id) / 없으면 None
+#   - voice_quiz_service (장수연): get_quiz(quiz_id) → 문제 정보(정답 빼고, user_id · type · attempt · event_id) / 없으면 None
 #                             check_answer(quiz_id, answer_text) → passed (없으면 KeyError) · make_quiz(user_id, qtype, event_id)
-#   - sleep_state (A): get_stage · set_stage(올리기만)
+#   - sleep_state (김세호): get_stage · set_stage(올리기만)
 #   - 실패 횟수는 퀴즈의 attempt(1 · 2번째)로 센다 — 경고마다 새로 시작 (지난 경고의 실패가 이어지지 않게)
 
 import json
@@ -99,12 +99,12 @@ def quiz_answer_handler(
         new_stage = int(sleep_state.set_stage(user.id, stage + 1))
         stage_up, stage = new_stage > stage, new_stage
         message = MSG_NO_RESPONSE
-        # (11/26 팀장) 사진은 2번째 퀴즈가 끝난 순간 앱이 찍어 /quiz/no-response-photo 로 따로 보냄 (3단계 응답이 늦지 않게)
-        #   그 사진이 오기 전 · 못 왔을 때는 아래처럼 (11/23 팀장) 퀴즈를 내게 만든 2단계 경고의 사진 — 같은 파일을 가리키기만
+        # (11/26 박은비) 사진은 2번째 퀴즈가 끝난 순간 앱이 찍어 /quiz/no-response-photo 로 따로 보냄 (3단계 응답이 늦지 않게)
+        #   그 사진이 오기 전 · 못 왔을 때는 아래처럼 (11/23 박은비) 퀴즈를 내게 만든 2단계 경고의 사진 — 같은 파일을 가리키기만
         #   30일 자동 삭제(photo_cleanup)는 파일이 이미 없어도 photo_path 만 비우므로 두 경고가 같은 파일을 써도 괜찮음
         src = session.get(SleepEvent, event_id) if event_id else None
         src_photo = src.photo_path if src is not None and src.user_id == user.id else None
-        if not src_photo:   # (11/25 팀장) 그 경고에 사진이 없으면 같은 기사의 최근 15분 안 경고 사진 (관리자 웹에 늘 사진)
+        if not src_photo:   # (11/25 박은비) 그 경고에 사진이 없으면 같은 기사의 최근 15분 안 경고 사진 (관리자 웹에 늘 사진)
             src_photo = session.scalar(
                 select(SleepEvent.photo_path)
                 .where(SleepEvent.user_id == user.id, SleepEvent.photo_path.is_not(None),
@@ -133,7 +133,7 @@ async def no_response_photo_handler(
     session: Session = Depends(get_session),
     user: User = Depends(get_current_user),
 ):
-    """(11/26 팀장) 2번째 퀴즈가 끝난 순간의 사진 1장 → 그 '퀴즈 응답 없음' 경고의 사진으로 바꾼다 (경고마다 한 번만, 본인 것만)."""
+    """(11/26 박은비) 2번째 퀴즈가 끝난 순간의 사진 1장 → 그 '퀴즈 응답 없음' 경고의 사진으로 바꾼다 (경고마다 한 번만, 본인 것만)."""
     from routers.detect import _save_upload   # 사진 확인 · 저장은 /detect 와 같은 코드
     event = session.get(SleepEvent, event_id)
     if event is None or event.user_id != user.id or event.reason != "no_response":

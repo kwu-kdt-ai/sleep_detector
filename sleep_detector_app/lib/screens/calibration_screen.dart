@@ -1,7 +1,7 @@
 // ═══════════════════════════════════════════════════════════════
 // screens/calibration_screen.dart — 개인 기준 측정 (출발 전 정면 5초)
 // ═══════════════════════════════════════════════════════════════
-// 담당: D   |   우선: P1
+// 담당: 권덕윤   |   우선: P1
 //
 // [이 파일이 하는 일]
 //   - '정면을 보고 눈을 편하게 뜨세요' 🔊
@@ -13,7 +13,7 @@
 //   - 영상 스트림 대신 사진을 찍어 쓰므로 변환 코드가 필요 없음
 //   - 찍은 사진은 계산이 끝나면 폰에서도 지운다 (얼굴 사진이라 남기지 않는다. 서버도 계산 뒤 지움)
 //
-// [쓰는 법 — 약속 (D 가 정함. 받는 쪽이 여기에 맞춘다)]
+// [쓰는 법 — 약속 (권덕윤이 정함. 받는 쪽이 여기에 맞춘다)]
 //   - final threshold = await Navigator.push<double>(context, MaterialPageRoute(builder: (_) => const CalibrationScreen()));
 //   - threshold 가 double 이면: 그 값이 이 기사의 '눈 감김 기준' (0.2 ~ 0.4). 측정에 실패하거나 [기본 기준으로 시작] 을 눌러도
 //     기본값(AppConfig.eyeClosedProb)을 돌려주므로 받는 쪽은 항상 값을 받는다 → eyeMonitor.threshold = threshold; 한 줄로 적용
@@ -25,7 +25,7 @@
 //   - 팀장의 VoiceService.speak()  (11/02 — 안내가 소리로 나온다)
 //
 // [연결 대기]
-//   - 홈의 [운행 시작] → 이 화면 → 운행 화면 (C 의 DriveScreen 이 생기면 home_screen 에서 이어 붙인다)
+//   - 홈의 [운행 시작] → 이 화면 → 운행 화면 (전지혜의 DriveScreen 이 생기면 home_screen 에서 이어 붙인다)
 //   - 생성자의 capture · calibrateApp · sendServer · speak · photoCount · interval · finishDelay 는
 //     테스트 · 미리보기에서 바꿔 끼우는 입구다 (비우면 전면 카메라 · EyeMonitor · ApiService)
 //
@@ -53,10 +53,10 @@ class CalibrationScreen extends StatefulWidget {
   /// 사진 1장 찍고 파일 경로를 돌려준다. 비우면 전면 카메라로 찍는다 (이때만 카메라를 열고 미리보기를 보여 준다).
   final Future<String> Function()? capture;
 
-  /// 사진 경로들 → 앱 기준(눈 감김 기준). 비우면 A 의 EyeMonitor.calibrate.
+  /// 사진 경로들 → 앱 기준(눈 감김 기준). 비우면 김세호의 EyeMonitor.calibrate.
   final Future<double> Function(List<String> paths)? calibrateApp;
 
-  /// 사진 1장을 서버로 보낸다 (서버가 5장을 모아 서버 기준 EAR 을 계산). 비우면 C 의 ApiService.sendCalibration.
+  /// 사진 1장을 서버로 보낸다 (서버가 5장을 모아 서버 기준 EAR 을 계산). 비우면 전지혜의 ApiService.sendCalibration.
   final Future<void> Function(String path)? sendServer;
 
   /// 안내 문구 읽기 (TTS)
@@ -99,7 +99,7 @@ class _CalibrationScreenState extends State<CalibrationScreen> {
   String _error = '';
   String _result = '';
   String _note = '';
-  // 출발 전 측정은 필수 (11/11 팀장) — 얼굴을 못 찾으면 한 번 더 측정을 권하고, 두 번 실패하면 기본 설정으로
+  // 출발 전 측정은 필수 (11/11 박은비) — 얼굴을 못 찾으면 한 번 더 측정을 권하고, 두 번 실패하면 기본 설정으로
   static const int _maxTries = 2;
   int _failures = 0;
   String _retryMessage = ''; // 다시 측정을 권하는 안내 (비어 있으면 처음 측정)
@@ -186,7 +186,7 @@ class _CalibrationScreenState extends State<CalibrationScreen> {
     });
     _say('정면을 보고 눈을 편하게 뜨세요');
 
-    // (11/28 팀장) 찍는 즉시 보내기 — 예전엔 5장을 다 찍은 뒤에야 서버로 1장씩 보내고 폰 분석을 시작해서
+    // (11/28 박은비) 찍는 즉시 보내기 — 예전엔 5장을 다 찍은 뒤에야 서버로 1장씩 보내고 폰 분석을 시작해서
     //   Railway 에서는 5/5 뒤 [운행 시작] 이 한참 늦게 떴음 → 1장 찍을 때마다 서버 전송 · 폰 분석을 바로 시작 (순서는 그대로 1장씩)
     final paths = <String>[];
     final send = widget.sendServer ?? _defaultSendServer;
@@ -240,7 +240,7 @@ class _CalibrationScreenState extends State<CalibrationScreen> {
     } finally {
       await monitor?.close();
     }
-    // (11/28 팀장) 서버 전송은 기다리지 않음 — 서버는 5장이 모이면 기준을 스스로 저장하고 운행 시작과 순서가 엮여 있지 않음
+    // (11/28 박은비) 서버 전송은 기다리지 않음 — 서버는 5장이 모이면 기준을 스스로 저장하고 운행 시작과 순서가 엮여 있지 않음
     //   (Railway 왕복 + 서버 계산 때문에 5/5 뒤가 길었음). 얼굴 사진은 서버로 다 보낸 뒤에 지운다
     serverChain.whenComplete(() => _deleteFiles(paths));
     if (!mounted) return;
@@ -320,7 +320,7 @@ class _CalibrationScreenState extends State<CalibrationScreen> {
                   camRatio: 0.57, // 운행 화면과 같은 카메라 크기 (0.53 → 0.57)
                   actionsHeight: 76,
                   camera: _Preview(controller: _controller, fill: true),
-                  // (11/18 팀장) 거치대 안내가 안 보였음 → 카메라 위쪽에 겹쳐서 늘 보이게 (측정 전)
+                  // (11/18 박은비) 거치대 안내가 안 보였음 → 카메라 위쪽에 겹쳐서 늘 보이게 (측정 전)
                   cameraOverlay: const Center(child: _MountTip()), // (11/23 사용자 요청) 측정 끝난 뒤에도 같은 안내
                   message: _message(),
                   actions: _actions(),
@@ -416,7 +416,7 @@ class _CalibrationScreenState extends State<CalibrationScreen> {
                 style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.rest, height: 1.4)),
             const SizedBox(height: 12),
           ] else ...[
-            // 처음 측정 때만 안내 — 다시 측정할 때는 위 '얼굴이 잘 보이지 않았어요' 문구만 (11/12 팀장)
+            // 처음 측정 때만 안내 — 다시 측정할 때는 위 '얼굴이 잘 보이지 않았어요' 문구만 (11/12 박은비)
             const Text('화면을 정면으로 바라봐 주세요', textAlign: TextAlign.center, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
 
           ],

@@ -1,7 +1,7 @@
 # ═══════════════════════════════════════════════════════════════
 # tools/kpi3_scenarios.py — KPI ③ 단계 전환 정확도 (시나리오 12개 자동 시험)
 # ═══════════════════════════════════════════════════════════════
-# 담당: 팀장   |   우선: P0 (KPI ③)   |   서버 코드가 아니라 PC 에서 돌리는 시험 도구
+# 담당: 박은비   |   우선: P0 (KPI ③)   |   서버 코드가 아니라 PC 에서 돌리는 시험 도구
 #
 # [하는 일]
 #   - 기획안 KPI ③ 의 시나리오 12개를 진짜 서버 코드(라우터 · sleep_state · drive_timer · agent 규칙)로 돌려
@@ -189,7 +189,7 @@ def s8():
 
 def s9():
     h, _ = new_driver()
-    r = doze(h, name="noface.png")                      # 사진에서 얼굴을 못 찾음 → 취소 (손 가리기 · 폰 돌아감, 11/04 A · 팀장)
+    r = doze(h, name="noface.png")                      # 사진에서 얼굴을 못 찾음 → 취소 (손 가리기 · 폰 돌아감, 11/04 김세호 · 박은비)
     return f"{'확정' if r['is_sleep'] else '취소'} · {r['method']} · {r['stage']}단계"
 
 
@@ -265,7 +265,7 @@ def bonus_rest_detect():
 
 
 def bonus_restore():
-    """서버를 다시 켜도 3 · 2단계는 DB 경고로 되살아남, 휴식을 마친 2단계는 안 되살아남 (11/04 D)"""
+    """서버를 다시 켜도 3 · 2단계는 DB 경고로 되살아남, 휴식을 마친 2단계는 안 되살아남 (11/04 권덕윤)"""
     def restart(uid):                     # 이 기사의 메모리만 비우고, 서버를 켤 때처럼 DB 로 되살림
         sleep_state._states.pop(uid, None)
         with TestSession() as s:
@@ -292,7 +292,7 @@ def bonus_restore():
 
 
 def bonus_drive_end():
-    """[운행 종료] → 홈 배너는 안 뜨고, 다시 시작해도 연속 운전 시간은 그대로 (휴게 알림을 피할 수 없게, 11/04 D)"""
+    """[운행 종료] → 홈 배너는 안 뜨고, 다시 시작해도 연속 운전 시간은 그대로 (휴게 알림을 피할 수 없게, 11/04 권덕윤)"""
     h, uid = new_driver()
     drive_timer._drives[uid]["start"] -= 100 * 60
     client.post("/drive/end", headers=h)
@@ -301,7 +301,7 @@ def bonus_drive_end():
 
 
 def bonus_reset_race():
-    """(11/16 팀장) 경고는 규칙 단계로 바로 답하고, AI 는 뒤에서 기록만 채움 — Agent 가 +1 올리려 해도 단계 그대로"""
+    """(11/16 박은비) 경고는 규칙 단계로 바로 답하고, AI 는 뒤에서 기록만 채움 — Agent 가 +1 올리려 해도 단계 그대로"""
     h, uid = new_driver()
     doze(h)                             # 첫 졸음 = 1단계 (AI 를 부르지 않음)
     real = agent_service.generate_response
@@ -326,7 +326,7 @@ def bonus_reset_race():
 
 
 def bonus_stage2_still_asleep():
-    """(11/16 팀장) 휴식 뒤 1단계 → 졸음 2단계 → 2단계 경고 뒤에도 계속 감음(사진 없이 다시 보냄) → 퀴즈 없이 3단계 · 음성은 '이름 + 지금 바로 정차' (11/17)"""
+    """(11/16 박은비) 휴식 뒤 1단계 → 졸음 2단계 → 2단계 경고 뒤에도 계속 감음(사진 없이 다시 보냄) → 퀴즈 없이 3단계 · 음성은 '이름 + 지금 바로 정차' (11/17)"""
     h, uid = new_driver()
     doze(h); doze(h)                                    # 2단계
     client.post("/drive/rest", headers=h)
@@ -339,7 +339,7 @@ def bonus_stage2_still_asleep():
 
 
 def bonus_quiz_every_stage2():
-    """(11/18 팀장) 2분 간격 뺌 — 2단계에 들어갈 때마다 퀴즈 (휴식 뒤 곧바로 다시 2단계여도 퀴즈가 나옴)"""
+    """(11/18 박은비) 2분 간격 뺌 — 2단계에 들어갈 때마다 퀴즈 (휴식 뒤 곧바로 다시 2단계여도 퀴즈가 나옴)"""
     h, uid = new_driver()
     doze(h)
     q1 = doze(h)                                        # 2단계 첫 진입
@@ -351,7 +351,7 @@ def bonus_quiz_every_stage2():
 
 
 def bonus_stage1_no_ai():
-    """(11/16 팀장) 1단계(첫 졸음)는 LLM · Agent 를 부르지 않고 기록만 — Agent 가 올리려 해도 1단계. 두 번째 졸음부터 AI"""
+    """(11/16 박은비) 1단계(첫 졸음)는 LLM · Agent 를 부르지 않고 기록만 — Agent 가 올리려 해도 1단계. 두 번째 졸음부터 AI"""
     h, uid = new_driver()
     real_llm, real_agent = llm_service.interpret_situation, agent_service.generate_response
     calls = {"llm": 0, "agent": 0}
@@ -380,7 +380,7 @@ def bonus_stage1_no_ai():
 
 
 def bonus_error():
-    """서버 판정 오류면 사진이 있어도 앱 판단대로 확정 (얼굴 없음 취소와 구분, 11/04 A)"""
+    """서버 판정 오류면 사진이 있어도 앱 판단대로 확정 (얼굴 없음 취소와 구분, 11/04 김세호)"""
     h, _ = new_driver()
     real_flag, real_fn = face_service.USE_REAL_AI, face_service._real
 

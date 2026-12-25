@@ -1,7 +1,7 @@
 // ═══════════════════════════════════════════════════════════════
 // screens/map_screen.dart — 가까운 졸음쉼터 지도
 // ═══════════════════════════════════════════════════════════════
-// 담당: B   |   우선: P2
+// 담당: 장수연   |   우선: P2
 //
 // [이 파일이 하는 일]
 //   - 공공데이터 '전국 졸음쉼터 표준데이터' (assets/rest_areas.json) 에서 내 위치와 가까운 5곳
@@ -200,7 +200,7 @@ class _MapScreenState extends State<MapScreen> {
   // ── 화면 (11/18 사용자 요청 · 애플 스타일) ───────────────────────────────
   //   제목 '가까운 쉼터' · 아래 시트: [거리순 | 시간순] 탭 → 한 줄 설명 → 쉼터 목록 (모두 같은 좌우 여백 20)
   //   쉼터 한 줄: 순번 · 이름 · '거리 9.3km · 12분' · 오른쪽 [길찾기] (연한 남색 알약)
-  //   시간 = B 의 도로 거리 로직 (서버 /rest-areas/road-distance → 카카오모빌리티). 못 구하면 거리만
+  //   시간 = 장수연의 도로 거리 로직 (서버 /rest-areas/road-distance → 카카오모빌리티). 못 구하면 거리만
   static const Color _bg = Color(0xFFF9F5F1); // (11/24 사용자 요청) 가까운 쉼터는 처음 크림색으로 되돌림
   static const double _side = 16; // (11/23) 제목 · 지도 · 목록 공통 시작선
   int _sort = 0; // 0 거리순 · 1 시간순
@@ -269,7 +269,7 @@ class _MapScreenState extends State<MapScreen> {
                       right: 0,
                       top: 0,
                       bottom: (_sheetOpen ? _openH : _closedH) - 30,
-                      // (11/18 팀장) 지도도 둥근 모서리 · 화면 양옆 여백 (카드와 같은 둥글기)
+                      // (11/18 박은비) 지도도 둥근 모서리 · 화면 양옆 여백 (카드와 같은 둥글기)
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
                         child: ClipRRect(
@@ -396,7 +396,7 @@ class _MapScreenState extends State<MapScreen> {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(fontSize: _big ? 20 : 16, fontWeight: _big ? FontWeight.w700 : FontWeight.w600, color: AppColors.textPrimary)),
                     SizedBox(height: _big ? 5 : 3),
-                    // (11/18 사용자 요청) 걸리는 시간을 앞에 굵게 (B 의 도로 거리 로직 — 서버 /rest-areas/road-distance)
+                    // (11/18 사용자 요청) 걸리는 시간을 앞에 굵게 (장수연의 도로 거리 로직 — 서버 /rest-areas/road-distance)
                     //   '12분 · 9.3km' · 시간을 못 구하면 '거리 9.3km'
                     near.roadMin == null
                         ? Text(dist, style: TextStyle(fontSize: _big ? 16 : 13, color: AppColors.textSecondary))

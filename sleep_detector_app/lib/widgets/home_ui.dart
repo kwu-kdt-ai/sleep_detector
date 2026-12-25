@@ -26,7 +26,7 @@ class HomeStateCard extends StatelessWidget {
   final VoidCallback onStart;
   final String
   startLabel; // 진행 중인 운행이 있으면 '새로 운행 시작' ([이어서 운행]과 헷갈리지 않게, 11/12)
-  // (11/16 팀장) 진행 중인 운행이 있으면 [운행 시작] 자리에 이 위젯 ('진행 중인 운행이 있어요' + [이어서 운행]).
+  // (11/16 박은비) 진행 중인 운행이 있으면 [운행 시작] 자리에 이 위젯 ('진행 중인 운행이 있어요' + [이어서 운행]).
   //   새 운행은 카드 아래 회색 글씨 링크 (home_screen)
   final Widget? resume;
   // (11/16 R안) 운행 요약 숫자 — (값, 이름) 예: ('1:20', '운행 시간'). 비면 안 보임
