@@ -996,7 +996,7 @@ class _DriveScreenState extends State<DriveScreen> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    // (11/16 R안 · 12/21 변경) 바탕 = 지금 단계의 맑은 색 (유리창 명암), 글자는 검정.
+    // (R안에서 변경) 바탕 = 지금 단계의 맑은 색 (유리창 명암), 글자는 검정.
     //   틀은 경고 화면과 같음 (StageLayout: 머리 → 카메라 → 글 → 버튼, 카메라 크기 · 위치 고정)
     const fg = AppColors.textPrimary;
 
@@ -1005,7 +1005,7 @@ class _DriveScreenState extends State<DriveScreen> with WidgetsBindingObserver {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _confirmEnd();
       },
-      // (12/21 사용자 요청) 유리창 명암 바탕 — 단계 색 그대로, 아래로 살짝 깊게
+      // (사용자 요청) 유리창 명암 바탕 — 단계 색 그대로, 아래로 살짝 깊게
       child: DecoratedBox(
         decoration: BoxDecoration(gradient: AppColors.stageGlass(_stage)),
         child: Scaffold(
@@ -1016,20 +1016,20 @@ class _DriveScreenState extends State<DriveScreen> with WidgetsBindingObserver {
             surfaceTintColor: Colors.transparent,
             foregroundColor: fg,
             elevation: 0,
-            toolbarHeight: 34, // (11/24 사용자 요청) 상태 줄을 더 위로
-            // (11/19 사용자 요청) '운행 중' 은 맨 위 '<' 와 같은 줄 가운데
+            toolbarHeight: 34, // (사용자 요청) 상태 줄을 더 위로
+            // (사용자 요청) '운행 중' 은 맨 위 '<' 와 같은 줄 가운데
             centerTitle: true,
             title: const Text('운행 중', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
           ),
           body: SafeArea(
             top: false,
             child: StageLayout(
-              // (11/19 사용자 요청) '운행 중' 은 맨 위 줄로 옮기고 그 자리만큼 카메라를 크게 — 단계 · 운전 시간은 아래 카드에
-              camRatio: 0.57, // (11/24 사용자 요청) 카메라 더 크게 · 모든 운행 · 경고 화면 같은 크기 · // (11/23 사용자 요청) 카메라는 예전처럼 크게 — 모든 단계 같은 크기
+              // (사용자 요청) '운행 중' 은 맨 위 줄로 옮기고 그 자리만큼 카메라를 크게 — 단계 · 운전 시간은 아래 카드에
+              camRatio: 0.57, // (사용자 요청) 카메라 더 크게 · 모든 운행 · 경고 화면 같은 크기 · // (사용자 요청) 카메라는 예전처럼 크게 — 모든 단계 같은 크기
               actionsHeight: 76,
-              header: DriveStatusStrip(online: !_offline, stage: _stage, faceLost: _faceLostNote), // (11/23) 감지 · 단계 · 운전 시간 · 서버를 한 줄 격자로
+              header: DriveStatusStrip(online: !_offline, stage: _stage, faceLost: _faceLostNote), // 감지 · 단계 · 운전 시간 · 서버를 한 줄 격자로
               headerInset: 0,
-              gap: 32, // (12/25 사용자 요청) 카드도 조금 아래로 (28 → 32) · // (11/24 사용자 요청) 카드 조금 더 아래로 · 모든 단계 같은 자리
+              gap: 32, // (사용자 요청) 카드도 조금 아래로 (28 → 32) · // (사용자 요청) 카드 조금 더 아래로 · 모든 단계 같은 자리
               // 카메라 확인 · 확인 중 띠 — 카메라 위에 겹침
               cameraOverlay: Column(mainAxisSize: MainAxisSize.min, children: [
                 CameraBanner(faceLost: _faceLostNote),
@@ -1038,11 +1038,11 @@ class _DriveScreenState extends State<DriveScreen> with WidgetsBindingObserver {
               // 카메라 테두리 = 지금 단계 색 (정상은 얇게, 1 · 2 · 3단계는 두껍게 + 바뀔 때 깜빡임)
               camera: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
-                // (11/18 피드백) 진한 단계 색 테두리는 뺌 — 둥근 네모만 (단계는 위 '● 주의' 와 바탕색으로 알림)
+                // (피드백) 진한 단계 색 테두리는 뺌 — 둥근 네모만 (단계는 위 '● 주의' 와 바탕색으로 알림)
                 decoration: BoxDecoration(borderRadius: BorderRadius.circular(AppRadius.sheet)),
-                // (11/19 사용자 요청) 카메라 둘레 남색 선도 뺌 — 테두리 없이 둥근 칸만
+                // (사용자 요청) 카메라 둘레 남색 선도 뺌 — 테두리 없이 둥근 칸만
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(AppRadius.sheet), // (11/23 리디자인_2) 26 → 16
+                  borderRadius: BorderRadius.circular(AppRadius.sheet), // (리디자인_2) 26 → 16
                   child: (_controller != null && _controller!.value.isInitialized)
                       ? FollowFacePreview(controller: _controller!, face: _faceBoxNote)
                       : Container(
@@ -1052,7 +1052,7 @@ class _DriveScreenState extends State<DriveScreen> with WidgetsBindingObserver {
                 ),
               ),
               message: [
-                // (11/24 사용자 요청) 2단계 가까운 쉼터는 카드 안 한 줄 — 모든 단계 카드 크기 · 위치 같음 (스크롤 없음)
+                // (사용자 요청) 2단계 가까운 쉼터는 카드 안 한 줄 — 모든 단계 카드 크기 · 위치 같음 (스크롤 없음)
                 StageMessage(_stageTitle(_stage), stage: _stage, sub: _stage == 2 ? shortRestLine(_restLine) : null),
                 // 휴게 배너 (연속 운전 2시간) — [닫기]로 숨김, [가까운 졸음쉼터 듣기]로 지도, [정차했어요]로 휴식 시작
                 if (_restMessage.isNotEmpty) ...[
@@ -1081,8 +1081,8 @@ class _DriveScreenState extends State<DriveScreen> with WidgetsBindingObserver {
                           padding: const EdgeInsets.only(right: 12, bottom: 8),
                           child: FilledButton.icon(
                             onPressed: () => listenRestMap(context, _restVoice ??= nearRestVoice(_lat, _lng), pause: _pauseDetect),
-                            style: stageButton('white'), // (11/23) 앱 버튼 규격 하나
-                            icon: const Icon(Icons.location_on_rounded, size: 22), // (11/16) 쉼터 = 위치 마커
+                            style: stageButton('white'), // 앱 버튼 규격 하나
+                            icon: const Icon(Icons.location_on_rounded, size: 22), // 쉼터 = 위치 마커
                             label: const Text('가까운 졸음쉼터 안내'),
                           ),
                         ),
@@ -1090,7 +1090,7 @@ class _DriveScreenState extends State<DriveScreen> with WidgetsBindingObserver {
                           padding: const EdgeInsets.only(right: 12),
                           child: FilledButton(
                             onPressed: _goRest,
-                            style: stageButton('navy'), // (11/23) 앱 버튼 규격 하나
+                            style: stageButton('navy'), // 앱 버튼 규격 하나
                             child: const Text('정차했어요'),
                           ),
                         ),
@@ -1108,8 +1108,8 @@ class _DriveScreenState extends State<DriveScreen> with WidgetsBindingObserver {
                   Row(children: [
                     Expanded(
                       child: FilledButton.icon(
-                        onPressed: _quizDone ? () => listenRestMap(context, _restVoice ??= nearRestVoice(_lat, _lng), pause: _pauseDetect) : null, // (11/24 시나리오) 퀴즈가 끝나야 눌림
-                        style: stageButtonBig('navy'), // (11/25 사용자 요청) 크게
+                        onPressed: _quizDone ? () => listenRestMap(context, _restVoice ??= nearRestVoice(_lat, _lng), pause: _pauseDetect) : null, // (시나리오) 퀴즈가 끝나야 눌림
+                        style: stageButtonBig('navy'), // (사용자 요청) 크게
                         icon: const Icon(Icons.location_on_rounded, size: 22),
                         label: const FittedBox(child: Text('쉼터 안내')),
                       ),
@@ -1117,8 +1117,8 @@ class _DriveScreenState extends State<DriveScreen> with WidgetsBindingObserver {
                     const SizedBox(width: 10),
                     Expanded(
                       child: FilledButton.icon(
-                        onPressed: _quizDone ? _goRest : null, // (11/24 시나리오) 퀴즈가 끝나야 눌림
-                        style: stageButtonBig('navy'), // (11/25) 크게
+                        onPressed: _quizDone ? _goRest : null, // (시나리오) 퀴즈가 끝나야 눌림
+                        style: stageButtonBig('navy'), // 크게
                         icon: const Icon(Icons.local_parking_rounded, size: 22),
                         label: const FittedBox(child: Text('정차했어요')),
                       ),
@@ -1126,8 +1126,8 @@ class _DriveScreenState extends State<DriveScreen> with WidgetsBindingObserver {
                   ])
                 else
                   FilledButton(
-                    onPressed: _confirmEnd, // 한 번 묻고 끝냄 (11/12)
-                    style: stageButton('navy', height: 60), // (11/23 사용자 요청) [운행 종료] 는 늘 남색 · 흰 글
+                    onPressed: _confirmEnd, // 한 번 묻고 끝냄
+                    style: stageButton('navy', height: 60), // (사용자 요청) [운행 종료] 는 늘 남색 · 흰 글
                     child: const Text('운행 종료'),
                   ),
               ],

@@ -249,7 +249,7 @@ class _CalibrationScreenState extends State<CalibrationScreen> {
     // 얼굴을 못 찾음 → 아직 기회가 있으면 같은 화면으로 돌아가 다시 측정을 권한다 (기본 설정으로 바로 가지 않음, 11/11)
     if (threshold == null && _failures + 1 < _maxTries) {
       _failures++;
-      const msg = '얼굴이 잘 안 보였어요\n다시 측정해 주세요'; // (12/25) 운행 화면 카드와 같은 글 크기 · 자리에 맞게 짧게
+      const msg = '얼굴이 잘 안 보였어요\n다시 측정해 주세요'; // 운행 화면 카드와 같은 글 크기 · 자리에 맞게 짧게
       setState(() {
         _retryMessage = msg;
         _phase = _Phase.ready;
@@ -298,7 +298,7 @@ class _CalibrationScreenState extends State<CalibrationScreen> {
       child: Scaffold(
         // (11/18 피드백) 카메라가 보이는 단계는 운행 화면과 똑같은 틀(StageLayout) — 제목 · 카메라 칸 · 글 · 버튼 자리가 같음
         // (11/23 사용자 요청) '< 눈 기준 측정' — 제목은 예전 큰 글의 5/6 크기
-        // (12/25 사용자 요청) 운행 화면과 똑같이 — 맨 위 '<' 와 같은 줄 가운데 작은 제목
+        // (사용자 요청) 운행 화면과 똑같이 — 맨 위 '<' 와 같은 줄 가운데 작은 제목
         appBar: AppBar(
           backgroundColor: Colors.transparent,
           surfaceTintColor: Colors.transparent,
@@ -316,8 +316,8 @@ class _CalibrationScreenState extends State<CalibrationScreen> {
                   // (11/23 사용자 요청) 카메라 크기 · 위치 = 운행 · 경고 화면과 똑같이 (위 칸 60 · 간격 12 · 카메라 0.5 · 아래 버튼 칸 76)
                   header: _CalStrip(shot: _shot, total: widget.photoCount, done: _phase == _Phase.finishing),
                   headerInset: 0,
-                  gap: 32, // (12/25 사용자 요청) 운행 화면과 같은 자리
-                  camRatio: 0.57, // (12/25) 운행 화면과 같은 카메라 크기 (0.53 → 0.57)
+                  gap: 32, // (사용자 요청) 운행 화면과 같은 자리
+                  camRatio: 0.57, // 운행 화면과 같은 카메라 크기 (0.53 → 0.57)
                   actionsHeight: 76,
                   camera: _Preview(controller: _controller, fill: true),
                   // (11/18 팀장) 거치대 안내가 안 보였음 → 카메라 위쪽에 겹쳐서 늘 보이게 (측정 전)
@@ -345,7 +345,7 @@ class _CalibrationScreenState extends State<CalibrationScreen> {
 
   // (11/19 사용자 요청 · Headspace) 카메라 아래 그라데이션 카드 — 작은 '운행 전 준비' · 큰 안내 · (측정 중) 진행 막대
   // (11/23 사용자 요청 · 애플 느낌) 흰 카드 가운데 — 캐릭터 먼저 · 그다음 글 / (측정 중) 아래 진행 막대
-  // (12/25 사용자 요청) 운행 화면과 같은 카드 (크기 · 글 · 캐릭터 자리 똑같이), 점 옆 이름은 측정 단계 (측정 전 · 측정 중 · 측정 완료)
+  // (사용자 요청) 운행 화면과 같은 카드 (크기 · 글 · 캐릭터 자리 똑같이), 점 옆 이름은 측정 단계 (측정 전 · 측정 중 · 측정 완료)
   Widget _calCard(String title, {Color? color}) => StageMessage(title,
       stage: 0,
       label: _phase == _Phase.ready ? '측정 전' : (_phase == _Phase.measuring ? '측정 중' : '측정 완료'),
@@ -519,7 +519,7 @@ class _CalStrip extends StatelessWidget {
   const _CalStrip({required this.shot, required this.total, required this.done});
 
   @override
-  // (12/25 사용자 요청) 운행 화면 맨 위 상태 줄과 똑같이 — 자리 32 · 연한 회색 네모 높이 26 · 폭 92%
+  // (사용자 요청) 운행 화면 맨 위 상태 줄과 똑같이 — 자리 32 · 연한 회색 네모 높이 26 · 폭 92%
   Widget build(BuildContext context) => SizedBox(
       height: 32,
       child: Center(child: FractionallySizedBox(widthFactor: 0.92, child: Container(

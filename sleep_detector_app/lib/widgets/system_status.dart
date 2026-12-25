@@ -181,16 +181,16 @@ class DriveStatusStrip extends StatelessWidget {
           : cell(online ? Icons.cloud_done_rounded : Icons.cloud_off_rounded, _value(online ? '연결됨' : '끊김', color: online ? null : AppStatus.danger),
               iconColor: online ? const Color(0xFF2A75D4) : AppStatus.danger),
     ];
-    // (12/25 사용자 요청) 알약 → 애플 표 같은 격자: 네모 하나 · 세 칸 같은 폭 · 칸 사이 회색 세로선(높이 80%)
+    // (사용자 요청) 알약 → 애플 표 같은 격자: 네모 하나 · 세 칸 같은 폭 · 칸 사이 회색 세로선(높이 80%)
     //   전체 폭은 카메라보다 살짝만 작게 (97%)
-    // (12/25 사용자 요청) 너무 두꺼워서 숨 쉴 틈이 없음 → 높이 32 → 26 · 폭 97% → 92% (자리 32는 그대로라 카메라 · 카드 위치는 안 바뀜)
+    // (사용자 요청) 너무 두꺼워서 숨 쉴 틈이 없음 → 높이 32 → 26 · 폭 97% → 92% (자리 32는 그대로라 카메라 · 카드 위치는 안 바뀜)
     return SizedBox(
       height: 32,
       child: Center(child: SizedBox(height: 26, child: FractionallySizedBox(
         widthFactor: 0.92,
         child: Container(
           decoration: BoxDecoration(
-            color: const Color(0xFFF1F1F5), // (12/22) 올리브영 '오늘드림' 칩의 연한 회색
+            color: const Color(0xFFF1F1F5), // 올리브영 '오늘드림' 칩의 연한 회색
             borderRadius: BorderRadius.circular(8),
           ),
           child: Row(children: [

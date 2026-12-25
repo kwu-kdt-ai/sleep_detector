@@ -142,13 +142,13 @@ class _QuizScreenState extends State<QuizScreen> {
   // (11/18 피드백 · 애플 토큰) 흰 바탕 · 검정 제목 · 회색 설명 · 남색은 마이크에만
   static const Color _bg = AppColors.background;
 
-  /// (12/25 사용자 요청) 따라 말할 문장 — 4~5글자씩 끊기 · 모든 줄 같은 크기 · 줄 시작선 맞춤 · 글 덩어리는 카드 가운데
+  /// (사용자 요청) 따라 말할 문장 — 4~5글자씩 끊기 · 모든 줄 같은 크기 · 줄 시작선 맞춤 · 글 덩어리는 카드 가운데
   ///   여는 따옴표 “ 는 시작선 바깥으로 살짝 내밀어서(애플식) 글자 시작선이 줄마다 똑같이 맞게
-  static const TextStyle _sayStyle = TextStyle(fontSize: 46, height: 1.3, fontWeight: FontWeight.w800, letterSpacing: -1.2, color: AppColors.textPrimary); // (12/25 사용자 요청) 더 크게 (38 → 최대 46)
+  static const TextStyle _sayStyle = TextStyle(fontSize: 46, height: 1.3, fontWeight: FontWeight.w800, letterSpacing: -1.2, color: AppColors.textPrimary); // (사용자 요청) 더 크게 (38 → 최대 46)
   (List<String>, TextStyle, double) _fitLines(BuildContext context, String text, double maxW, double maxH, bool quoted) {
     final scaler = MediaQuery.textScalerOf(context);
     double widthOf(String t, TextStyle st) => (TextPainter(text: TextSpan(text: t, style: st), textDirection: TextDirection.ltr, textScaler: scaler)..layout()).width;
-    // (12/25 사용자 요청) 4~5글자 기준으로 끊기 — 띄어쓰기 단위로 이어 붙이다가 글자 수(띄어쓰기 빼고)가 5를 넘으면 다음 줄
+    // (사용자 요청) 4~5글자 기준으로 끊기 — 띄어쓰기 단위로 이어 붙이다가 글자 수(띄어쓰기 빼고)가 5를 넘으면 다음 줄
     //   (한 단어가 5글자보다 길면 그 단어만 한 줄). 예: “안전 운전을 / 최우선으로 / 하겠습니다”
     final lines = <String>[];
     var cur = '';
@@ -197,10 +197,10 @@ class _QuizScreenState extends State<QuizScreen> {
             tooltip: '닫기',
             onPressed: () => Navigator.of(context).pop(_stage),
           ),
-          // (12/25 사용자 요청) 제목 '음성 퀴즈' 대신 지금 단계 — 예: '2단계 · 휴식 권고'
+          // (사용자 요청) 제목 '음성 퀴즈' 대신 지금 단계 — 예: '2단계 · 휴식 권고'
           title: Text('${_stage.clamp(0, 3)}단계 · ${const ['정상', '주의', '휴식 권고', '긴급'][_stage.clamp(0, 3)]}'),
         ),
-        // (12/25 사용자 요청) 어떤 폰에서든 이 화면 비율 그대로 — 폭 390 기준으로 그린 화면을 폰 크기에 맞게 통째로 키우거나 줄임
+        // (사용자 요청) 어떤 폰에서든 이 화면 비율 그대로 — 폭 390 기준으로 그린 화면을 폰 크기에 맞게 통째로 키우거나 줄임
         //   (키 작은 폰이라 세로가 모자라면 세로 기준으로 줄임 → 글자 · 카드 · 마이크가 같은 비율로 같이 작아져서 넘치지 않음)
         body: SafeArea(
           child: LayoutBuilder(builder: (context, box) {
@@ -215,38 +215,38 @@ class _QuizScreenState extends State<QuizScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const SizedBox(height: 22), // (12/25 사용자 요청) '크게 말하세요' 조금 위로 (34 → 22)
+                const SizedBox(height: 22), // (사용자 요청) '크게 말하세요' 조금 위로 (34 → 22)
 
-                // (12/25 사용자 요청) 위 단계 알약은 빼고, 그 자리에 카드 안에 있던 '이모지 + 크게 말하세요'를 올림
+                // (사용자 요청) 위 단계 알약은 빼고, 그 자리에 카드 안에 있던 '이모지 + 크게 말하세요'를 올림
                 Row(children: [
-                  // (12/25 사용자 요청) 이모지 · 글자 크기 맞추고 키움 — 이모지 높이 = 글자 한 줄 높이 (24 × 1.3 ≈ 32)
-                  const Buddy(stage: 2, size: 32, breathe: false), // (11/23 사용자 요청) 2단계 주황
-                  const SizedBox(width: 8), // (12/25 사용자 요청) 이모지와 글자 사이 (10 → 6 → 아주 조금 띄워 8)
+                  // (사용자 요청) 이모지 · 글자 크기 맞추고 키움 — 이모지 높이 = 글자 한 줄 높이 (24 × 1.3 ≈ 32)
+                  const Buddy(stage: 2, size: 32, breathe: false), // (사용자 요청) 2단계 주황
+                  const SizedBox(width: 8), // (사용자 요청) 이모지와 글자 사이 (10 → 6 → 아주 조금 띄워 8)
                   const Text('크게 말하세요', style: TextStyle(fontSize: 24, height: 1.3, fontWeight: FontWeight.w700, letterSpacing: -0.5, color: AppColors.textPrimary)),
                 ]),
-                const SizedBox(height: 28), // (12/25) '크게 말하세요'만 올리고 문장 카드는 그 자리 그대로 (16 → 28)
-                // (12/25 사용자 요청) 카드에는 따라 말할 문장만 — “ ” 안에, 카드 정가운데(가로 · 세로), 글씨 크게, 줄마다 크기 똑같이
+                const SizedBox(height: 28), // '크게 말하세요'만 올리고 문장 카드는 그 자리 그대로 (16 → 28)
+                // (사용자 요청) 카드에는 따라 말할 문장만 — “ ” 안에, 카드 정가운데(가로 · 세로), 글씨 크게, 줄마다 크기 똑같이
                 //   자연스러운 두 줄 (예: “안전 운전을 / 최우선으로 하겠습니다”) · 글자 시작선 맞춤 · 글 덩어리는 카드 가운데
                 Container(
-                  height: 250, // (12/25 사용자 요청) 4~5글자씩 세 줄도 글씨 크게 들어가게 (212 → 250)
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 18), // (12/25 사용자 요청) 왼쪽 정렬은 안 예뻐서 다시 가운데
+                  height: 250, // (사용자 요청) 4~5글자씩 세 줄도 글씨 크게 들어가게 (212 → 250)
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 18), // (사용자 요청) 왼쪽 정렬은 안 예뻐서 다시 가운데
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(AppRadius.card),
-                    color: Colors.white, // (11/24 신한 슈퍼SOL) 흰 카드 · 테두리 없이 부드러운 그림자
+                    color: Colors.white, // (신한 슈퍼SOL) 흰 카드 · 테두리 없이 부드러운 그림자
                     boxShadow: AppShadow.card,
                   ),
                   child: LayoutBuilder(builder: (context, box) {
                     final plain = question.replaceAll('"', '').replaceAll('“', '').replaceAll('”', '').trim();
                     final quoted = _quiz.type != 'add'; // 계산 문제는 따옴표 없이
                     final (lines, style, quoteW) = _fitLines(context, plain, box.maxWidth, box.maxHeight, quoted);
-                    // (12/25 사용자 요청) 글 덩어리는 카드 정가운데 · 줄끼리는 시작선 맞춤 (여는 따옴표만 바깥으로)
+                    // (사용자 요청) 글 덩어리는 카드 정가운데 · 줄끼리는 시작선 맞춤 (여는 따옴표만 바깥으로)
                     return Center(
                       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
                         for (final (i, line) in lines.indexed) ...[
-                          if (i > 0) const SizedBox(height: 12), // (12/25 사용자 요청) 줄 사이 숨 쉴 틈 · 모든 줄 같은 글씨 크기
+                          if (i > 0) const SizedBox(height: 12), // (사용자 요청) 줄 사이 숨 쉴 틈 · 모든 줄 같은 글씨 크기
                           Padding(
                             padding: EdgeInsets.only(left: i == 0 ? 0 : quoteW), // 둘째 줄부터는 따옴표 폭만큼 들여서 글자 시작선 맞춤
-                            // (12/25 사용자 요청) 글자 더 두껍게 — 같은 글꼴(가장 굵은 Bold) 위에 같은 색 얇은 테두리를 한 번 더 그려서 굵게
+                            // (사용자 요청) 글자 더 두껍게 — 같은 글꼴(가장 굵은 Bold) 위에 같은 색 얇은 테두리를 한 번 더 그려서 굵게
                             child: Stack(children: [
                               Text('${quoted && i == 0 ? '“' : ''}$line', maxLines: 1, softWrap: false,
                                   style: TextStyle(fontSize: style.fontSize, height: style.height, fontWeight: style.fontWeight, letterSpacing: style.letterSpacing,
@@ -263,7 +263,7 @@ class _QuizScreenState extends State<QuizScreen> {
                     );
                   }),
                 ),
-                const Spacer(), // (12/25 사용자 요청) 마이크는 위 문장 카드와 아래 '듣는 중' 칸 사이 정가운데 (위 · 아래 여백 같게)
+                const Spacer(), // (사용자 요청) 마이크는 위 문장 카드와 아래 '듣는 중' 칸 사이 정가운데 (위 · 아래 여백 같게)
                 // 마이크 (듣는 중이면 물결)
                 Center(child: _MicOrbit(active: listening, color: stateColor)),
                 const Spacer(),
@@ -276,7 +276,7 @@ class _QuizScreenState extends State<QuizScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // (12/25 사용자 요청) '들은 문장' 대신 남색 점 + '듣는 중' (마이크 밑에 따로 있던 '듣는 중' 줄은 이 칸으로 합침)
+                      // (사용자 요청) '들은 문장' 대신 남색 점 + '듣는 중' (마이크 밑에 따로 있던 '듣는 중' 줄은 이 칸으로 합침)
                       _message.isNotEmpty
                           ? const Text('결과', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.textPrimary))
                           : Row(children: [
@@ -288,10 +288,10 @@ class _QuizScreenState extends State<QuizScreen> {
                                     style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
                               ),
                             ]),
-                      const SizedBox(height: 18), // (12/25 사용자 요청) '…' 만 조금 아래로 (8 → 18)
+                      const SizedBox(height: 18), // (사용자 요청) '…' 만 조금 아래로 (8 → 18)
                       Text(
                         _message.isNotEmpty ? _message : (_heard.isEmpty ? '…' : _heard),
-                        // (12/25 사용자 요청) 아직 못 들었을 때 '…' 는 회색
+                        // (사용자 요청) 아직 못 들었을 때 '…' 는 회색
                         style: TextStyle(fontSize: 24, height: 1.35, fontWeight: FontWeight.w700,
                             color: _message.isEmpty && _heard.isEmpty ? AppColors.textMuted : AppColors.textPrimary),
                       ),

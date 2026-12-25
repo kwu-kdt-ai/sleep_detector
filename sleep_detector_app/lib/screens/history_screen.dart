@@ -486,7 +486,7 @@ class _FilterBar extends StatelessWidget {
               decoration: BoxDecoration(
                 color: i == index ? AppColors.navy : AppColors.card,
                 borderRadius: BorderRadius.circular(999),
-                boxShadow: i == index ? AppShadow.button : AppShadow.card, // (12/25 사용자 요청) 고른 것만 납작 그림자 — 다시 살림
+                boxShadow: i == index ? AppShadow.button : AppShadow.card, // (사용자 요청) 고른 것만 납작 그림자 — 다시 살림
               ),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 if (i > 0) ...[

@@ -133,7 +133,7 @@ class HomeStateCard extends StatelessWidget {
               Positioned(
                 top: 0,
                 left: 0,
-                // (12/25 사용자 요청) 알약 바탕 없이 운행 화면 카드처럼 — 단계 색 점 + 회색 이름
+                // (사용자 요청) 알약 바탕 없이 운행 화면 카드처럼 — 단계 색 점 + 회색 이름
                 child: SizedBox(
                   height: 22,
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
