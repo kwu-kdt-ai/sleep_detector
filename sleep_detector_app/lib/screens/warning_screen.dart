@@ -25,7 +25,6 @@
 
 import 'dart:async';
 import 'dart:math';
-import 'dart:ui' show ImageFilter;
 
 import 'package:camera/camera.dart';
 import 'package:flutter/foundation.dart';
@@ -335,12 +334,11 @@ class CheckingBanner extends StatelessWidget {
                 child: Center(
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(999),
-                    child: BackdropFilter(
-                      filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-                      child: Container(
+                    // (사용자 요청) 폰 브라우저에서 흐림 효과가 어둡게(남색처럼) 깨져 보이고 느려서 뺌 — 거의 불투명한 흰 알약
+                    child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                         decoration: BoxDecoration(
-                          color: const Color(0xD9FFFFFF), // 흰색 85%
+                          color: const Color(0xF2FFFFFF), // 흰색 95%
                           borderRadius: BorderRadius.circular(999),
                           border: Border.all(color: const Color(0x14000000)),
                         ),
@@ -354,7 +352,6 @@ class CheckingBanner extends StatelessWidget {
                           ],
                         ),
                       ),
-                    ),
                   ),
                 ),
               ),
