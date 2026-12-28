@@ -191,7 +191,7 @@ class StageMessage extends StatelessWidget {
     //   흰색 → 아주 연한 단계 색 · 얇은 테두리 / 왼쪽 위 상태 알약 · 큰 글 / 오른쪽 캐릭터
     final c = AppIllust.stageSolid[s]; // (11/23 사용자 요청) 0단계는 초록 (3단계 빨강처럼)
     const names = ['정상', '주의', '휴식 권고', '긴급'];
-    const title = TextStyle(fontSize: 24, height: 1.3, // (사용자 요청) 22 → 24 조금 크게
+    const title = TextStyle(fontSize: 26, height: 1.3, // (사용자 요청) 22 → 24 → 운행 중 읽기 쉽게 26
         fontWeight: FontWeight.w700, letterSpacing: -0.6, color: AppleGray.label);
     return Container(
       height: 132, // (11/23 사용자 요청) 0 · 1 · 2 · 3단계 카드 크기 모두 같게
@@ -218,7 +218,7 @@ class StageMessage extends StatelessWidget {
                 // (사용자 요청) 네 단계 모두 글 · 캐릭터 자리 똑같이 — 글 줄 칸 높이를 두 줄 높이(66)로 고정하고 글은 그 칸 가운데(캐릭터와 같은 가운데),
                 //   캐릭터는 글 끝 바로 옆(12) · 칸 가운데 · 크기 66 (두 줄 높이와 같게, 예전 61). 쉼터 한 줄이 있으면 칸 · 캐릭터 56
                 SizedBox(
-                  height: sub != null ? 56 : 66,
+                  height: sub != null ? 56 : 72, // 두 줄 높이 = 26 × 1.3 × 2 + 4 ≈ 72
                   // (사용자 요청) 캐릭터를 카드 가로 2/3 자리쯤에 — 네 단계 모두 같은 자리.
                   //   단, 가장 긴 문장('지금 바로 정차하세요')과 겹치면 안 되니 그 끝 + 12 보다 왼쪽으로는 안 감
                   child: LayoutBuilder(builder: (context, box) {
@@ -242,7 +242,6 @@ class StageMessage extends StatelessWidget {
                           ),
                         ],
                       ])),
-                      // 두 줄 높이 = 24 × 1.3 × 2 + 줄 사이 4 ≈ 66
                       Positioned(left: left, top: 0, bottom: 0, child: Center(child: Buddy(stage: s, size: size, breathe: s > 0, alert: true))),
                     ]);
                   }),
