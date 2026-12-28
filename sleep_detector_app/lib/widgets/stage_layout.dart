@@ -305,7 +305,7 @@ class StageBadge extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(width: 10, height: 10, decoration: BoxDecoration(color: c, shape: BoxShape.circle)),
-          const SizedBox(width: 6),
+          const SizedBox(width: 8), // (사용자 요청) 점과 단계 이름 사이는 운행 화면과 같은 8
           Text(labels[s],
               style: TextStyle(
                   fontSize: 17,

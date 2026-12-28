@@ -73,7 +73,7 @@ class StageBadge extends StatelessWidget {
       decoration: BoxDecoration(color: AppColors.stageTint(s), borderRadius: BorderRadius.circular(4)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Container(width: 6, height: 6, decoration: BoxDecoration(color: AppColors.stage(s), shape: BoxShape.circle)),
-        const SizedBox(width: 6),
+        const SizedBox(width: 8), // (사용자 요청) 점과 단계 이름 사이는 운행 화면과 같은 8
         // 자리가 좁으면 넘치지 않고 '…' 로 줄임 (긴 이유 이름 · 좁은 화면)
         Flexible(
           child: Text(name, // (11/23 사용자 요청) 'n단계' 없이 점 + 이름

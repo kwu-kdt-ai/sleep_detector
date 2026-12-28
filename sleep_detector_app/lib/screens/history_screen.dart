@@ -492,7 +492,7 @@ class _FilterBar extends StatelessWidget {
                 if (i > 0) ...[
                   // (11/23 사용자 요청) 틀 없는 색 점
                   Container(width: 7, height: 7, decoration: BoxDecoration(color: AppColors.stage(stages[i - 1]), shape: BoxShape.circle)),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: 8), // (사용자 요청) 점과 단계 이름 사이는 운행 화면과 같은 8
                 ],
                 Text(labels[i],
                     style: TextStyle(
@@ -993,7 +993,7 @@ class _StageBar extends StatelessWidget {
                     Row(mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
                       // (11/23 사용자 요청) 틀 없는 색 점
                       Container(width: 8, height: 8, decoration: BoxDecoration(color: AppColors.stage(s), shape: BoxShape.circle)),
-                      const SizedBox(width: 5),
+                      const SizedBox(width: 8), // (사용자 요청) 점과 단계 이름 사이는 운행 화면과 같은 8
                       Flexible(
                         child: Text(stageShortName(s),
                             maxLines: 1,
@@ -1091,7 +1091,7 @@ class _MonthDonut extends StatelessWidget {
                 child: Column(children: [
                   Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                     Container(width: 8, height: 8, decoration: BoxDecoration(color: AppColors.stage(s), shape: BoxShape.circle)),
-                    const SizedBox(width: 5),
+                    const SizedBox(width: 8), // (사용자 요청) 점과 단계 이름 사이는 운행 화면과 같은 8
                     Text('$s단계 ${stageShortName(s)}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,

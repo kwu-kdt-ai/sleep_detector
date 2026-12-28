@@ -626,7 +626,7 @@ class _StageCount extends StatelessWidget {
         fit: BoxFit.scaleDown,
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Container(width: 7, height: 7, decoration: BoxDecoration(color: zero ? c.withValues(alpha: 0.4) : c, shape: BoxShape.circle)),
-          const SizedBox(width: 5),
+          const SizedBox(width: 8), // (사용자 요청) 점과 단계 이름 사이는 운행 화면과 같은 8
           Text(names[stage],
               style: AppType.caption.copyWith(fontWeight: FontWeight.w600, color: zero ? AppleGray.tertiaryLabel : AppColors.textSecondary)), // (11/23 사용자 요청) 글자 색 뺌
         ]),
