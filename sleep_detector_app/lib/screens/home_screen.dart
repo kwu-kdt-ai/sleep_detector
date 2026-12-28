@@ -750,7 +750,7 @@ class _ResumeInCard extends StatelessWidget {
           text: '이어서 운행',
           onPressed: onResume,
           height: AppSize.button,
-          radius: 16,
+          radius: 12, // (사용자 요청) 홈 버튼 둥글기 12
           fontSize: 19,
           fontWeight: FontWeight.w700,
           gap: 8,
@@ -763,7 +763,7 @@ class _ResumeInCard extends StatelessWidget {
           primary: false,
           onPressed: onNew,
           height: AppSize.button,
-          radius: 16,
+          radius: 12, // (사용자 요청) 홈 버튼 둥글기 12
           fontSize: 19,
           fontWeight: FontWeight.w700,
           gap: 8,

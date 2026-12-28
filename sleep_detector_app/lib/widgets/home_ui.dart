@@ -184,7 +184,7 @@ class HomeStateCard extends StatelessWidget {
         text: startLabel,
         onPressed: onStart,
         height: AppSize.button,
-        radius: 16,
+        radius: 12, // (사용자 요청) 홈 버튼 둥글기 12
         fontSize: 19,
         fontWeight: FontWeight.w700,
         gap: 8,
