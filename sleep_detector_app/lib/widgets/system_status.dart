@@ -81,7 +81,7 @@ class SystemStatusCard extends StatelessWidget {
         height: 40,
         padding: const EdgeInsets.symmetric(horizontal: 8),
         decoration: BoxDecoration(
-          color: AppColors.card,
+          color: const Color(0xFFF6F7FA), // (사용자 요청) 흰색 → 아주 연한 회색 (운행 화면 상태 줄 느낌) · 테두리 · 초록 체크는 그대로
           borderRadius: BorderRadius.circular(10),
           border: Border.all(color: AppleGray.separator),
         ),

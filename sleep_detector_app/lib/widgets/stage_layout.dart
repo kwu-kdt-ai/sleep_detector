@@ -132,8 +132,8 @@ class StageHeader extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(children: [
-          Container(width: 10, height: 10, decoration: BoxDecoration(color: AppColors.stage(s), shape: BoxShape.circle)),
-          const SizedBox(width: 8),
+          Container(width: 6, height: 6, decoration: BoxDecoration(color: AppColors.stage(s), shape: BoxShape.circle)), // (사용자 요청) 점 = 글자의 45% · 사이 = 글자의 40% (앱 전체 같은 비율) — 글자 14
+          const SizedBox(width: 6),
           Text(StageBadge.labels[s],
               style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
           const Spacer(),
@@ -307,8 +307,8 @@ class StageBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(width: 10, height: 10, decoration: BoxDecoration(color: c, shape: BoxShape.circle)),
-          const SizedBox(width: 8), // (사용자 요청) 점과 단계 이름 사이는 운행 화면과 같은 8
+          Container(width: 8, height: 8, decoration: BoxDecoration(color: c, shape: BoxShape.circle)), // (사용자 요청) 점 = 글자의 45% · 사이 = 글자의 40% (앱 전체 같은 비율) — 글자 17
+          const SizedBox(width: 7),
           Text(labels[s],
               style: TextStyle(
                   fontSize: 17,

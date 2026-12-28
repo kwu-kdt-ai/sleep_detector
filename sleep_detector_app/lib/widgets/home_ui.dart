@@ -18,7 +18,6 @@ import 'auth_ui.dart';
 import 'owl_says.dart' show keepWords;
 import 'web_ui.dart';
 import 'buddy.dart';
-import 'stage_layout.dart' show titleLines;
 
 /// 남색 '지금 상태' 카드 (시안 .current-state-card)
 class HomeStateCard extends StatelessWidget {
@@ -33,6 +32,8 @@ class HomeStateCard extends StatelessWidget {
   final List<(String, String)> stats;
   // (11/17) 아직 운행을 시작하지 않음 — 0단계면 상태 글 없이 캐릭터 + [운행 시작] 만
   final bool idle;
+  // (사용자 요청) 이어서 할 운행이 있으면 0단계 작은 글 대신 — 예: '09:10에 시작한 운행이 있어요'
+  final String? resumeNote;
   const HomeStateCard({
     super.key,
     required this.stage,
@@ -41,6 +42,7 @@ class HomeStateCard extends StatelessWidget {
     this.startLabel = '운행 시작',
     this.resume,
     this.stats = const [],
+    this.resumeNote,
   });
 
   @override
@@ -99,62 +101,43 @@ class HomeStateCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(24, 16, 24, 24), // (11/24 사용자 요청) 위 여백을 조금 써서 내용을 위로
+          // (사용자 요청 · 시니어 디자이너식 정돈) 네 변 여백 20 · 위에서부터 '● 단계 | 날짜' → 16 → [캐릭터 | 큰 글 · 작은 글] → 24 → 버튼
+          //   0 ~ 3단계가 바뀌어도 모든 요소 자리 고정 (문구 · 색 · 표정만 바뀜)
+          padding: const EdgeInsets.all(20),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            // (11/23) 캐릭터는 작은 칸으로 (친근함은 남기고 정보가 먼저) · 오른쪽 = 상태 알약 + 큰 글
-            // (11/23 사용자 요청) 왼쪽 = 맨 위 상태 알약 · 아래 캐릭터 / 오른쪽 = 큰 글 — 문장마다 한 줄
-            //   관리자에게 알렸어요
-            //   지금 바로 정차하세요
-            // (11/23 사용자 요청) 단계 알약 = 오른쪽 맨 위 (조금 작게) · 왼쪽 캐릭터 · 오른쪽 큰 글 두 줄 (줄 사이 한 칸)
-            Stack(clipBehavior: Clip.none, children: [
-              Padding(
-                padding: const EdgeInsets.only(top: 36), // (11/23) 위 단계 알약과 숨 쉴 틈
-                child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-                  Buddy(stage: s, size: 64, breathe: !idle),
-                  const SizedBox(width: 18),
-                  Expanded(
-                    child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      for (final (i, line) in titleLines(title).indexed) ...[
-                        if (i > 0) const SizedBox(height: 4), // 줄 사이 한 칸
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: Alignment.centerLeft,
-                          child: Text(line, maxLines: 1, softWrap: false, style: AppType.title2.copyWith(height: 1.25, color: AppColors.textPrimary)),
-                        ),
-                      ],
-                      const SizedBox(height: 6),
-                      Text(friendly, style: AppType.subheadline.copyWith(color: AppColors.textSecondary)), // (11/23) 글자 키움
-                    ]),
-                  ),
-                ]),
-              ),
-              // (11/23 사용자 요청) 왼쪽 위 — 지금 단계 (연한 단계 색 알약 · 틀 없는 색 점 · 이름)
-              // (11/24 사용자 요청) '정상' 알약 · '11/24' = 같은 줄 · 같은 높이(22) · 같은 글자 크기(13)
-              Positioned(
-                top: 0,
-                left: 0,
-                // (사용자 요청) 알약 바탕 없이 운행 화면 카드처럼 — 단계 색 점 + 회색 이름
-                child: SizedBox(
-                  height: 22,
-                  child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Container(width: 10, height: 10, decoration: BoxDecoration(color: stageCol, shape: BoxShape.circle)),
-                    const SizedBox(width: 8),
-                    Text(names[s], style: const TextStyle(fontSize: 14, height: 1.0, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
+            // '● 정상' — 운행 화면 카드와 같은 모양 · 크기 (점 9 · 사이 8 · 글 20) | 오른쪽 날짜
+            SizedBox(
+              height: 25,
+              child: Row(children: [
+                Container(width: 9, height: 9, decoration: BoxDecoration(color: stageCol, shape: BoxShape.circle)),
+                const SizedBox(width: 8),
+                Text(names[s], style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
+                const Spacer(),
+                Text(date, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.textSecondary, fontFeatures: AppStatus.figures)),
+              ]),
+            ),
+            const SizedBox(height: 16),
+            SizedBox(
+              height: 64,
+              child: Row(children: [
+                Buddy(stage: s, size: 64, breathe: !idle),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(title, maxLines: 1, softWrap: false,
+                          style: const TextStyle(fontSize: 24, height: 1.25, fontWeight: FontWeight.w700, letterSpacing: -0.5, color: AppColors.textPrimary)),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(s == 0 && resumeNote != null ? resumeNote! : friendly,
+                        maxLines: 1, overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: AppColors.textSecondary)),
                   ]),
                 ),
-              ),
-              // (11/23 사용자 요청) 점 · 알약 없이 — 오른쪽 끝 = 아래 버튼 끝선
-              Positioned(
-                top: 0,
-                right: 10, // (11/23 사용자 요청) 조금 더 왼쪽
-                child: SizedBox(
-                  height: 22, // 알약과 같은 높이 · 같은 가운데 줄
-                  child: Center(
-                    child: Text(date, style: TextStyle(fontSize: 13, height: 1.0, fontWeight: FontWeight.w700, color: AppColors.textSecondary, fontFeatures: AppStatus.figures)),
-                  ),
-                ),
-              ),
-            ]),
+              ]),
+            ),
             if (sub != null) ...[
               const SizedBox(height: 14),
               Text(sub, style: AppType.subheadline.copyWith(color: AppColors.textSecondary)),
@@ -185,7 +168,7 @@ class HomeStateCard extends StatelessWidget {
                 ]),
               ),
             ],
-            const SizedBox(height: 28), // (11/23) 버튼은 넉넉하게
+            const SizedBox(height: 24),
             resume ?? _startButtons(),
           ]),
         ),
@@ -195,24 +178,18 @@ class HomeStateCard extends StatelessWidget {
 
   // (11/18 사용자 요청) [운행 시작] 아래 [이어서 운행] — 같은 크기 · 같은 알약 모양으로 나란히.
   //   이어서 할 운행이 없으면 [이어서 운행] 은 흐리게 (눌리지 않음). 운행이 있으면 home_screen 의 resume 이 대신 들어옴
-  Widget _startButtons() => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        // (11/18 피드백) 두 버튼의 아이콘 · 글자 시작점을 맞춤 (애플 SF 심볼 느낌의 둥근 아이콘)
-        AuthButton(
-          text: startLabel,
-          onPressed: onStart,
-          height: AppSize.button, // (11/23) 운전자 장갑 · 큰 손가락 — 누르는 칸 넉넉히
-          contentWidth: 118,
-          leading: const Icon(Icons.play_arrow_rounded, size: 22, color: Colors.white),
-        ),
-        const SizedBox(height: 12),
-        const AuthButton(
-          text: '이어서 운행',
-          primary: false,
-          height: AppSize.button,
-          contentWidth: 118,
-          leading: Icon(Icons.redo_rounded, size: 22, color: AuthUi.placeholder),
-        ),
-      ]);
+  // (사용자 요청 · 시니어 디자이너식) 이어서 할 운행이 없으면 [운행 시작] 하나만 — 눌리지 않는 [이어서 운행] 자리는 뺌
+  //   (이어서 할 운행이 있으면 home_screen 의 resume 이 [이어서 운행] · [새로운 운행 시작] 으로 대신 들어옴)
+  Widget _startButtons() => AuthButton(
+        text: startLabel,
+        onPressed: onStart,
+        height: AppSize.button,
+        radius: 16,
+        fontSize: 19,
+        fontWeight: FontWeight.w700,
+        gap: 8,
+        leading: const Icon(Icons.play_arrow_rounded, size: 22, color: Colors.white),
+      );
 
   // (11/16 R안 · readdy 홈 카드) 흰 카드 · 단계 점 + 이름 · 큰 글 · 운행 요약 숫자 · 버튼 (부엉이 · 그라데이션 · 그림자 없음)
   // ignore: unused_element

@@ -491,8 +491,8 @@ class _FilterBar extends StatelessWidget {
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 if (i > 0) ...[
                   // (11/23 사용자 요청) 틀 없는 색 점
-                  Container(width: 7, height: 7, decoration: BoxDecoration(color: AppColors.stage(stages[i - 1]), shape: BoxShape.circle)),
-                  const SizedBox(width: 8), // (사용자 요청) 점과 단계 이름 사이는 운행 화면과 같은 8
+                  Container(width: 6, height: 6, decoration: BoxDecoration(color: AppColors.stage(stages[i - 1]), shape: BoxShape.circle)),
+                  const SizedBox(width: 5), // (사용자 요청) 점 = 글자의 45% · 사이 = 글자의 40% (앱 전체 같은 비율) — 글자 13
                 ],
                 Text(labels[i],
                     style: TextStyle(
@@ -992,8 +992,8 @@ class _StageBar extends StatelessWidget {
                 Column(crossAxisAlignment: CrossAxisAlignment.center, children: [
                     Row(mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
                       // (11/23 사용자 요청) 틀 없는 색 점
-                      Container(width: 8, height: 8, decoration: BoxDecoration(color: AppColors.stage(s), shape: BoxShape.circle)),
-                      const SizedBox(width: 8), // (사용자 요청) 점과 단계 이름 사이는 운행 화면과 같은 8
+                      Container(width: 6, height: 6, decoration: BoxDecoration(color: AppColors.stage(s), shape: BoxShape.circle)),
+                      const SizedBox(width: 5), // (사용자 요청) 점 = 글자의 45% · 사이 = 글자의 40% (앱 전체 같은 비율) — 글자 12.5
                       Flexible(
                         child: Text(stageShortName(s),
                             maxLines: 1,
@@ -1090,8 +1090,8 @@ class _MonthDonut extends StatelessWidget {
               Expanded(
                 child: Column(children: [
                   Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                    Container(width: 8, height: 8, decoration: BoxDecoration(color: AppColors.stage(s), shape: BoxShape.circle)),
-                    const SizedBox(width: 8), // (사용자 요청) 점과 단계 이름 사이는 운행 화면과 같은 8
+                    Container(width: 6, height: 6, decoration: BoxDecoration(color: AppColors.stage(s), shape: BoxShape.circle)),
+                    const SizedBox(width: 5), // (사용자 요청) 점 = 글자의 45% · 사이 = 글자의 40% (앱 전체 같은 비율) — 글자 12.5
                     Text('$s단계 ${stageShortName(s)}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
