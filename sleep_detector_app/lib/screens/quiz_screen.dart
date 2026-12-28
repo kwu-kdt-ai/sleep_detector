@@ -51,11 +51,7 @@ class QuizScreen extends StatefulWidget {
   final String? previewGuide;
   final String? previewHeard;
 
-  /// (사용자 요청) 2단계로 넘어갈 때 운행 화면에서 알람 · 음성을 다 듣고 나서 퀴즈가 뜨면 그 몇 초가 어색함 →
-  ///   퀴즈를 바로 띄우고, 그 알람 · 음성은 퀴즈 화면이 처음에 한 번 들려준다 (없으면 바로 퀴즈)
-  final Future<void> Function()? intro;
-
-  const QuizScreen({super.key, required this.quiz, required this.stage, this.takePhoto, this.intro, this.previewGuide, this.previewHeard});
+  const QuizScreen({super.key, required this.quiz, required this.stage, this.takePhoto, this.previewGuide, this.previewHeard});
 
   @override
   State<QuizScreen> createState() => _QuizScreenState();
@@ -79,10 +75,6 @@ class _QuizScreenState extends State<QuizScreen> {
 
   Future<void> _run() async {
     var tries = 0;
-    if (widget.intro != null) {
-      await widget.intro!();
-      if (!mounted) return;
-    }
     while (mounted) {
       setState(() {
         _guide = '';
