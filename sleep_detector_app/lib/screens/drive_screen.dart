@@ -1142,11 +1142,10 @@ class _DriveScreenState extends State<DriveScreen> with WidgetsBindingObserver {
                     ),
                   ])
                 else
-                  FilledButton.icon(
+                  FilledButton(
                     onPressed: _confirmEnd, // 한 번 묻고 끝냄
                     style: stageButtonBig('navy'), // (사용자 요청) [운행 종료] 는 늘 남색 · 흰 글 · 네 단계 버튼 높이 · 글자 모두 같게 (68)
-                    icon: const Icon(Icons.stop_rounded, size: 22), // (사용자 요청) 2단계 버튼처럼 아이콘 + 글 (애플식)
-                    label: const Text('운행 종료'),
+                    child: const Text('운행 종료'),
                   ),
               ],
             ),

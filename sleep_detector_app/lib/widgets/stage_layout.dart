@@ -275,9 +275,7 @@ class StageMessage extends StatelessWidget {
 ButtonStyle stageButtonBig(String kind) => stageButton(kind).copyWith(
       minimumSize: const WidgetStatePropertyAll(Size.fromHeight(68)),
       visualDensity: VisualDensity.standard, // (사용자 요청) 웹 · 폰 어디서나 높이 68 그대로 (웹은 기본이 8 작아짐) — 3단계 [깨어 있어요] 칸과 똑같이
-      // (사용자 요청) 애플식 — 모서리 14 · 글자 세미볼드(600) · 아이콘 + 글 (모든 단계 버튼 같은 모양)
-      shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
-      textStyle: const WidgetStatePropertyAll(TextStyle(fontSize: 19, fontWeight: FontWeight.w600)),
+      textStyle: const WidgetStatePropertyAll(TextStyle(fontSize: 19, fontWeight: FontWeight.w700)),
       iconSize: const WidgetStatePropertyAll(24),
     );
 
