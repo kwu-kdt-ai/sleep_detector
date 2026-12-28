@@ -217,8 +217,7 @@ class StageMessage extends StatelessWidget {
             const SizedBox(height: 6),
             // (사용자 요청) 큰 글 · 캐릭터 · 쉼터 줄 칸 — 네 단계 모두 같은 자리 · 같은 크기
             Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                // (사용자 요청) 네 단계 모두 글 · 캐릭터 자리 똑같이 — 글 줄 칸 높이를 두 줄 높이(66)로 고정하고 글은 그 칸 가운데(캐릭터와 같은 가운데),
-                //   캐릭터는 글 끝 바로 옆(12) · 칸 가운데 · 크기 66 (두 줄 높이와 같게, 예전 61). 쉼터 한 줄이 있으면 칸 · 캐릭터 56
+                // (사용자 요청) 네 단계 모두 글 · 캐릭터 자리 똑같이 — 캐릭터는 칸(72) 가운데 · 크기 66 · 글 끝 옆, 첫 줄도 칸 가운데
                 SizedBox(
                   height: 72, // 두 줄 높이 = 26 × 1.3 × 2 + 4 ≈ 72 (네 단계 모두)
                   // (사용자 요청) 캐릭터를 카드 가로 2/3 자리쯤에 — 네 단계 모두 같은 자리.
@@ -232,9 +231,11 @@ class StageMessage extends StatelessWidget {
                     // (사용자 요청) 0 · 1 · 2 · 3단계 글자 크기 모두 0단계와 똑같이 (24) — 좁은 폰이라 모자라면 네 단계가 같은 비율로 함께 줄어듦
                     final k = min(1.0, max(0.0, left - 12) / longest);
                     final style = title.copyWith(fontSize: title.fontSize! * k, color: titleColor);
-                    return Stack(children: [
-                      Positioned(left: 0, top: 0, bottom: 0, width: (left - 12).clamp(0.0, box.maxWidth),
-                        child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [ // 한 줄(정상)은 두 줄 칸의 가운데 = 캐릭터 가운데
+                    // (사용자 요청) 첫 줄은 네 단계 모두 2단계 한 줄과 같은 자리(칸 가운데 = 캐릭터 가운데) — 두 줄 문장은 둘째 줄이 그 아래 (비어 있는 쉼터 줄 칸까지 씀)
+                    final lineH = (TextPainter(text: TextSpan(text: '가', style: style), textDirection: TextDirection.ltr, textScaler: MediaQuery.textScalerOf(context))..layout()).height;
+                    return Stack(clipBehavior: Clip.none, children: [
+                      Positioned(left: 0, top: (72 - lineH) / 2, width: (left - 12).clamp(0.0, box.maxWidth),
+                        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
                         for (final (i, line) in lines.indexed) ...[
                           if (i > 0) const SizedBox(height: 4), // 줄 사이 한 칸
                           FittedBox(
