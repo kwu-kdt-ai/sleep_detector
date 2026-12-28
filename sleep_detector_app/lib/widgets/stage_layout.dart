@@ -207,10 +207,10 @@ class StageMessage extends StatelessWidget {
             // (사용자 요청) 알약 배경 없이 점 + 이름만 — 애플처럼 깔끔하게
             // (사용자 요청) 알약 배경 없이 점 + 이름만 — 애플처럼 깔끔하게 (딱지로 바꿨다가 다시 이걸로)
             Row(mainAxisSize: MainAxisSize.min, children: [
-              Container(width: 8, height: 8, decoration: BoxDecoration(color: c, shape: BoxShape.circle)),
-              const SizedBox(width: 6),
-              Text(label ?? names[s], // (사용자 요청) '2단계' 없이 점 + 이름 · (사용자 요청) 잘 보이게 13 → 15
-                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppleGray.secondaryLabel)),
+              Container(width: 9, height: 9, decoration: BoxDecoration(color: c, shape: BoxShape.circle)),
+              const SizedBox(width: 8),
+              Text(label ?? names[s], // (사용자 요청) '2단계' 없이 점 + 이름 · 잘 보이게 13 → 15 → 퀴즈 화면 '● 듣는 중 · 결과' 와 같은 모양 · 크기 (점 9 · 글 20)
+                  style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: AppleGray.secondaryLabel)),
             ]),
             Expanded(
               // (사용자 요청) 큰 글 · 캐릭터를 카드 남은 칸의 가운데에 — 네 단계 모두 같은 규칙

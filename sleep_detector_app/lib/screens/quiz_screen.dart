@@ -244,6 +244,7 @@ class _QuizScreenState extends State<QuizScreen> {
           foregroundColor: AppColors.textPrimary,
           elevation: 0,
           centerTitle: true,
+          toolbarHeight: 34, // (사용자 요청) 제목 줄 위치 · 크기는 운행 · 경고 · 눈 기준 측정 화면과 똑같이
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 22),
             tooltip: '닫기',
@@ -251,7 +252,7 @@ class _QuizScreenState extends State<QuizScreen> {
           ),
           // (사용자 요청) 제목 '음성 퀴즈' 대신 지금 단계 — 예: '2단계 · 휴식 권고'
           title: Text('${_stage.clamp(0, 3)}단계 · ${const ['정상', '주의', '휴식 권고', '긴급'][_stage.clamp(0, 3)]}',
-              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppColors.textPrimary)), // (사용자 요청) 운행 중 읽기 — 17 → 22
+              style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: AppColors.textPrimary)), // (사용자 요청) 운행 · 경고 화면 제목('운행 중')과 같은 크기
         ),
         // (사용자 요청) 어떤 폰에서든 이 화면 비율 그대로 — 폭 390 기준으로 그린 화면을 폰 크기에 맞게 통째로 키우거나 줄임
         //   (키 작은 폰이라 세로가 모자라면 세로 기준으로 줄임 → 글자 · 카드 · 마이크가 같은 비율로 같이 작아져서 넘치지 않음)
@@ -336,12 +337,13 @@ class _QuizScreenState extends State<QuizScreen> {
                         Container(width: 9, height: 9, decoration: const BoxDecoration(color: AppColors.navy, shape: BoxShape.circle)),
                         const SizedBox(width: 8),
                         Flexible(
+                          // (사용자 요청) 운행 화면 카드의 '● 주의' 와 같은 모양 · 크기 (점 9 · 글 20)
                           child: Text(_message.isNotEmpty ? '결과' : (again ? '다시 한 번 말씀해 주세요' : '듣는 중'),
                               maxLines: 1, overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w600, letterSpacing: -0.3, color: AppColors.textSecondary)),
+                              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
                         ),
                       ]),
-                      const SizedBox(height: 16), // 머리말 아래 16 — 칸 안 위 · 아래 여백이 똑같게 (20 + 머리말 + 16 + 큰 글 + 20 = 120)
+                      const SizedBox(height: 16), // 머리말 아래 16 — 칸 안 위 · 아래 여백이 거의 같게 (20 + 머리말 25 + 16 + 큰 글 36 + 20 ≈ 120)
                       // (사용자 요청) 듣는 동안은 들은 문장 대신 '…' 만 · 결과는 해야 할 일 한 문장만 크고 굵게 ('확인했어요' · '응답이 없어 …' 같은 덧붙임은 뺌)
                       Text(
                         _message.isNotEmpty ? _keepWords(_resultParts(_message).$1) : '…',
