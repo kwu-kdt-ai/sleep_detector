@@ -64,7 +64,6 @@ class _QuizScreenState extends State<QuizScreen> {
   late VoiceQuiz _quiz = widget.quiz;
   late int _stage = widget.stage;
   String _guide = '';
-  String _heard = '';
   String _message = '';
 
   @override
@@ -72,7 +71,6 @@ class _QuizScreenState extends State<QuizScreen> {
     super.initState();
     if (widget.previewGuide != null || widget.previewHeard != null) {
       _guide = widget.previewGuide ?? '';
-      _heard = widget.previewHeard ?? '';
       return;
     }
     _run();
@@ -87,7 +85,6 @@ class _QuizScreenState extends State<QuizScreen> {
     while (mounted) {
       setState(() {
         _guide = '';
-        _heard = '';
         _message = '';
       });
       await VoiceService.speak(_quiz.speak);
@@ -96,9 +93,7 @@ class _QuizScreenState extends State<QuizScreen> {
         type: _quiz.type,
         display: _quiz.display,
         listenSec: _quiz.listenSec,
-        onPartial: (t) {
-          if (mounted) setState(() => _heard = t);
-        },
+        onPartial: (_) {}, // (사용자 요청) 들은 문장은 화면에 안 띄움 ('…' 만)
         onGuide: (g) {
           if (mounted) setState(() => _guide = g);
         },
@@ -324,13 +319,12 @@ class _QuizScreenState extends State<QuizScreen> {
                 ),
                 const Spacer(), // (사용자 요청) 마이크는 위 문장 카드와 아래 '듣는 중' 칸 사이 정가운데 (위 · 아래 여백 같게)
                 // 마이크 (듣는 중이면 물결)
-                // (사용자 요청) 결과가 나오면 마이크는 숨겨서 결과 글이 잘리지 않게 (결과는 최대 네 줄)
-                if (_message.isEmpty) Center(child: _MicOrbit(active: listening, color: stateColor)),
+                Center(child: _MicOrbit(active: listening, color: stateColor)), // (사용자 요청) 아래 칸 크기를 고정해서 마이크는 늘 그 자리
                 const Spacer(),
                 // 들은 글자 · 결과 (11/24 사용자 요청으로 다시 넣음)
                 // (11/24 사용자 요청) 조금 위로 · 크게
                 Container(
-                  constraints: const BoxConstraints(minHeight: 110),
+                  height: 150, // (사용자 요청) 듣는 중 · 결과 모두 같은 크기 칸 (머리말 + 큰 글 두 줄까지)
                   padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
                   decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(AppRadius.card), boxShadow: AppShadow.card),
                   child: Column(
@@ -342,30 +336,18 @@ class _QuizScreenState extends State<QuizScreen> {
                         Container(width: 9, height: 9, decoration: const BoxDecoration(color: AppColors.navy, shape: BoxShape.circle)),
                         const SizedBox(width: 8),
                         Flexible(
-                          child: Text(_message.isNotEmpty ? '결과' : (again ? '다시 한번 말씀해 주세요' : '듣는 중'),
+                          child: Text(_message.isNotEmpty ? '결과' : (again ? '다시 한 번 말씀해 주세요' : '듣는 중'),
                               maxLines: 1, overflow: TextOverflow.ellipsis,
                               style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w600, letterSpacing: -0.3, color: AppColors.textSecondary)),
                         ),
                       ]),
-                      // (사용자 요청) 결과는 애플처럼 정보 위계 — 해야 할 일은 굵고 크게, 왜 그런지는 그 아래 작게 회색
-                      if (_message.isNotEmpty) ...[
-                        const SizedBox(height: 12),
-                        Text(_keepWords(_resultParts(_message).$1),
-                            style: const TextStyle(fontSize: 30, height: 1.25, fontWeight: FontWeight.w800, letterSpacing: -0.6, color: AppColors.textPrimary)),
-                        if (_resultParts(_message).$2 != null) ...[
-                          const SizedBox(height: 8),
-                          Text(_keepWords(_resultParts(_message).$2!),
-                              style: const TextStyle(fontSize: 20, height: 1.3, fontWeight: FontWeight.w500, letterSpacing: -0.3, color: AppColors.textSecondary)),
-                        ],
-                      ] else ...[
-                        const SizedBox(height: 12), // (사용자 요청) '…' 만 조금 아래로 (8 → 18 → 글씨 키우며 12)
-                        Text(
-                          _heard.isEmpty ? '…' : _keepWords(_heard),
-                          // (사용자 요청) 아직 못 들었을 때 '…' 는 회색 · 운행 중 읽기 — 들은 문장은 24 → 30 (거치대 70cm에서 글자가 시각 20분 넘게)
-                          style: TextStyle(fontSize: 30, height: 1.3, fontWeight: FontWeight.w700,
-                              color: _heard.isEmpty ? AppColors.textMuted : AppColors.textPrimary),
-                        ),
-                      ],
+                      const SizedBox(height: 12),
+                      // (사용자 요청) 듣는 동안은 들은 문장 대신 '…' 만 · 결과는 해야 할 일 한 문장만 크고 굵게 ('확인했어요' · '응답이 없어 …' 같은 덧붙임은 뺌)
+                      Text(
+                        _message.isNotEmpty ? _keepWords(_resultParts(_message).$1) : '…',
+                        style: TextStyle(fontSize: 30, height: 1.2, fontWeight: _message.isNotEmpty ? FontWeight.w800 : FontWeight.w700, letterSpacing: -0.6,
+                            color: _message.isNotEmpty ? AppColors.textPrimary : AppColors.textMuted),
+                      ),
                     ],
                   ),
                 ),
