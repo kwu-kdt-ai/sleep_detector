@@ -237,7 +237,8 @@ class _QuizScreenState extends State<QuizScreen> {
             onPressed: () => Navigator.of(context).pop(_stage),
           ),
           // (사용자 요청) 제목 '음성 퀴즈' 대신 지금 단계 — 예: '2단계 · 휴식 권고'
-          title: Text('${_stage.clamp(0, 3)}단계 · ${const ['정상', '주의', '휴식 권고', '긴급'][_stage.clamp(0, 3)]}'),
+          title: Text('${_stage.clamp(0, 3)}단계 · ${const ['정상', '주의', '휴식 권고', '긴급'][_stage.clamp(0, 3)]}',
+              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppColors.textPrimary)), // (사용자 요청) 운행 중 읽기 — 17 → 22
         ),
         // (사용자 요청) 어떤 폰에서든 이 화면 비율 그대로 — 폭 390 기준으로 그린 화면을 폰 크기에 맞게 통째로 키우거나 줄임
         //   (키 작은 폰이라 세로가 모자라면 세로 기준으로 줄임 → 글자 · 카드 · 마이크가 같은 비율로 같이 작아져서 넘치지 않음)
@@ -317,21 +318,22 @@ class _QuizScreenState extends State<QuizScreen> {
                     children: [
                       // (사용자 요청) '들은 문장' 대신 남색 점 + '듣는 중' (마이크 밑에 따로 있던 '듣는 중' 줄은 이 칸으로 합침)
                       _message.isNotEmpty
-                          ? const Text('결과', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.textPrimary))
+                          ? const Text('결과', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: AppColors.textPrimary)) // (사용자 요청) 운행 중 읽기 — 17 → 24
                           : Row(children: [
                               Container(width: 9, height: 9, decoration: const BoxDecoration(color: AppColors.navy, shape: BoxShape.circle)),
                               const SizedBox(width: 8),
                               Flexible(
                                 child: Text(again ? '다시 한번 말씀해 주세요' : '듣는 중',
                                     maxLines: 1, overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+                                    style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: AppColors.textPrimary)), // (사용자 요청) 운행 중 읽기 — 17 → 24
                               ),
                             ]),
-                      const SizedBox(height: 18), // (사용자 요청) '…' 만 조금 아래로 (8 → 18)
+                      const SizedBox(height: 12), // (사용자 요청) '…' 만 조금 아래로 (8 → 18 → 글씨 키우며 12)
                       Text(
                         _message.isNotEmpty ? _keepWords(_resultLines(_message)) : (_heard.isEmpty ? '…' : _keepWords(_heard)),
                         // (사용자 요청) 아직 못 들었을 때 '…' 는 회색
-                        style: TextStyle(fontSize: 24, height: 1.35, fontWeight: FontWeight.w700,
+                        // (사용자 요청) 운행 중 읽기 — 들은 문장 · 결과는 바뀌는 중요한 글이라 24 → 30 (거치대 70cm에서 글자가 시각 20분 넘게)
+                        style: TextStyle(fontSize: 30, height: 1.3, fontWeight: FontWeight.w700,
                             color: _message.isEmpty && _heard.isEmpty ? AppColors.textMuted : AppColors.textPrimary),
                       ),
                     ],
