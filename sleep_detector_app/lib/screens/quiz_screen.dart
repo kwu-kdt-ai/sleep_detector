@@ -329,8 +329,19 @@ class _QuizScreenState extends State<QuizScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       // (사용자 요청) '들은 문장' 대신 남색 점 + '듣는 중' (마이크 밑에 따로 있던 '듣는 중' 줄은 이 칸으로 합침)
-                      // (사용자 요청) 결과는 애플처럼 정보 위계 — 해야 할 일은 굵고 크게, 왜 그런지는 그 아래 작게 회색 ('결과' 머리말은 뺌)
+                      // (사용자 요청) 머리말은 '듣는 중' · '결과' 둘 다 같은 모양(점 + 이름) — 큰 글보다 한 단계 약하게(회색 · 조금 작게) 해서 정보 위계
+                      Row(children: [
+                        Container(width: 9, height: 9, decoration: const BoxDecoration(color: AppColors.navy, shape: BoxShape.circle)),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(_message.isNotEmpty ? '결과' : (again ? '다시 한번 말씀해 주세요' : '듣는 중'),
+                              maxLines: 1, overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w600, letterSpacing: -0.3, color: AppColors.textSecondary)),
+                        ),
+                      ]),
+                      // (사용자 요청) 결과는 애플처럼 정보 위계 — 해야 할 일은 굵고 크게, 왜 그런지는 그 아래 작게 회색
                       if (_message.isNotEmpty) ...[
+                        const SizedBox(height: 12),
                         Text(_keepWords(_resultParts(_message).$1),
                             style: const TextStyle(fontSize: 30, height: 1.25, fontWeight: FontWeight.w800, letterSpacing: -0.6, color: AppColors.textPrimary)),
                         if (_resultParts(_message).$2 != null) ...[
@@ -339,15 +350,6 @@ class _QuizScreenState extends State<QuizScreen> {
                               style: const TextStyle(fontSize: 20, height: 1.3, fontWeight: FontWeight.w500, letterSpacing: -0.3, color: AppColors.textSecondary)),
                         ],
                       ] else ...[
-                        Row(children: [
-                          Container(width: 9, height: 9, decoration: const BoxDecoration(color: AppColors.navy, shape: BoxShape.circle)),
-                          const SizedBox(width: 8),
-                          Flexible(
-                            child: Text(again ? '다시 한번 말씀해 주세요' : '듣는 중',
-                                maxLines: 1, overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: AppColors.textPrimary)), // (사용자 요청) 운행 중 읽기 — 17 → 24
-                          ),
-                        ]),
                         const SizedBox(height: 12), // (사용자 요청) '…' 만 조금 아래로 (8 → 18 → 글씨 키우며 12)
                         Text(
                           _heard.isEmpty ? '…' : _keepWords(_heard),
