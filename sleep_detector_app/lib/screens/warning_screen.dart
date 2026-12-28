@@ -161,7 +161,6 @@ class FollowFacePreview extends StatelessWidget {
 
   const FollowFacePreview({super.key, required this.controller, this.face});
 
-  static const Rect _center = Rect.fromLTRB(0.25, 0.3, 0.75, 0.7); // 얼굴을 찾기 전 기본 위치
   static const double _faceFill = 0.5; // 얼굴 높이가 칸 높이의 이 비율이 되게 (주변을 넉넉히 보여 얼굴이 덜 잘리게)
   static const double _maxZoom = 2.2; // 너무 커져 흐려지지 않게
 
@@ -175,20 +174,24 @@ class FollowFacePreview extends StatelessWidget {
         return ValueListenableBuilder<Rect?>(
           valueListenable: face ?? _noFace,
           builder: (_, target, child) => TweenAnimationBuilder<Rect?>(
-            tween: RectTween(end: target ?? _center),
+            // (사용자 요청) 운행을 시작하자마자 화면이 아래로 미끄러져 보이던 것 — 얼굴을 처음 찾을 때는 미끄러지지 않고
+            //   바로 그 자리로 (키가 바뀌면 새로 시작해서 움직임 없음). 그다음부터 얼굴이 움직일 때만 부드럽게 따라감
+            key: ValueKey(target == null),
+            tween: RectTween(end: target),
             duration: const Duration(milliseconds: 400), // 흔들리지 않게 부드럽게
             curve: Curves.easeOut,
             child: child,
-            builder: (_, r, child) {
-              final f = r ?? _center;
-              final scale = (bh * _faceFill / (max(f.height, 0.01) * ph)).clamp(minScale, minScale * _maxZoom);
+            builder: (_, f, child) {
+              // 얼굴을 찾기 전에는 확대 없이 카메라 그대로 가운데 (눈 기준 측정 화면과 같은 모습)
+              final scale = f == null ? minScale : (bh * _faceFill / (max(f.height, 0.01) * ph)).clamp(minScale, minScale * _maxZoom);
+              final cx = f?.center.dx ?? 0.5, cy = f?.center.dy ?? 0.5;
               final sw = pw * scale, sh = ph * scale;
               return ClipRect(
                 child: Stack(
                   children: [
                     Positioned(
-                      left: (bw / 2 - f.center.dx * sw).clamp(bw - sw, 0.0),
-                      top: (bh / 2 - f.center.dy * sh).clamp(bh - sh, 0.0),
+                      left: (bw / 2 - cx * sw).clamp(bw - sw, 0.0),
+                      top: (bh / 2 - cy * sh).clamp(bh - sh, 0.0),
                       width: sw,
                       height: sh,
                       child: child!,
