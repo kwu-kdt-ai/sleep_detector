@@ -146,7 +146,7 @@ class _QuizScreenState extends State<QuizScreen> {
 
   /// (사용자 요청) 따라 말할 문장 — 4~5글자씩 끊기 · 모든 줄 같은 크기 · 줄 시작선 맞춤 · 글 덩어리는 카드 가운데
   ///   여는 따옴표 “ 는 시작선 바깥으로 살짝 내밀어서(애플식) 글자 시작선이 줄마다 똑같이 맞게
-  static const TextStyle _sayStyle = TextStyle(fontSize: 46, height: 1.3, fontWeight: FontWeight.w800, letterSpacing: -1.2, color: AppColors.textPrimary); // (사용자 요청) 더 크게 (38 → 최대 46)
+  static const TextStyle _sayStyle = TextStyle(fontSize: 44, height: 1.3, fontWeight: FontWeight.w800, letterSpacing: -1.2, color: AppColors.textPrimary); // (사용자 요청) 크게 · 어떤 문장이든 같은 크기 (모든 문장이 44 그대로 들어가게 줄을 나눔)
   /// (사용자 요청) 결과 문장은 문장마다 새 줄로 나누고 마침표는 뺌
   ///   예: "확인했어요. 쉼터까지 조심히 가세요." → 확인했어요 / 쉼터까지 조심히 가세요 (읽어 주는 음성은 그대로)
   static String _resultLines(String m) => m
@@ -154,8 +154,8 @@ class _QuizScreenState extends State<QuizScreen> {
       .replaceAll(RegExp(r'\.\s+'), '\n')
       .replaceAll('.', '');
 
-  /// (사용자 요청) 따라 말할 문장은 뜻이 이어지게 끊기 — 문장 100개는 quiz_line_breaks.dart 에 나눠 둔 대로.
-  ///   거기 없는 문장만 띄어쓰기 자리에서 줄 길이가 고르게 (두 줄에 한 줄 7글자 안이면 두 줄, 아니면 세 줄 · '참지 말고' 같은 말은 안 끊음)
+  /// (사용자 요청) 따라 말할 문장은 4 ~ 6글자씩 짧게(글씨 크게) + 뜻이 이어지게 끊기 — 문장 100개는 quiz_line_breaks.dart 에 나눠 둔 대로.
+  ///   거기 없는 문장만 띄어쓰기 자리에서 알아서 ('참지 말고' 같은 말은 안 끊음)
   static List<String> _meaningLines(String text) {
     if (text.contains('\n')) return text.split('\n').map((l) => l.trim()).where((l) => l.isNotEmpty).toList(); // 문장에 줄바꿈이 있으면 그대로
     final w = text.split(RegExp(r'\s+')).where((x) => x.isNotEmpty).toList();
@@ -164,25 +164,32 @@ class _QuizScreenState extends State<QuizScreen> {
     if (w.length <= 1) return w;
     int len(int a, int b) => w.sublist(a, b).join().length;
     bool glued(int i) => w[i - 1].endsWith('지') && RegExp(r'^(말|않|못)').hasMatch(w[i]); // i 앞에서 끊으면 어색한 곳
+    // 한 줄 6글자 안(띄어쓰기 빼고, 한 단어가 더 길면 그 단어만 한 줄)으로 가장 적은 줄 수 · 어색한 자리는 피함 · 줄 길이는 고르게
     List<String>? best;
-    var bestMax = 1 << 30, bestDiff = 1 << 30;
-    for (var n = 1; n <= 3 && n <= w.length; n++) {
-      // 끊는 자리 고르기 (단어가 많아야 10개 안팎이라 다 따져 봐도 금방)
-      void tryCuts(List<int> cuts) {
-        final b = [0, ...cuts, w.length];
-        if (cuts.any(glued)) return;
-        final lens = [for (var i = 0; i < b.length - 1; i++) len(b[i], b[i + 1])];
-        final mx = lens.reduce(max), diff = mx - lens.reduce(min);
-        if (mx < bestMax || (mx == bestMax && diff < bestDiff)) {
-          bestMax = mx;
-          bestDiff = diff;
-          best = [for (var i = 0; i < b.length - 1; i++) w.sublist(b[i], b[i + 1]).join(' ')];
-        }
+    var bestScore = double.infinity;
+    void tryCuts(List<int> cuts) {
+      final b = [0, ...cuts, w.length];
+      final segs = [for (var i = 0; i < b.length - 1; i++) (b[i], b[i + 1])];
+      if (segs.any((s) => len(s.$1, s.$2) > 6 && s.$2 - s.$1 > 1)) return;
+      final lens = segs.map((s) => len(s.$1, s.$2));
+      final score = segs.length * 10 + cuts.where(glued).length * 9 + (lens.reduce(max) - lens.reduce(min)) * 0.2;
+      if (score < bestScore) {
+        bestScore = score;
+        best = [for (final s in segs) w.sublist(s.$1, s.$2).join(' ')];
       }
-      if (n == 1) tryCuts([]);
-      if (n == 2) for (var i = 1; i < w.length; i++) tryCuts([i]);
-      if (n == 3) for (var i = 1; i < w.length; i++) for (var j = i + 1; j < w.length; j++) tryCuts([i, j]);
-      if (best != null && bestMax <= (n == 1 ? 6 : 7)) return best!; // 이 줄 수로 충분하면 더 나누지 않음
+    }
+    void pick(List<int> cuts, int from, int left) {
+      if (left == 0) {
+        tryCuts(cuts);
+        return;
+      }
+      for (var i = from; i < w.length; i++) {
+        pick([...cuts, i], i + 1, left - 1);
+      }
+    }
+    for (var n = 1; n <= w.length; n++) {
+      pick([], 1, n - 1);
+      if (best != null) break;
     }
     return best ?? [text.trim()];
   }
