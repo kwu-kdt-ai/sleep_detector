@@ -223,7 +223,7 @@ class StageMessage extends StatelessWidget {
                   // (사용자 요청) 캐릭터를 카드 가로 2/3 자리쯤에 — 네 단계 모두 같은 자리.
                   //   단, 가장 긴 문장('지금 바로 정차하세요')과 겹치면 안 되니 그 끝 + 12 보다 왼쪽으로는 안 감
                   child: LayoutBuilder(builder: (context, box) {
-                    const size = 66.0; // (사용자 요청) 네 단계 모두 같은 캐릭터 크기
+                    final size = sub != null ? 56.0 : 66.0; // (사용자 요청) 2단계 캐릭터는 원래 크기(56) 그대로 · 나머지 66
                     double widthOf(String t) => (TextPainter(text: TextSpan(text: t, style: title), textDirection: TextDirection.ltr, textScaler: MediaQuery.textScalerOf(context))..layout()).width;
                     // (사용자 요청) 운행 · 경고 · 눈 기준 측정 모든 카드에서 캐릭터 자리 하나로 고정 — 기준은 0 ~ 3단계 문구 중 가장 긴 줄
                     final longest = _allStageLines.map(widthOf).reduce(max);
