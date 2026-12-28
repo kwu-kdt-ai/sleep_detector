@@ -102,9 +102,10 @@ class HomeStateCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Padding(
-          // (사용자 요청 · 시니어 디자이너식 정돈) 네 변 여백 20 · 위에서부터 '● 단계 | 날짜' → 16 → [캐릭터 | 큰 글 · 작은 글] → 24 → 버튼
+          // (사용자 요청 · 애플식 여백) 네 변 여백 24 · 위에서부터 '● 단계 | 날짜' → 20 → [캐릭터 | 큰 글 · 작은 글] → 28 → 버튼
+          //   머리말을 15로 줄인 뒤 카드가 답답해 보여서 여백을 4씩 넉넉히 — 덩어리(머리말 · 본문 · 버튼) 사이가 벌어져야 위계가 산다
           //   0 ~ 3단계가 바뀌어도 모든 요소 자리 고정 (문구 · 색 · 표정만 바뀜)
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.all(24),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             // (사용자 요청 · 정보 위계) '● 정상' 은 카드의 작은 머리말 — 큰 글(24)보다 확실히 한 단계 아래로 15 (날짜와 같은 크기 · 같은 줄 바닥선)
             //   점 = 글자의 45% · 사이 = 40% · 점 가운데 = 글자 가운데 (앱 전체 규칙, DotLabel)
@@ -113,7 +114,7 @@ class HomeStateCard extends StatelessWidget {
               const Spacer(),
               Text(date, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.textSecondary, fontFeatures: AppStatus.figures)),
             ]),
-            const SizedBox(height: 16),
+            const SizedBox(height: 20),
             SizedBox(
               height: 64,
               child: Row(children: [
@@ -165,7 +166,7 @@ class HomeStateCard extends StatelessWidget {
                 ]),
               ),
             ],
-            const SizedBox(height: 24),
+            const SizedBox(height: 28),
             resume ?? _startButtons(),
           ]),
         ),
