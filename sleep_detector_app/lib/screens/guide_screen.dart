@@ -48,10 +48,9 @@ class GuideScreen extends StatelessWidget {
               VerticalDivider(width: 30, thickness: 1, indent: 4, endIndent: 4, color: AppColors.fill),
               Expanded(
                 child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  // (사용자 요청) '출발 전에 한 번 읽어 주세요' 는 뺌 — 제목만 (캐릭터와 같은 가운데)
                   Text('앱 사용법',
                       style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: -0.6, color: AppColors.textPrimary)),
-                  SizedBox(height: 4),
-                  Text('출발 전에 한 번 읽어 주세요', style: TextStyle(fontSize: 14, color: AppColors.textSecondary)),
                 ]),
               ),
             ]),
