@@ -353,7 +353,7 @@ class _QuizScreenState extends State<QuizScreen> {
                     ],
                   ),
                 ),
-                const SizedBox(height: 20), // (사용자 요청) 아래 칸을 조금 더 아래로 — 아래 여백도 양옆 여백과 같은 20 (28 → 20)
+                const SizedBox(height: 28), // (사용자 요청) 아래 여백 28 — 거치대에 화면 아래가 가려져도 칸이 보이게
               ],
             ),
           )),
