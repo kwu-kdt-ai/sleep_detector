@@ -853,7 +853,7 @@ class _WarningScreenState extends State<WarningScreen> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(_wakePressed ? '쉼터 안내' : '깨어 있어요',
-                              style: const TextStyle(fontSize: 26, height: 1.1, fontWeight: FontWeight.w900)), // 버튼 높이 68 에 맞춰 32 → 26
+                              style: const TextStyle(fontSize: 19, height: 1.2, fontWeight: FontWeight.w700)), // (사용자 요청) 모든 단계 버튼 글자는 2단계 [쉼터 안내] 와 같게 (19)
                           if (_wakePressed) ...[
                             const SizedBox(height: 2),
                             const Text('확인했어요 · 가까운 졸음쉼터를 알려 드려요', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),

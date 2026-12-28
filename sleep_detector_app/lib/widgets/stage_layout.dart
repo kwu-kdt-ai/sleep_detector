@@ -193,9 +193,7 @@ class StageMessage extends StatelessWidget {
     const names = ['정상', '주의', '휴식 권고', '긴급'];
     const title = TextStyle(fontSize: 26, height: 1.3, // (사용자 요청) 22 → 24 → 운행 중 읽기 쉽게 26
         fontWeight: FontWeight.w700, letterSpacing: -0.6, color: AppleGray.label);
-    // (사용자 요청) 0 · 1 · 2 · 3단계 카드 안 모습(머리말 · 큰 글 · 캐릭터 자리 · 크기)을 완전히 똑같이 — 2단계 쉼터 한 줄은 카드 밖 바로 아래로
-    return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-    Container(
+    return Container(
       height: 132, // (11/23 사용자 요청) 0 · 1 · 2 · 3단계 카드 크기 모두 같게
       padding: const EdgeInsets.fromLTRB(20, 10, 16, 14), // (11/24) 알약이 카드 맨 위에 붙게 · (사용자 요청) '● 주의' 를 조금 더 위로 (14 → 10) — 큰 글과 사이 여백 활용
       decoration: BoxDecoration(
@@ -220,11 +218,11 @@ class StageMessage extends StatelessWidget {
                 // (사용자 요청) 네 단계 모두 글 · 캐릭터 자리 똑같이 — 글 줄 칸 높이를 두 줄 높이(66)로 고정하고 글은 그 칸 가운데(캐릭터와 같은 가운데),
                 //   캐릭터는 글 끝 바로 옆(12) · 칸 가운데 · 크기 66 (두 줄 높이와 같게, 예전 61). 쉼터 한 줄이 있으면 칸 · 캐릭터 56
                 SizedBox(
-                  height: 72, // 두 줄 높이 = 26 × 1.3 × 2 + 4 ≈ 72 — (사용자 요청) 네 단계 모두 같은 칸 · 같은 캐릭터 크기
+                  height: sub != null ? 56 : 72, // 두 줄 높이 = 26 × 1.3 × 2 + 4 ≈ 72
                   // (사용자 요청) 캐릭터를 카드 가로 2/3 자리쯤에 — 네 단계 모두 같은 자리.
                   //   단, 가장 긴 문장('지금 바로 정차하세요')과 겹치면 안 되니 그 끝 + 12 보다 왼쪽으로는 안 감
                   child: LayoutBuilder(builder: (context, box) {
-                    const size = 66.0;
+                    final size = sub != null ? 56.0 : 66.0;
                     double widthOf(String t) => (TextPainter(text: TextSpan(text: t, style: title), textDirection: TextDirection.ltr, textScaler: MediaQuery.textScalerOf(context))..layout()).width;
                     // (사용자 요청) 운행 · 경고 · 눈 기준 측정 모든 카드에서 캐릭터 자리 하나로 고정 — 기준은 0 ~ 3단계 문구 중 가장 긴 줄
                     final longest = _allStageLines.map(widthOf).reduce(max);
@@ -248,33 +246,28 @@ class StageMessage extends StatelessWidget {
                     ]);
                   }),
                 ),
+                if (sub != null) ...[
+                  const SizedBox(height: 4),
+                  // (사용자 요청) 쉼터 줄이 아직 안 왔으면('') 자리만 잡아 두고 안 보이게 → 오면 부드럽게 나타남 (카드 글이 튀지 않게)
+                  AnimatedOpacity(
+                    opacity: sub!.isEmpty ? 0 : 1,
+                    duration: const Duration(milliseconds: 200),
+                    child: Row(children: [
+                    const Icon(Icons.location_on_rounded, size: 16, color: AppColors.navy),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(sub!, maxLines: 1, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
+                      ),
+                    ),
+                  ])),
+                ],
               ]),
             ),
           ]),
-    ),
-    if (sub != null) ...[
-      const SizedBox(height: 10),
-      // (사용자 요청) 쉼터 줄이 아직 안 왔으면('') 자리만 잡아 두고 안 보이게 → 오면 부드럽게 나타남
-      AnimatedOpacity(
-        opacity: sub!.isEmpty ? 0 : 1,
-        duration: const Duration(milliseconds: 200),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4),
-          child: Row(children: [
-            const Icon(Icons.location_on_rounded, size: 18, color: AppColors.textPrimary),
-            const SizedBox(width: 6),
-            Expanded(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Text(sub!, maxLines: 1, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
-              ),
-            ),
-          ]),
-        ),
-      ),
-    ],
-    ]);
+    );
   }
 }
 
