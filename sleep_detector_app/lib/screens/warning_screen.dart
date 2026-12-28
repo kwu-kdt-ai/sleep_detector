@@ -806,7 +806,7 @@ class _WarningScreenState extends State<WarningScreen> {
             child: StageLayout(
               // (사용자 요청) 위 제목('쉬어 가세요')은 빼고 작은 '● 운행 중' 만 — 단계 · 운전 시간은 아래 카드에
               camRatio: 0.57, // (사용자 요청) 카메라 더 크게 · 모든 운행 · 경고 화면 같은 크기 · // (사용자 요청) 카메라 크기는 운행 0단계와 무조건 같게
-              actionsHeight: _stage >= 3 && !_wakePressed ? 88 : 76, // (사용자 요청) 버튼 칸은 2단계와 같게 — 3단계 [깨어 있어요] 만 운전 중에 누르기 쉽게 더 높게
+              actionsHeight: _stage >= 3 && !_wakePressed ? 104 : 76, // (사용자 요청) 버튼 칸은 2단계와 같게 — 3단계 [깨어 있어요] 만 대놓고 크게
               header: DriveStatusStrip(stage: _stage, reportedAt: _stage >= 3 ? _openedAt : null, faceLost: widget.faceLost), // 관리자에게 알린 시각
               headerInset: 0,
               gap: 32, // (사용자 요청) 카드도 조금 아래로 (28 → 32) · // (사용자 요청) 카드 조금 더 아래로 · 모든 단계 같은 자리
@@ -835,7 +835,7 @@ class _WarningScreenState extends State<WarningScreen> {
                 // (사용자 요청) 누르기 전 = 아주 큰 [깨어 있어요] 하나 / 누른 뒤 = 2단계처럼 [쉼터 안내 | 정차했어요] 나란히
                 if (_stage >= 3 && driving && !_wakePressed) ...[
                   SizedBox(
-                    height: 80 + Theme.of(context).visualDensity.baseSizeAdjustment.dy, // (사용자 요청) 운전 중에 누르는 버튼이라 2단계 버튼(68)보다 조금 더 높게 (80)
+                    height: 96 + Theme.of(context).visualDensity.baseSizeAdjustment.dy, // (사용자 요청) 운전 중에 바로 누르는 버튼 — 다른 단계와 다르게 대놓고 크게 (96) · 위 카드와는 16 이상 띄움
                     child: ElevatedButton(
                       // (사용자 요청) 누른 뒤에는 초록 [정차했어요] 로 바뀜 → '정차하셨나요?' 확인 → 휴식 화면
                       // (사용자 요청) 누른 뒤에는 [가까운 쉼터 안내] 로 바뀜
@@ -853,19 +853,20 @@ class _WarningScreenState extends State<WarningScreen> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(_wakePressed ? '쉼터 안내' : '깨어 있어요',
-                              style: const TextStyle(fontSize: 28, height: 1.15, fontWeight: FontWeight.w700)), // (사용자 요청) 운전 중에 바로 보이게 28
+                              style: const TextStyle(fontSize: 32, height: 1.1, fontWeight: FontWeight.w800, letterSpacing: -0.5)), // (사용자 요청) 운전 중에 한눈에 — 크고 굵게 32
                           if (_wakePressed) ...[
                             const SizedBox(height: 2),
                             const Text('확인했어요 · 가까운 졸음쉼터를 알려 드려요', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
                           ],
                           if (!_wakePressed) ...[
-                            const SizedBox(height: 4),
+                            const SizedBox(height: 6),
+                            // (사용자 요청) 애플식 위계 — 큰 글 아래 작은 안내는 한 단계 약하게 (흰색 80%)
                             FittedBox(
                               fit: BoxFit.scaleDown,
                               child: Text(
                                   _wakeTimedOut ? '관리자가 곧 연락드려요 · 깨어 있으면 눌러 주세요' : '$_wakeLeft초 안에 눌러 주세요',
                                   maxLines: 1,
-                                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+                                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Color(0xCCFFFFFF))),
                             ),
                           ],
                         ],
