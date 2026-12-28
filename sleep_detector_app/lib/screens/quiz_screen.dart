@@ -344,7 +344,7 @@ class _QuizScreenState extends State<QuizScreen> {
                       // (사용자 요청) 듣는 동안은 들은 문장 대신 '…' 만 · 결과는 해야 할 일 한 문장만 크고 굵게 ('확인했어요' · '응답이 없어 …' 같은 덧붙임은 뺌)
                       Text(
                         _message.isNotEmpty ? _resultParts(_message).$1 : '…',
-                        style: TextStyle(fontSize: 30, height: 1.2, fontWeight: _message.isNotEmpty ? FontWeight.w800 : FontWeight.w700, letterSpacing: -0.6,
+                        style: TextStyle(fontSize: 27, height: 1.2, fontWeight: _message.isNotEmpty ? FontWeight.w800 : FontWeight.w700, letterSpacing: -0.6, // (사용자 요청) '안전한 곳에 정차해 주세요' 가 한 줄에 들어가게 30 → 27
                             color: _message.isNotEmpty ? AppColors.textPrimary : AppColors.textMuted),
                       ),
                     ],
