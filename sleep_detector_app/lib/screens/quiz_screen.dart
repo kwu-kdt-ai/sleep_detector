@@ -319,12 +319,12 @@ class _QuizScreenState extends State<QuizScreen> {
                 ),
                 const Spacer(), // (사용자 요청) 마이크는 위 문장 카드와 아래 '듣는 중' 칸 사이 정가운데 (위 · 아래 여백 같게)
                 // 마이크 (듣는 중이면 물결)
-                Center(child: _MicOrbit(active: listening, color: stateColor)), // (사용자 요청) 아래 칸 크기를 고정해서 마이크는 늘 그 자리
+                Center(child: _MicOrbit(active: listening, color: stateColor)),
                 const Spacer(),
                 // 들은 글자 · 결과 (11/24 사용자 요청으로 다시 넣음)
                 // (11/24 사용자 요청) 조금 위로 · 크게
                 Container(
-                  height: 150, // (사용자 요청) 듣는 중 · 결과 모두 같은 크기 칸 (머리말 + 큰 글 두 줄까지)
+                  constraints: const BoxConstraints(minHeight: 110), // (사용자 요청) 칸 크기 · 글 자리는 처음대로
                   padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
                   decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(AppRadius.card), boxShadow: AppShadow.card),
                   child: Column(
@@ -341,7 +341,7 @@ class _QuizScreenState extends State<QuizScreen> {
                               style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w600, letterSpacing: -0.3, color: AppColors.textSecondary)),
                         ),
                       ]),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 18), // (사용자 요청) 처음대로 — 머리말 아래 18
                       // (사용자 요청) 듣는 동안은 들은 문장 대신 '…' 만 · 결과는 해야 할 일 한 문장만 크고 굵게 ('확인했어요' · '응답이 없어 …' 같은 덧붙임은 뺌)
                       Text(
                         _message.isNotEmpty ? _keepWords(_resultParts(_message).$1) : '…',
