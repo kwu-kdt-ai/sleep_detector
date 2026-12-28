@@ -1,10 +1,10 @@
 // ═══════════════════════════════════════════════════════════════
 // screens/splash_screen.dart — 스플래시 · 자동 로그인
 // ═══════════════════════════════════════════════════════════════
-// 담당: C (10/14 D → C)   |   우선: P0
+// 담당: 전지혜 (권덕윤 → 전지혜)   |   우선: P0
 //
 // [이 파일이 하는 일]
-//   - (11/16 팀장) 첫 실행 사용 동의 창은 뺌 — [운행 시작] 때 권한 안내창 → 휴대폰 권한 창으로 한 번에 받음 (home_screen)
+//   - (11/16 박은비) 첫 실행 사용 동의 창은 뺌 — [운행 시작] 때 권한 안내창 → 휴대폰 권한 창으로 한 번에 받음 (home_screen)
 //   - 저장된 토큰 확인 → 메인 / 로그인으로 이동
 //
 // 자세한 내용: 「파일 구조」 문서 · 「파이널 프로젝트 최종 기획안 10.13」
@@ -32,7 +32,7 @@ class SplashScreen extends StatefulWidget {
 /// 시작 화면 바탕 남색
 
 class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderStateMixin {
-  // (11/25 팀장) 단계 얼굴 4개(초록 → 노랑 → 주황 → 빨강)가 차례로 위아래로 뛰는 파도타기 로딩
+  // (11/25 박은비) 단계 얼굴 4개(초록 → 노랑 → 주황 → 빨강)가 차례로 위아래로 뛰는 파도타기 로딩
   late final AnimationController _wave = AnimationController(vsync: this, duration: const Duration(milliseconds: 1400))..repeat();
 
   @override

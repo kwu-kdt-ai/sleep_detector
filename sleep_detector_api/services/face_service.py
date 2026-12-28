@@ -1,7 +1,7 @@
 # ═══════════════════════════════════════════════════════════════
 # services/face_service.py — 서버 확인 판정 (MediaPipe EAR · CNN)  ⭐ 핵심
 # ═══════════════════════════════════════════════════════════════
-# 담당: A   |   우선: P0
+# 담당: 김세호   |   우선: P0
 #
 # [이 파일이 하는 일]
 #   - 앱이 보낸 의심 사진에서 MediaPipe Face Landmarker 로 눈 점 12개 → EAR 계산 (항상)
@@ -83,7 +83,7 @@ MODEL_URL = (
 )
 
 # MediaPipe 눈 점 (EAR 순서 p1~p6). 이름은 '사진에서 보이는 쪽' 기준 — 본인 기준으로는 반대
-#   LEFT_EYE  = 사진 왼쪽 눈 = 본인 오른눈 (AI-Hub JSON 의 Leye 와 같은 눈, B 확인 10/27)
+#   LEFT_EYE  = 사진 왼쪽 눈 = 본인 오른눈 (AI-Hub JSON 의 Leye 와 같은 눈, 장수연 확인 10/27)
 #   RIGHT_EYE = 사진 오른쪽 눈 = 본인 왼눈
 LEFT_EYE = [33, 160, 158, 133, 153, 144]
 RIGHT_EYE = [362, 385, 387, 263, 373, 380]
@@ -348,7 +348,7 @@ def check_eyes(image_path: str, user_id=None, reason: str | None = None, **kwarg
         try:
             raw = _real(image_path, threshold)
         except Exception as e:
-            print(f"[face_service] 진짜 판정 실패 → 앱 판단대로: {type(e).__name__} {e}")   # A 수정 (10/27)
+            print(f"[face_service] 진짜 판정 실패 → 앱 판단대로: {type(e).__name__} {e}")   # 김세호 수정 (10/27)
             if FALLBACK_ON_ERROR:
                 # 오류 발생 시 앱(ML Kit)의 "졸음 의심" 판단을 우선시하도록 얼굴 없음과 동일하게 처리
                 raw = {

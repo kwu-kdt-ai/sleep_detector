@@ -1,7 +1,7 @@
 # ═══════════════════════════════════════════════════════════════
 # config.py — 서버 기준 숫자 · 스위치를 한곳에 모은 파일
 # ═══════════════════════════════════════════════════════════════
-# 담당: 팀장   |   우선: P0
+# 담당: 박은비   |   우선: P0
 #
 # [쓰는 법]
 #   from config import EAR_THRESHOLD, WINDOW_MIN
@@ -30,7 +30,7 @@ def _env_bool(name: str, default: bool) -> bool:
 # True 면 시간 기준이 짧아짐 (10분→3분, 15분→1분, 2시간→2분 · 11/10 단계 창 1분 → 3분). .env 에 DEMO_MODE=true 로도 켤 수 있음
 DEMO_MODE = _env_bool("DEMO_MODE", False)
 
-# (11/15 팀장) 예비 경고 끔 — 1단계가 이미 가벼운 알림(화면 전환 없음)이라 역할이 겹침. 첫 졸음 = 1단계, 두 번째 = 2단계
+# (11/15 박은비) 예비 경고 끔 — 1단계가 이미 가벼운 알림(화면 전환 없음)이라 역할이 겹침. 첫 졸음 = 1단계, 두 번째 = 2단계
 #   다시 켜려면 .env 에 PRE_WARN_ON=true (detect.py · sleep_state.try_pre_warn 은 그대로 남겨 둠)
 PRE_WARN_ON = _env_bool("PRE_WARN_ON", False)
 
@@ -46,7 +46,7 @@ CONFIRM_OPEN_MARGIN = 0.03    # EAR 이 기준 + 이 값 이상이면 '확실히
 #   11/03 모델 교체: AI-Hub 548 컬러 추가 학습 eye_cnn_548.pt (폰 컬러 카메라용, 기준 0.4 그대로, eye_cnn.ipynb 7-6)
 #     Validation 151명 83.1% → 99.4%, 팀 사진 그대로 · 반쯤 감음 50 → 78/109. 적외선 카메라면 eye_cnn_aihub.pt
 #   취소는 CNN · EAR 둘 다 '확실히 뜸' 일 때만 (face_service._normalize)
-#   torch(tools/requirements-cnn.txt) · 모델 파일이 없는 PC 는 자동으로 EAR 만 씀 (A · B · 팀장 PC 에만 설치)
+#   torch(tools/requirements-cnn.txt) · 모델 파일이 없는 PC 는 자동으로 EAR 만 씀 (김세호 · 장수연 · 박은비 PC 에만 설치)
 USE_CNN = True
 CNN_CLOSED_PROB = 0.4         # 감음 확률이 이 값 이상이면 감음 (CNN_OPEN_MARGIN 0.1 → 0.3 미만이면 '확실히 뜸')
 CNN_INPUT_SIZE = 64           # 눈 잘라 흑백 64×64 (학습 노트북과 같은 값)
@@ -61,7 +61,7 @@ CALIB_MAX = 0.25              # 기준 상한 (실패하면 EAR_THRESHOLD)
 
 # ── 경고 단계 (sleep_state · agent_service) ───────────
 WINDOW_MIN = 3 if DEMO_MODE else 10      # 졸음 횟수를 세는 창 · 1단계 자동 해제 시간
-AGENT_MAX_STEP_UP = 0         # (11/16 팀장) 단계는 규칙만 — Agent 는 경고 뒤에 보고서 · 요약만 쓴다 (전: 최대 +1)
+AGENT_MAX_STEP_UP = 0         # (11/16 박은비) 단계는 규칙만 — Agent 는 경고 뒤에 보고서 · 요약만 쓴다 (전: 최대 +1)
 STAGE_MAX = 3
 STAGE_LABELS = {0: "정상", 1: "주의", 2: "휴식 권고", 3: "긴급"}
 STAGE3_REPEAT_SEC = 30        # 3단계 경고 반복 간격 (앱)
@@ -84,7 +84,7 @@ DRIVER_VOICE_MAX_CHARS = 50   # (11/16) 한 번에 듣고 이해되는 길이 �
 
 # ── 음성 퀴즈 (voice_quiz_service, /quiz/answer) ──────
 QUIZ_MODE = "voice"           # 10/29 STT 시험으로 부품 A 확정 (STT 안 되면 "screen" = 부품 B)
-VOICE_QUIZ_TYPES = ("repeat",)  # (11/19 팀장) 운전 중 음성 퀴즈는 따라 말하기만 — 덧셈은 숫자를 기억해 계산하느라 자꾸 폰 화면을 보게 됨 (시연에서 찾음)
+VOICE_QUIZ_TYPES = ("repeat",)  # (11/19 박은비) 운전 중 음성 퀴즈는 따라 말하기만 — 덧셈은 숫자를 기억해 계산하느라 자꾸 폰 화면을 보게 됨 (시연에서 찾음)
                                 #   덧셈 출제 · 채점 코드는 voice_quiz_service 에 남겨 둠 → ("repeat", "add") 로 되돌릴 수 있음
 VOICE_QUIZ_MAX_TRIES = 2      # 이만큼 실패하면 단계 +1, reason = no_response
 LISTEN_SEC = 10               # 앱이 듣는 시간 — 10/29 STT 시험 7 → 10 (말을 시작하는 데 ~3초, 계산하느라 6~7초에 답하기도 함)

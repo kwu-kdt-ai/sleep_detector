@@ -1,7 +1,7 @@
 // ═══════════════════════════════════════════════════════════════
 // services/api_service.dart — 서버 통신 함수 모음
 // ═══════════════════════════════════════════════════════════════
-// 담당: C   |   우선: P0
+// 담당: 전지혜   |   우선: P0
 //
 // [이 파일이 하는 일]
 //   - 모든 요청에 로그인 토큰(JWT) 붙이기
@@ -90,15 +90,15 @@ class ApiService {
   // ── 함수들 (이름 약속 그대로) ───────────────────────────────────
 
   // 여러 장 사진을 보낼 칸 이름 — 서버(팀장 다수결 판정)와 맞춰 정할 것. 정해지면 이 한 줄만 바꾸면 됨 (11/10)
-  //   (11/23 팀장) AppConfig.microsleepPhotos = 1 로 통일 → frames 가 1장이라 이 칸은 지금 보내지 않음
+  //   (11/23 박은비) AppConfig.microsleepPhotos = 1 로 통일 → frames 가 1장이라 이 칸은 지금 보내지 않음
   //   지금 서버는 이 칸을 모르면 그냥 무시하고 'file' 1장으로 판정한다 → 서버가 바뀌기 전에도 앱은 그대로 돌아감
   static const String detectFramesField = 'files';
 
   // sendDetect (서버에 사진전송, 졸음판정 결과 서버에서 받아오기)
   //   jpgBytes = 대표 사진 1장 ('file', 지금까지와 같음 — 마지막 장)
-  //   frames   = 눈 감김일 때 감는 동안의 사진 여러 장 (처음 · 가운데 · 마지막, 찍은 순서, A eye_monitor.lastSuspectJpgs)
+  //   frames   = 눈 감김일 때 감는 동안의 사진 여러 장 (처음 · 가운데 · 마지막, 찍은 순서, 김세호 eye_monitor.lastSuspectJpgs)
   //              2장 이상일 때만 detectFramesField 로 같이 보냄 (고개 숙임 · PERCLOS 는 1장, 재전송은 0장)
-  //              (11/23 팀장) 눈 감김도 1장으로 통일 → frames 는 늘 1장이라 지금은 보내지 않음
+  //              (11/23 박은비) 눈 감김도 1장으로 통일 → frames 는 늘 1장이라 지금은 보내지 않음
   static Future<SleepResponse> sendDetect(Uint8List? jpgBytes, {
     String reason = '',
     double? closedSec,
@@ -187,7 +187,7 @@ class ApiService {
   // endDrive (운행 종료 — 서버가 진행 중인 운행을 끝냄. 2 · 3단계는 그대로 이어짐)
   static Future<Map<String, dynamic>> endDrive() => _postJson('/drive/end');
 
-  // (11/18 팀장) 운행 종료 리포트의 AI 문장 — /drive/end 가 준 report_id 로. {done, summary, advice, is_real}
+  // (11/18 박은비) 운행 종료 리포트의 AI 문장 — /drive/end 가 준 report_id 로. {done, summary, advice, is_real}
   static Future<Map<String, dynamic>> fetchDriveReport(String reportId) async {
     final headers = await AuthService.authHeaders();
     final res = await http.get(_uri('/drive/report/$reportId'), headers: headers).timeout(const Duration(seconds: 10));
@@ -209,7 +209,7 @@ class ApiService {
     }
   }
 
-  // (11/15 팀장) 3단계 [깨어 있어요] 응답 — 눌렀는지 · 몇 초 걸렸는지. 서버가 최근 3단계 경고에 붙여 관리자 웹에 보여 줌
+  // (11/15 박은비) 3단계 [깨어 있어요] 응답 — 눌렀는지 · 몇 초 걸렸는지. 서버가 최근 3단계 경고에 붙여 관리자 웹에 보여 줌
   static Future<Map<String, dynamic>> sendWake(bool pressed, double? sec) =>
       _postJson('/drive/wake', {'pressed': pressed, 'sec': sec});
 
@@ -252,7 +252,7 @@ class ApiService {
     return QuizAnswerResult.fromJson(data);
   }
 
-  // sendNoResponsePhoto (11/26 팀장) — 2번째 퀴즈가 끝난 순간의 사진을 '퀴즈 응답 없음' 경고에 붙이기
+  // sendNoResponsePhoto (11/26 박은비) — 2번째 퀴즈가 끝난 순간의 사진을 '퀴즈 응답 없음' 경고에 붙이기
   static Future<void> sendNoResponsePhoto(int eventId, Uint8List jpgBytes) async {
     final headers = await AuthService.authHeaders();
     headers.remove('Content-Type');
@@ -270,7 +270,7 @@ class ApiService {
   // sendChat (AI 규정 도우미에게 질문 보내고 답 받기)
   static Future<Map<String, dynamic>> sendChat(String message) => _postJson('/chat', {'message': message});
 
-  // fetchRoadDistances (B, 11/09 — 졸음쉼터까지 도로 거리 · 시간, 카카오 길찾기는 서버가 대신 물음)
+  // fetchRoadDistances (장수연, 11/09 — 졸음쉼터까지 도로 거리 · 시간, 카카오 길찾기는 서버가 대신 물음)
   //   destinations: [{'key', 'lat', 'lng'}] → {key: {'distance_m', 'duration_s'}} (못 구한 쉼터는 없음)
   //   부르는 곳: rest_area_service.withRoadDistance — 실패하면 거기서 직선 거리로 넘어감
   static Future<Map<String, dynamic>> fetchRoadDistances(

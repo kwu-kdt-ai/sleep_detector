@@ -1,7 +1,7 @@
 # ═══════════════════════════════════════════════════════════════
 # services/llm_service.py — LLM 졸음 상황 요약
 # ═══════════════════════════════════════════════════════════════
-# 담당: B   |   우선: P0
+# 담당: 장수연   |   우선: P0
 #
 # [이 파일이 하는 일]
 #   - 입력: 눈 뜸 확률 · 감김 시간 · PERCLOS · EAR · 졸음 종류 (숫자만 — 얼굴 사진은 AI 에 보내지 않음, 11/26)
@@ -103,7 +103,7 @@ def _facts_text(eye):
 
 
 def template_summary(eye):
-    """(11/16 팀장) AI 없이 숫자로 만든 요약 — 1단계(첫 졸음)는 LLM 을 부르지 않고 이것만 기록"""
+    """(11/16 박은비) AI 없이 숫자로 만든 요약 — 1단계(첫 졸음)는 LLM 을 부르지 않고 이것만 기록"""
     return {"summary": _template(eye or {}), "model": "rule", "is_real": False}
 
 
@@ -167,7 +167,7 @@ def _real_interpret(eye):
             return r.choices[0].message.content, model
         except Exception as e:
             errors.append(f"{model}: {type(e).__name__} {str(e)[:120]}")
-            # 시간 초과면 예비 모델로 또 기다리지 않는다 — 경고가 늦어지는 게 더 위험 (11/12 팀장). 다른 오류(한도 등)만 예비 모델로
+            # 시간 초과면 예비 모델로 또 기다리지 않는다 — 경고가 늦어지는 게 더 위험 (11/12 박은비). 다른 오류(한도 등)만 예비 모델로
             if "Timeout" in type(e).__name__:
                 break
     raise RuntimeError(" / ".join(errors))

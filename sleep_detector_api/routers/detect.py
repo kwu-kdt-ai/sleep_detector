@@ -1,7 +1,7 @@
 # ═══════════════════════════════════════════════════════════════
 # routers/detect.py — 졸음 의심 사진 확인 + 운행 API  ⭐ 핵심
 # ═══════════════════════════════════════════════════════════════
-# 담당: 팀장   |   우선: P0 (퀴즈 연결은 P1)
+# 담당: 박은비   |   우선: P0 (퀴즈 연결은 P1)
 #
 # [이 파일이 하는 일]
 #   - POST /detect — 앱이 '졸음 의심' 때만 보냄 (사진 1장 + reason · closed_sec · perclos · eye_open_prob · 위도 · 경도, JWT 필수)
@@ -24,7 +24,7 @@
 #       사진 1장 테스트(reason 없음)는 사진이 꼭 있어야 함 → 400
 #   - POST /drive/start — 운행 시작: 0 · 1단계만 0 으로 (2 · 3단계 · 10분 졸음 기록은 유지), 연속 운전 시간 시작
 #   - 휴식 중([정차했어요] ~ [운행 재개])에 온 /detect 는 기록하지 않음 — 휴식 화면 아래 운행 화면 카메라가 계속 돌아서
-#     쉬면서 눈을 감으면 단계가 올라가던 문제 (11/03 A 확인)
+#     쉬면서 눈을 감으면 단계가 올라가던 문제 (11/03 김세호 확인)
 #   - POST /drive/calibrate — 개인 기준 측정 사진 1장씩, 5장 모이면 서버 개인 기준 EAR 완성
 #   - POST /drive/ping — 30초마다 (사진 없음). 응답: stage · status · drive_min · rest_due · rest_message
 #   - POST /drive/rest — [정차했어요] → 휴식 시작 시각 기록
@@ -34,13 +34,13 @@
 #
 # [주의]
 #   - 응답 모양은 기획안 9-3 (졸음) · 9-5 (ping) 그대로 — 앱 sleep_response.dart · drive_status.dart 와 맞춰야 함
-#     (D 의 mock_server.py 와도 같은 모양 → 앱은 주소만 바꾸면 진짜 서버로 넘어감)
+#     (권덕윤의 mock_server.py 와도 같은 모양 → 앱은 주소만 바꾸면 진짜 서버로 넘어감)
 #   - 숫자는 _normalize 로 int / float 확정해서 보냄 ('5' 같은 문자열 사고 방지)
 #
 # [연결 약속 — 다른 사람 파일의 이름]
-#   - sleep_state (A): start_drive · reset · get_stage · add_sleep · set_stage · facts · start_rest · rest_elapsed_min · finish_rest
+#   - sleep_state (김세호): start_drive · reset · get_stage · add_sleep · set_stage · facts · start_rest · rest_elapsed_min · finish_rest
 #                      · get_ear_threshold · set_ear_threshold
-#   - face_service (A): check_eyes(path, user_id, reason) · calibrate(paths)
+#   - face_service (김세호): check_eyes(path, user_id, reason) · calibrate(paths)
 #   - drive_timer (팀장): start · ping · rest_done · drive_min
 #
 # 자세한 내용: 「파일 구조」 문서 · 「파이널 프로젝트 최종 기획안 10.13」
@@ -130,7 +130,7 @@ def _remove(path):
         pass
 
 
-# (11/25 팀장) 고개 숙임 경고에도 관리자 웹 사진 — 앱은 숙임을 처음 사진과 보내고, 서버가 취소하면(얼굴 없음 · 눈 뜸)
+# (11/25 박은비) 고개 숙임 경고에도 관리자 웹 사진 — 앱은 숙임을 처음 사진과 보내고, 서버가 취소하면(얼굴 없음 · 눈 뜸)
 #   숙인 채 계속이면 사진 없이 다시 보낸다 → 그 경고는 사진이 없었음. 취소된 사진을 잠깐(HELD_PHOTO_SEC) 들고 있다가
 #   사진 없이 온 경고가 확정되면 그 사진을 붙인다. 시간이 지나거나 다음 취소 사진이 오면 바로 지움 (개인정보)
 HELD_PHOTO_SEC = 60
@@ -182,7 +182,7 @@ def _open_stage2_event(session: Session, user_id: int) -> Optional[SleepEvent]:
 
 
 def _open_alert_event(session: Session, user_id: int) -> Optional[SleepEvent]:
-    """(11/26 팀장) [정차했어요] 를 누를 때 열려 있는 가장 최근의 2 · 3단계 경고 — 그 보고서에 '정차함' 을 남긴다."""
+    """(11/26 박은비) [정차했어요] 를 누를 때 열려 있는 가장 최근의 2 · 3단계 경고 — 그 보고서에 '정차함' 을 남긴다."""
     return session.scalar(
         select(SleepEvent)
         .where(SleepEvent.user_id == user_id, SleepEvent.stage >= 2, SleepEvent.status.in_(["미확인", "확인"]))
@@ -209,7 +209,7 @@ def method_counts() -> dict:
 # 운행 API
 # ───────────────────────────────────────────────
 # ───────────────────────────────────────────────
-# POST /drive/wake — (11/15 팀장) 3단계 [깨어 있어요] 응답 {pressed, sec}
+# POST /drive/wake — (11/15 박은비) 3단계 [깨어 있어요] 응답 {pressed, sec}
 #   3단계 경고는 들어오는 순간 관리자에게 긴급으로 이미 간다 → 여기서는 그 경고 기록(report.wake)에 응답만 덧붙인다
 #   pressed=True  : 10초 안에(또는 늦게라도) 눌렀음 → 관리자 웹 초록 '깨어 있음 (N초)'
 #   pressed=False : 10초 동안 안 누름 → 관리자 웹 빨간 '응답 없음' · 배너 '바로 전화하세요' (알림음은 다시 울리지 않음)
@@ -241,8 +241,8 @@ def drive_wake_handler(body: dict, session: Session = Depends(get_session), user
 
 @router.post("/drive/start")
 def drive_start_handler(session: Session = Depends(get_session), user: User = Depends(get_current_user)):
-    # 2 · 3단계는 유지 — 다시 시작으로 경고를 끌 수 없게 (기획안 8장, 11/03 A start_drive)
-    # (11/28 팀장) 단, [정차했어요] 뒤 15분이 지났으면 먼저 휴식 인정 (2 → 1단계 → 새 운행이라 0단계). 15분 전이면 휴식은 취소 · 2단계 그대로
+    # 2 · 3단계는 유지 — 다시 시작으로 경고를 끌 수 없게 (기획안 8장, 11/03 김세호 start_drive)
+    # (11/28 박은비) 단, [정차했어요] 뒤 15분이 지났으면 먼저 휴식 인정 (2 → 1단계 → 새 운행이라 0단계). 15분 전이면 휴식은 취소 · 2단계 그대로
     _auto_finish_rest(session, user.id, need_ended=False)
     stage = int(sleep_state.start_drive(user.id)["stage"])
     drive_timer.start(user.id)
@@ -273,7 +273,7 @@ async def drive_calibrate_handler(file: UploadFile = File(...), user: User = Dep
         return {"success": True, "count": count, "needed": config.CALIB_FRAMES, "done": False, "ear_threshold": None}
 
     try:
-        # (11/28 팀장) 5장 계산(MediaPipe)을 스레드에서 — async 함수 안에서 바로 돌리면 계산 동안 서버 전체가 멈춰
+        # (11/28 박은비) 5장 계산(MediaPipe)을 스레드에서 — async 함수 안에서 바로 돌리면 계산 동안 서버 전체가 멈춰
         #   [운행 시작] 의 /drive/start 가 그 뒤에 줄을 섰음 (Railway 에서 측정 뒤 운행 시작이 한참 늦던 원인). /detect 와 같은 방식
         threshold = await run_in_threadpool(face_service.calibrate, photos, user_id=user.id)   # user_id → 뜬 눈 EAR 중간값도 저장 (반쯤 감은 눈 기준, 11/10)
     finally:
@@ -296,7 +296,7 @@ def drive_ping_handler(
     stage = int(sleep_state.get_stage(user.id))
 
     if t["rest_overdue"]:                    # 휴게 알림 뒤 15분 안에 안 쉼 → 경고 1줄 (단계는 그대로)
-        # (11/23 팀장) 관리자 상세 'AI 분석 결과' 칸을 AI 없이 정해진 문장으로 채움 — 숫자 · 규정이 정해져 있어 정확하고 무료 한도도 안 씀
+        # (11/23 박은비) 관리자 상세 'AI 분석 결과' 칸을 AI 없이 정해진 문장으로 채움 — 숫자 · 규정이 정해져 있어 정확하고 무료 한도도 안 씀
         situation = (f"연속 {drive_timer.span_text(t['drive_min'])} 운전 · "
                      f"휴게 알림 뒤 {config.REST_GRACE_MIN}분 동안 쉬지 않음")
         session.add(SleepEvent(
@@ -317,7 +317,7 @@ def drive_ping_handler(
 
     out = {"stage": stage, "status": _label(stage), "drive_min": int(t["drive_min"]),
            "rest_due": bool(t["rest_due"]),
-           # (11/24 팀장) 휴게 안내는 다른 경고처럼 '○○님, ' 으로 시작
+           # (11/24 박은비) 휴게 안내는 다른 경고처럼 '○○님, ' 으로 시작
            "rest_message": f"{_driver_name(user.name) or '기사'}님, {t['rest_message']}" if t["rest_message"] else ""}
     new_token = refreshed_token(authorization, user)
     if new_token:                            # 앱이 저장해서 다음 요청부터 씀 (운행 중 401 방지)
@@ -356,7 +356,7 @@ def drive_state_handler(session: Session = Depends(get_session), user: User = De
 
 
 _session_start: dict[int, tuple] = {}   # user_id → (시작 시각, 그때 마지막 경고 id)
-# (11/18 팀장) 운행 종료 리포트의 AI 문장 — 뒤에서 채움. report_id → {user_id, done, summary, advice, is_real, at}
+# (11/18 박은비) 운행 종료 리포트의 AI 문장 — 뒤에서 채움. report_id → {user_id, done, summary, advice, is_real, at}
 _drive_reports: dict[str, dict] = {}
 DRIVE_REPORT_KEEP_SEC = 600   # 10분 지난 것은 지움 (앱은 화면을 연 동안만 물어봄)
 STAGE1_DELIVERED = "졸음이 감지됐어요. 정신 차려 주세요."   # (11/18) 앱 1단계 음성과 같은 문장 (drive_screen._stage1Voice · stage_texts)
@@ -366,13 +366,13 @@ _REASON_TEXT = {"microsleep": "순간 졸음", "perclos": "졸음 잦음", "no_f
 
 
 def _driver_name(name):
-    """(11/17 팀장) 기사 이름만 — '박은비' (없으면 ''). 앱 AuthService.driverName 과 같음
+    """(11/17 박은비) 기사 이름만 — '박은비' (없으면 ''). 앱 AuthService.driverName 과 같음
     운행 리포트: '이름 기사님' · 음성: '이름님' — 이름이 없으면 둘 다 '기사님'"""
     return (name or "").strip()
 
 
 def _fill_drive_report(report_id, stats):
-    """(11/18 팀장) [운행 종료] 뒤 뒤에서 — AI 리포트 문장을 만들어 _drive_reports 에 넣는다 (실패하면 템플릿 그대로 done)"""
+    """(11/18 박은비) [운행 종료] 뒤 뒤에서 — AI 리포트 문장을 만들어 _drive_reports 에 넣는다 (실패하면 템플릿 그대로 done)"""
     ai = agent_service.drive_report(stats)
     with _lock:
         item = _drive_reports.get(report_id)
@@ -383,7 +383,7 @@ def _fill_drive_report(report_id, stats):
 
 @router.get("/drive/report/{report_id}")
 def drive_report_handler(report_id: str, user: User = Depends(get_current_user)):
-    """(11/18 팀장) 운행 종료 리포트의 AI 문장 — 앱이 리포트 화면을 연 동안 몇 초마다 물어봄. 아직이면 done=False"""
+    """(11/18 박은비) 운행 종료 리포트의 AI 문장 — 앱이 리포트 화면을 연 동안 몇 초마다 물어봄. 아직이면 done=False"""
     with _lock:
         item = _drive_reports.get(report_id)
     if item is None or item["user_id"] != user.id:
@@ -395,7 +395,7 @@ def drive_report_handler(report_id: str, user: User = Depends(get_current_user))
 def drive_end_handler(background: BackgroundTasks, session: Session = Depends(get_session),
                       user: User = Depends(get_current_user)):
     """[운행 종료] — 단계는 그대로(2 · 3단계는 계속 이어짐), 진행 중인 운행만 끝냄.
-    (11/16 팀장) + 오늘 운행 AI 리포트: 운행 시간 · 졸음 횟수 · 최고 단계 · 휴식 · 시간표 · 다음 운행 조언"""
+    (11/16 박은비) + 오늘 운행 AI 리포트: 운행 시간 · 졸음 횟수 · 최고 단계 · 휴식 · 시간표 · 다음 운행 조언"""
     drive_timer.end(user.id)
     with _lock:
         started, last_id = _session_start.pop(user.id, (None, 0))
@@ -426,7 +426,7 @@ def drive_end_handler(background: BackgroundTasks, session: Session = Depends(ge
         "rest_min": sum(int(r.get("minutes") or 0) for r in rests),
         "timeline": timeline,
     }
-    # (11/18 팀장) 템플릿 문장으로 바로 답하고, AI 문장은 뒤에서 → 앱이 GET /drive/report/{report_id} 로 받아 바꿔 끼움
+    # (11/18 박은비) 템플릿 문장으로 바로 답하고, AI 문장은 뒤에서 → 앱이 GET /drive/report/{report_id} 로 받아 바꿔 끼움
     #   (전에는 AI 를 기다렸다 답해서, Gemini 가 느린 날엔 6초 시간 초과로 거의 템플릿이었음)
     ai = agent_service.drive_report_template(stats)
     report_id = uuid.uuid4().hex
@@ -456,7 +456,7 @@ def drive_rest_handler(session: Session = Depends(get_session), user: User = Dep
         sleep_state.start_rest(user.id)
         elapsed = 0.0
         stop_ev = _open_alert_event(session, user.id)
-        if stop_ev is not None:   # (11/26 팀장) AI 보고서 '기사님이 한 일' — [정차했어요] 를 눌러 정차함
+        if stop_ev is not None:   # (11/26 박은비) AI 보고서 '기사님이 한 일' — [정차했어요] 를 눌러 정차함
             _add_report(stop_ev, "stopped", {"at": datetime.now().strftime("%H:%M")})
             session.commit()
         with _lock:
@@ -498,7 +498,7 @@ def drive_resume_handler(session: Session = Depends(get_session), user: User = D
 
 
 def _auto_finish_rest(session: Session, user_id: int, need_ended: bool) -> None:
-    """(11/28 팀장) [정차했어요] → [운행 종료] 뒤 15분(REST_WAIT_SEC)이 지나면 [운행 재개] 없이도 휴식 인정 (2단계 → 1단계).
+    """(11/28 박은비) [정차했어요] → [운행 종료] 뒤 15분(REST_WAIT_SEC)이 지나면 [운행 재개] 없이도 휴식 인정 (2단계 → 1단계).
     need_ended: /drive/state 는 [운행 종료] 를 누른 경우만 (휴식 화면이 열린 채 몰래 풀리면 [운행 재개] 가 400 이 됨).
                 /drive/start 는 홈에서 새 운행을 고른 것이라 종료 여부와 상관없이."""
     elapsed = sleep_state.rest_elapsed_min(user_id)
@@ -552,7 +552,7 @@ BG_SESSION = SessionLocal   # 뒤에서 기록을 채울 때 쓰는 DB 세션 (�
 
 
 def _fill_ai_report(event_id, user_id, eye_info, facts, rule_stage, location):
-    """(11/16 팀장) 경고를 먼저 보낸 뒤 뒤에서 — LLM 상황 설명 → RAG 규정 → Agent 보고서 로 경고 기록 1건을 채운다.
+    """(11/16 박은비) 경고를 먼저 보낸 뒤 뒤에서 — LLM 상황 설명 → RAG 규정 → Agent 보고서 로 경고 기록 1건을 채운다.
     단계는 바꾸지 않는다 (규칙 단계 그대로, AGENT_MAX_STEP_UP = 0). 실패해도 템플릿 기록이 이미 저장돼 있음.
     (11/26) 얼굴 사진은 관리자 확인용 — AI(Gemini) 에는 보내지 않는다. 경고 수치값 (eye_info · facts) 만 넘긴다."""
     t0 = time.perf_counter()
@@ -580,7 +580,7 @@ def _fill_ai_report(event_id, user_id, eye_info, facts, rule_stage, location):
         report["is_real"] = {"llm": bool(analysis.get("is_real")), "rag": any(r.get("is_real") for r in regulations),
                              "agent": bool(agent["is_real"]), "driver_voice": False}
         event.summary = (analysis.get("summary") or event.summary or "")[:255]
-        # (11/18 팀장) guidance(기사님께 전달한 안내)는 덮어쓰지 않음 — 기사가 실제로 들은 문장 그대로
+        # (11/18 박은비) guidance(기사님께 전달한 안내)는 덮어쓰지 않음 — 기사가 실제로 들은 문장 그대로
         event.report = json.dumps(report, ensure_ascii=False)
         db.commit()
         print(f"[detect] 경고 #{event_id} AI 보고서 채움 (뒤에서) · LLM {t1 - t0:.1f}초 · RAG {t2 - t1:.1f}초 · "
@@ -616,7 +616,7 @@ async def detect_handler(
                 "sleep_count_10min": int(sleep_state.facts(user.id)["sleep_count_10min"]),
                 "voice_quiz": None, "regulations": [], "event_id": None}
     t_start = time.perf_counter()   # 단계별 걸린 시간 (응답이 느릴 때 어디서 걸렸는지 터미널로 보기, 11/05)
-    # 반쯤 감은 눈 확인 (11/10 팀장) — 앱이 눈 뜬 상태에서 10초마다 보낸 사진 1장
+    # 반쯤 감은 눈 확인 (11/10 박은비) — 앱이 눈 뜬 상태에서 10초마다 보낸 사진 1장
     #   서버 EAR < 출발 전 뜬 눈 EAR × 0.85 (face_service.check_half) → 최근 4번 중 3번이면 피로 확정 (sleep_state.add_half)
     #   확정 전에는 조용히 응답하고 사진은 바로 지움 (경고 · 취소 글자 없음). 확정되면 아래 PERCLOS 확정과 같은 길 (report 에 trigger half)
     half = None
@@ -670,7 +670,7 @@ async def detect_handler(
                 "sleep_count_10min": int(sleep_state.facts(user.id)["sleep_count_10min"]),
                 "voice_quiz": None, "regulations": [], "event_id": None}
 
-    # ②-1 (11/12 팀장 결정 · A sleep_state.try_pre_warn) 운행 중 첫 졸음 = 예비 경고
+    # ②-1 (11/12 팀장 결정 · 김세호의 sleep_state.try_pre_warn) 운행 중 첫 졸음 = 예비 경고
     #   0단계 · 이번 운행 처음이면 단계 · 10분 졸음 횟수를 건드리지 않고 알림만 (AI 안 부름 → 빠르게, 퀴즈 없음)
     #   반쯤 감은 눈 확정(half)은 건너뜀 — 이미 약 30초를 모은 확정이라 바로 1단계 (try_pre_warn 이 False)
     #   DB 에 남기지 않음 (운행 기록 · 관리자 경고 목록 · 통계에 0단계가 섞임) → 사진도 지움. 서버 로그 한 줄만
@@ -692,7 +692,7 @@ async def detect_handler(
     f = sleep_state.facts(user.id)
     facts = {"sleep_count_10min": int(f["sleep_count_10min"]), "last_closed_sec": float(f["last_closed_sec"] or 0),
              "drive_min": drive_timer.drive_min(user.id)}
-    # (11/12 팀장) 10분 횟수보다 단계가 높으면 = 주의(1단계)에서 다시 졸아 올라감 (휴식 뒤 1단계 등).
+    # (11/12 박은비) 10분 횟수보다 단계가 높으면 = 주의(1단계)에서 다시 졸아 올라감 (휴식 뒤 1단계 등).
     #   이때 "10분 안 첫 번째 졸음"이라고 하면 2단계와 말이 안 맞아서, 횟수 대신 이 이유를 문장에 쓴다
     #   (11/16) 2단계에서 또 졸아 3단계가 된 경우는 "휴식 권고 단계에서 다시 졸음"
     stage_note = (f"{config.STAGE_LABELS.get(prev_stage, '주의')} 단계에서 다시 졸음"
@@ -746,7 +746,7 @@ async def detect_handler(
         "is_real": {"llm": bool(analysis.get("is_real")), "rag": any(r.get("is_real") for r in regulations),
                     "agent": bool(agent["is_real"]), "driver_voice": bool(agent["voice_is_real"])},
     }
-    # (11/18 팀장) 경고 기록의 '기사님께 전달한 안내' = 기사가 실제로 들은 문장 (이름 빼고)
+    # (11/18 박은비) 경고 기록의 '기사님께 전달한 안내' = 기사가 실제로 들은 문장 (이름 빼고)
     #   1단계: 앱 고정 문장 (drive_screen._stage1Voice) · 2 · 3단계: 아래 driver_voice 의 문장. Agent 가 덮어쓰지 않음
     delivered = STAGE1_DELIVERED if stage <= 1 else agent["driver_voice"]
     event = SleepEvent(
@@ -762,10 +762,10 @@ async def detect_handler(
     session.refresh(event)
 
     # ⑧ 운전 중 음성 퀴즈 (경고를 저장한 뒤 → event_id 를 함께 기억)
-    #   (11/18 팀장) 2분 간격 뺌 — 목적은 깨우기. 2단계에 들어갈 때마다 반드시 낸다
+    #   (11/18 박은비) 2분 간격 뺌 — 목적은 깨우기. 2단계에 들어갈 때마다 반드시 낸다
     #   (질문 폭탄 걱정 없음: 2단계에서 또 졸면 퀴즈 없이 바로 3단계 · 3단계는 [깨어 있어요] 버튼)
     voice_quiz = None
-    # (11/15 팀장) 기사에게는 ① 정신 차리세요(예비 · 1단계) ② 쉬어 가세요(2) ③ 지금 멈추세요(3) — 퀴즈는 2단계부터
+    # (11/15 박은비) 기사에게는 ① 정신 차리세요(예비 · 1단계) ② 쉬어 가세요(2) ③ 지금 멈추세요(3) — 퀴즈는 2단계부터
     if config.QUIZ_MODE == "voice" and not released and stage == 2:  # 3단계는 [깨어 있어요] 버튼 (11/15)
         voice_quiz = voice_quiz_service.make_quiz(user.id, event_id=event.id)
 
@@ -780,7 +780,7 @@ async def detect_handler(
     return {
         **base, "is_sleep": True, "reason": reason, "stage": stage, "status": _label(stage),
         "summary": event.summary or "", "guidance": delivered,
-        # (11/16 팀장) 음성은 '이름 + 사실 하나 + 행동 하나' 한 문장 (약 4초)
+        # (11/16 박은비) 음성은 '이름 + 사실 하나 + 행동 하나' 한 문장 (약 4초)
         "driver_voice": f"{_driver_name(user.name) or '기사'}님, {agent['driver_voice']}",
         "sleep_count_10min": facts["sleep_count_10min"], "voice_quiz": voice_quiz,
         "regulations": [{"title": r["title"], "source": r["source"], "content": r["content"]} for r in regulations],

@@ -7,7 +7,7 @@
 #   - create_access_token(user_id, role) · decode_access_token(token)
 #   - 🆕 get_current_user — 라우터에서 user: User = Depends(get_current_user) 한 줄로 로그인한 사람을 받는다
 #       (토큰 없음 → 401, 토큰 이상 · 만료 → 401, 지워진 사용자 → 404)
-#       event.py · admin.py (D) · detect.py · quiz.py (팀장) 가 씀
+#       event.py · admin.py (권덕윤) · detect.py · quiz.py (팀장) 가 씀
 #
 # [주의]
 #   - 토큰 유효 시간은 config.TOKEN_EXPIRE_MIN (12시간) — 60분이면 운행 중에 끊김

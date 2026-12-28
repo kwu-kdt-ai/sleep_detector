@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════
-// screens/account_edit_screens.dart — 내 정보 한 칸 바꾸기 · 비밀번호 변경 (11/18 C)
+// screens/account_edit_screens.dart — 내 정보 한 칸 바꾸기 · 비밀번호 변경 (11/18 전지혜)
 // ═══════════════════════════════════════════════════════════════
 //   - EditFieldScreen : 이름 · 전화번호 · 차량번호 한 칸을 바꾸는 화면 (애플 설정 → 이름 바꾸기처럼)
 //                       위 제목 · 칸 하나 · 맞으면 체크/틀리면 X · 아래 [저장]. 저장하면 바뀐 내 정보를 돌려준다
@@ -294,7 +294,7 @@ class _PasswordScreenState extends State<PasswordScreen> {
   }
 }
 
-/// (11/18 C) 이메일 변경 — 지금 비밀번호 → 새 이메일 [인증번호 받기] → 인증번호 [확인] 하면 바로 바뀜
+/// (11/18 전지혜) 이메일 변경 — 지금 비밀번호 → 새 이메일 [인증번호 받기] → 인증번호 [확인] 하면 바로 바뀜
 ///   서버: POST /users/me/email/request {new_email, current_password} · /users/me/email/confirm {new_email, code}
 ///   바뀌면 바뀐 내 정보(Map)를 돌려주고 닫힌다. 구글 계정은 내 정보 화면에서 이 줄을 숨긴다
 class EmailChangeScreen extends StatefulWidget {

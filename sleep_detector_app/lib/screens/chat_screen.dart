@@ -1,7 +1,7 @@
 // ═══════════════════════════════════════════════════════════════
 // screens/chat_screen.dart — 규정 도우미 채팅
 // ═══════════════════════════════════════════════════════════════
-// 담당: B   |   우선: P2
+// 담당: 장수연   |   우선: P2
 //
 // [이 파일이 하는 일]
 //   - 졸음운전 · 휴게 규정 Q&A — 첫 인사, 추천 질문, 질문 → 답 + 근거 규정
@@ -16,9 +16,9 @@
 //     추천 질문은 서버가 주지 않아서 _greetingSuggestions — 답이 올 때마다 아직 안 물어본 것만 다시 보여 줌
 //   - 답 아래에 근거 규정(sources) — regulation_screen.dart 의 RegulationCard (collapsible), 누르면 원문
 //   - is_real == false → "AI 답변 아님 — 규정 원문" 표시
-//   - MainScreen(D) 의 '규정 도우미' 탭 안에 들어가므로 AppBar 없음 (제목은 MainScreen 이 보여 줌)
-//   - 서버 호출: api_service.dart(C) 에 chatHello · sendChat 이 아직 없어서 이 파일 아래 _chatHello · _sendChat.
-//     C 가 api_service.dart 에 만들면 그쪽으로 바꾼다. 토큰은 AuthService.authHeaders() (D)
+//   - MainScreen(권덕윤) 의 '규정 도우미' 탭 안에 들어가므로 AppBar 없음 (제목은 MainScreen 이 보여 줌)
+//   - 서버 호출: api_service.dart(전지혜) 에 chatHello · sendChat 이 아직 없어서 이 파일 아래 _chatHello · _sendChat.
+//     전지혜가 api_service.dart 에 만들면 그쪽으로 바꾼다. 토큰은 AuthService.authHeaders() (권덕윤)
 //
 // 자세한 내용: 「파일 구조」 문서 · 「파이널 프로젝트 최종 기획안 10.13」
 // ═══════════════════════════════════════════════════════════════
@@ -472,7 +472,7 @@ class _SourceLineState extends State<_SourceLine> {
   }
 }
 
-// ── 서버 호출 (C 가 api_service 에 chatHello · sendChat 을 만들면 그쪽으로) ──
+// ── 서버 호출 (전지혜가 api_service 에 chatHello · sendChat 을 만들면 그쪽으로) ──
 class _LoginRequired implements Exception {}
 
 // 첫 인사 (GET /chat/hello)

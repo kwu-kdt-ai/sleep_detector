@@ -1,7 +1,7 @@
 // ═══════════════════════════════════════════════════════════════
 // models/drive_status.dart — POST /drive/ping 응답 모양 (+ DriveState: GET /drive/state)
 // ═══════════════════════════════════════════════════════════════
-// 담당: C   |   우선: P0
+// 담당: 전지혜   |   우선: P0
 //
 // [이 파일이 하는 일]
 //   - stage · status · driveMin · restDue · restMessage

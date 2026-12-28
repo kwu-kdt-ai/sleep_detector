@@ -1,7 +1,7 @@
 # ═══════════════════════════════════════════════════════════════
 # schema/response.py — 서버가 돌려주는 JSON 모양 (Pydantic)
 # ═══════════════════════════════════════════════════════════════
-# 담당: D   |   우선: P0
+# 담당: 권덕윤   |   우선: P0
 #
 # [이 파일이 하는 일]
 #   - SleepEventResponse (경고 1건, 운행 기록 · 관리자 목록에서 씀)
@@ -33,7 +33,7 @@ class UserResponse(BaseModel):
     role: str  # user / admin
     phone: Optional[str] = None        # 기사 연락처 (관리자가 경고를 보고 전화할 때). 안 적었으면 null
     vehicle_no: Optional[str] = None   # 차량번호. 안 적었으면 null
-    emp_no: Optional[str] = None       # 사번 (11/17 C · 사번으로 가입한 기사만)
+    emp_no: Optional[str] = None       # 사번 (11/17 전지혜 · 사번으로 가입한 기사만)
 
 
 class LoginResponse(BaseModel):

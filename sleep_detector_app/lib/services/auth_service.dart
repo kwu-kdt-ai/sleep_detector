@@ -1,7 +1,7 @@
 // ═══════════════════════════════════════════════════════════════
 // services/auth_service.dart — 회원가입 · 로그인 · 구글 로그인 · 토큰 저장
 // ═══════════════════════════════════════════════════════════════
-// 담당: D   |   우선: P0
+// 담당: 권덕윤   |   우선: P0
 //
 // [이 파일이 하는 일]
 //   - 토큰은 flutter_secure_storage
@@ -86,13 +86,13 @@ class AuthService {
 
   static Future<void> clearEyeThreshold() => _storage.delete(key: _eyeThresholdKey);
 
-  // (11/17 C) 알림 화면을 마지막으로 본 시각 — 그 뒤에 생긴 경고만 '새 알림' (빨간 점 · 숫자)
+  // (11/17 전지혜) 알림 화면을 마지막으로 본 시각 — 그 뒤에 생긴 경고만 '새 알림' (빨간 점 · 숫자)
   static const String _noticeSeenKey = 'notice_seen_at';
   static Future<DateTime?> getNoticeSeenAt() async =>
       DateTime.tryParse(await _storage.read(key: _noticeSeenKey) ?? '');
   static Future<void> saveNoticeSeenAt(DateTime t) => _storage.write(key: _noticeSeenKey, value: t.toIso8601String());
 
-  // (11/18 C) 알림 = 관리자가 조치를 완료한 경고만. 조치 시각은 서버가 안 알려 줘서 '이미 본 경고 id' 로 읽음을 가린다
+  // (11/18 전지혜) 알림 = 관리자가 조치를 완료한 경고만. 조치 시각은 서버가 안 알려 줘서 '이미 본 경고 id' 로 읽음을 가린다
   static const String _noticeIdsKey = 'notice_seen_ids';
 
   // (11/18 피드백) 자동 로그인 — 로그인 화면 체크 (기본 켬). 끄면 앱을 다시 열 때 로그인 화면부터
@@ -126,9 +126,9 @@ class AuthService {
     String? phone,
     String? vehicleNo,
     bool privacyAgreed = false,
-    String? empNo, // (11/17 C) 사번 — 보내면 phoneToken 도 꼭 (서버가 전화 인증을 확인)
+    String? empNo, // (11/17 전지혜) 사번 — 보내면 phoneToken 도 꼭 (서버가 전화 인증을 확인)
     String? phoneToken,
-    String? emailToken, // (11/17 C) 이메일 인증 표 — empNo 를 보내면 꼭
+    String? emailToken, // (11/17 전지혜) 이메일 인증 표 — empNo 를 보내면 꼭
   }) async {
     final res = await _send(() => http.post(_uri('/users/signup'), headers: _json, body: jsonEncode({
       'email': email,
@@ -145,14 +145,14 @@ class AuthService {
     return _decode(res);
   }
 
-  /// (11/17 C) 회원가입 1단계 — 사번이 회사 명단에 있고 아직 가입 안 했는지. 맞으면 서버가 정리한 사번을 돌려준다
+  /// (11/17 전지혜) 회원가입 1단계 — 사번이 회사 명단에 있고 아직 가입 안 했는지. 맞으면 서버가 정리한 사번을 돌려준다
   static Future<String> checkEmployee(String empNo) async {
     final res = await _send(() => http.post(_uri('/users/employee/check'), headers: _json, body: jsonEncode({'emp_no': empNo})));
     if (res.statusCode != 200) throw _error(res);
     return (_decode(res)['emp_no'] ?? empNo).toString();
   }
 
-  /// (11/17 C) 전화번호 인증번호 받기. 시연용 서버는 문자 대신 번호를 돌려준다 (진짜 문자를 보내면 null)
+  /// (11/17 전지혜) 전화번호 인증번호 받기. 시연용 서버는 문자 대신 번호를 돌려준다 (진짜 문자를 보내면 null)
   static Future<String?> sendPhoneCode(String phone) async {
     final res = await _send(() => http.post(_uri('/users/phone/send'), headers: _json, body: jsonEncode({'phone': phone})));
     if (res.statusCode != 200) throw _error(res);
@@ -160,14 +160,14 @@ class AuthService {
     return code?.toString();
   }
 
-  /// (11/17 C) 이메일 인증번호 받기. 시연용 서버는 메일 대신 번호를 돌려준다
+  /// (11/17 전지혜) 이메일 인증번호 받기. 시연용 서버는 메일 대신 번호를 돌려준다
   static Future<String?> sendEmailCode(String email) async {
     final res = await _send(() => http.post(_uri('/users/email/send'), headers: _json, body: jsonEncode({'email': email})));
     if (res.statusCode != 200) throw _error(res);
     return _decode(res)['demo_code']?.toString();
   }
 
-  /// (11/17 C) 이메일 인증번호 확인 — 맞으면 가입할 때 같이 보낼 인증 표(email_token)
+  /// (11/17 전지혜) 이메일 인증번호 확인 — 맞으면 가입할 때 같이 보낼 인증 표(email_token)
   static Future<String> verifyEmailCode(String email, String code) async {
     final res = await _send(
         () => http.post(_uri('/users/email/verify'), headers: _json, body: jsonEncode({'email': email, 'code': code})));
@@ -175,7 +175,7 @@ class AuthService {
     return _decode(res)['email_token'].toString();
   }
 
-  /// (11/17 C) 인증번호 확인 — 맞으면 가입할 때 같이 보낼 인증 표(phone_token)
+  /// (11/17 전지혜) 인증번호 확인 — 맞으면 가입할 때 같이 보낼 인증 표(phone_token)
   static Future<String> verifyPhoneCode(String phone, String code) async {
     final res = await _send(
         () => http.post(_uri('/users/phone/verify'), headers: _json, body: jsonEncode({'phone': phone, 'code': code})));
@@ -214,7 +214,7 @@ class AuthService {
 
     final email = firebaseUser.email!;
     final name = (firebaseUser.displayName ?? '').trim().isNotEmpty ? firebaseUser.displayName!.trim() : email.split('@').first;
-    // (11/27 팀장) Firebase 가 준 확인증(id_token)도 같이 보냄 — 서버가 FIREBASE_VERIFY=true 면 이걸 검사해서, 앱 없이 이메일만 보내 남의 구글 계정으로 들어오는 것을 막음
+    // (11/27 박은비) Firebase 가 준 확인증(id_token)도 같이 보냄 — 서버가 FIREBASE_VERIFY=true 면 이걸 검사해서, 앱 없이 이메일만 보내 남의 구글 계정으로 들어오는 것을 막음
     final idToken = await firebaseUser.getIdToken();
     final res = await _send(() => http.post(_uri('/users/google'), headers: _json, body: jsonEncode({'email': email, 'name': name, 'firebase_uid': firebaseUser.uid, 'id_token': idToken})));
     if (res.statusCode != 200) {
@@ -224,7 +224,7 @@ class AuthService {
     return _saveLogin(_decode(res));
   }
 
-  /// (11/17 팀장) 기사 이름만 — '박은비' (없으면 '') · 서버 detect._driver_name 과 같음
+  /// (11/17 박은비) 기사 이름만 — '박은비' (없으면 '') · 서버 detect._driver_name 과 같음
   ///   화면(홈 인사): '$이름 기사님' · 음성: '$이름님' — 이름이 없으면 둘 다 '기사님'
   static String driverName(String? name) => (name ?? '').trim();
 
@@ -251,21 +251,21 @@ class AuthService {
       'name': ?name, // (11/18) 내 정보에서 이름 바꾸기
       'phone': ?phone,
       'vehicle_no': ?vehicleNo,
-      'emp_no': ?empNo, // (11/25 팀장) 구글로 처음 들어온 기사의 사번 (한 번만, 서버가 명단 확인)
+      'emp_no': ?empNo, // (11/25 박은비) 구글로 처음 들어온 기사의 사번 (한 번만, 서버가 명단 확인)
     };
     final res = await _send(() async => http.patch(_uri('/users/me'), headers: await authHeaders(), body: jsonEncode(body)));
     if (res.statusCode != 200) throw _error(res);
     return _decode(res);
   }
 
-  /// (11/18 C) 비밀번호 변경 — PUT /users/me/password. 지금 비밀번호가 틀리거나 새 비밀번호 규칙이 틀리면 서버 문구로 AuthException
+  /// (11/18 전지혜) 비밀번호 변경 — PUT /users/me/password. 지금 비밀번호가 틀리거나 새 비밀번호 규칙이 틀리면 서버 문구로 AuthException
   static Future<void> changePassword({required String current, required String next}) async {
     final res = await _send(() async => http.put(_uri('/users/me/password'),
         headers: await authHeaders(), body: jsonEncode({'current_password': current, 'new_password': next})));
     if (res.statusCode != 200) throw _error(res);
   }
 
-  /// (11/18 C) 이메일 변경 1단계 — 새 이메일 + 지금 비밀번호 → 새 이메일로 인증번호. 시연용 서버는 번호(dev_code)를 돌려준다
+  /// (11/18 전지혜) 이메일 변경 1단계 — 새 이메일 + 지금 비밀번호 → 새 이메일로 인증번호. 시연용 서버는 번호(dev_code)를 돌려준다
   static Future<String?> requestEmailChange({required String newEmail, required String currentPassword}) async {
     final res = await _send(() async => http.post(_uri('/users/me/email/request'),
         headers: await authHeaders(), body: jsonEncode({'new_email': newEmail, 'current_password': currentPassword})));
@@ -273,7 +273,7 @@ class AuthService {
     return _decode(res)['dev_code']?.toString();
   }
 
-  /// (11/18 C) 이메일 변경 2단계 — 인증번호가 맞으면 바뀐 내 정보
+  /// (11/18 전지혜) 이메일 변경 2단계 — 인증번호가 맞으면 바뀐 내 정보
   static Future<Map<String, dynamic>> confirmEmailChange({required String newEmail, required String code}) async {
     final res = await _send(() async => http.post(_uri('/users/me/email/confirm'),
         headers: await authHeaders(), body: jsonEncode({'new_email': newEmail, 'code': code})));
@@ -281,7 +281,7 @@ class AuthService {
     return _decode(res);
   }
 
-  /// (11/18 C) 이메일 찾기 — 전화번호 인증 표(phone_token)로 그 번호로 가입한 이메일(가려진 것) 목록
+  /// (11/18 전지혜) 이메일 찾기 — 전화번호 인증 표(phone_token)로 그 번호로 가입한 이메일(가려진 것) 목록
   static Future<List<Map<String, dynamic>>> findEmail({required String phone, required String phoneToken}) async {
     final res = await _send(() => http.post(_uri('/users/find-email'),
         headers: _json, body: jsonEncode({'phone': phone, 'phone_token': phoneToken})));
@@ -290,7 +290,7 @@ class AuthService {
     return list is List ? list.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList() : const [];
   }
 
-  /// (11/18 C) 비밀번호 찾기 — 가입한 이메일 인증 표(email_token)로 새 비밀번호 저장
+  /// (11/18 전지혜) 비밀번호 찾기 — 가입한 이메일 인증 표(email_token)로 새 비밀번호 저장
   static Future<void> resetPassword({required String email, required String emailToken, required String newPassword}) async {
     final res = await _send(() => http.post(_uri('/users/password/reset'),
         headers: _json, body: jsonEncode({'email': email, 'email_token': emailToken, 'new_password': newPassword})));

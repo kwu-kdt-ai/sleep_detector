@@ -4,14 +4,28 @@
 
 > **스마트폰 카메라 1차 분석 + 서버 AI 2차 판정으로 운전자의 졸음을 감지하고, 단계별 경고 · 음성 퀴즈 · 휴게 안내 · 관리자 긴급 대응으로 졸음운전 사고를 예방하는 서비스**
 
-* **배포 주소**: [https://sleep-detector.168-110-15-196.sslip.io](https://sleep-detector.168-110-15-196.sslip.io) (관리자 웹)
-* **API 문서(Swagger)**: [https://sleep-detector.168-110-15-196.sslip.io/docs](https://sleep-detector.168-110-15-196.sslip.io/docs)
-* **웹 시연판**: [https://kwu-kdt-ai.github.io/sleep_detector/app/](https://kwu-kdt-ai.github.io/sleep_detector/app/) (설치 없이 앱 화면 체험 · 카메라 · 서버 · AI는 흉내 낸 것)
-* **릴리스**: [v2.0 1인 고도화](https://github.com/kwu-kdt-ai/sleep_detector/releases/tag/v2.0) · [v1.1 팀 프로젝트](https://github.com/kwu-kdt-ai/sleep_detector/releases/tag/v1.1) (APK · 시연 영상 · 발표 자료)
+<p align="center">
+  <a href="https://sleep-detector.168-110-15-196.sslip.io">관리자 웹 배포</a> ·
+  <a href="https://sleep-detector.168-110-15-196.sslip.io/docs">API 문서(Swagger)</a> ·
+  <a href="https://kwu-kdt-ai.github.io/sleep_detector/app/">운전자 앱 웹 시연판</a>
+</p>
+
+<p align="center">
+  <a href="./sleep_detector_api/README.md">서버 README</a> ·
+  <a href="./sleep_detector_app/README.md">앱 README</a> ·
+  <a href="./notebooks/README.md">노트북 README</a><br>
+</p>
+
+<p align="center">
+  <a href="https://github.com/kwu-kdt-ai/sleep_detector/releases/tag/v1.1">v1.1 팀 프로젝트</a> ·
+  <a href="https://github.com/kwu-kdt-ai/sleep_detector/releases/tag/v2.0">v2.0 고도화</a>
+</p>
+
+---
+
 * **개발 기간**: 팀 프로젝트 `v1.1` 2026.10.12 \~ 2026.11.26 (6주) · 고도화 `v2.0` 2026.12 \~ 진행 중
-* **개발 형태**: [팀 프로젝트 (5인)](#3️⃣-팀-프로젝트에서-한-일-5인--v11까지) ⇒ [고도화 (장수연 1인)](#4️⃣-혼자-고도화한-일-장수연--v20)
+* **개발 형태**: [팀 프로젝트](#3️⃣-팀-프로젝트에서-한-일-5인--v11까지) ⇒ [고도화](#4️⃣-혼자-고도화한-일-장수연--v20)
 * **현재 단계**: 웹 시연판 공개 완료 (2026.12.20) · Oracle 서버 공개 완료 (2026.12.20)
-* **상세 문서**: [서버 README](sleep_detector_api/README.md) · [앱 README](sleep_detector_app/README.md) · [노트북 README](notebooks/README.md)
 
 ---
 # 프로젝트 개요
@@ -186,8 +200,9 @@ xychart-beta
 | 앱 시연 | 안드로이드 폰 + APK | 실제 앱 화면을 브라우저에서 실행하는 [웹 시연판](https://kwu-kdt-ai.github.io/sleep_detector/app/) · 1 \~ 3단계 경고 체험 | [#4](https://github.com/kwu-kdt-ai/sleep_detector/pull/4) |
 | 자동 검사 | 없음 | GitHub Actions로 x86 · ARM 서버 실행 · CNN 계산 · DB 연결 · 시연판 빌드 확인 | [#3](https://github.com/kwu-kdt-ai/sleep_detector/pull/3) · [#4](https://github.com/kwu-kdt-ai/sleep_detector/pull/4) |
 | 로그인 · 메일 | 팀 Firebase · 메일 설정 | 새 서버용 Firebase 프로젝트 · 허용 주소 · 인증 메일 연결 | 서버 설정 |
+| 규정 도우미 | 자료 밖 질문에 일반 상식으로 답한 오답 2개 (졸음쉼터 간격 숫자 · 고속도로 갓길 정차) | 근거에 없는 단위 숫자 · 위험한 정차 안내를 막고 휴게소 · 졸음쉼터 안내로 대체 · 갓길 질문에 도로교통법 제64조(고속도로 정차 금지) 근거 · 답에 섞인 AI 내부 메모 · 지시문 제거 | [#16](https://github.com/kwu-kdt-ai/sleep_detector/pull/16) · [#17](https://github.com/kwu-kdt-ai/sleep_detector/pull/17) · [#18](https://github.com/kwu-kdt-ai/sleep_detector/pull/18) |
 | 관리자 웹 | 가입 화면 입력 칸 테두리 잘림 | 컴퓨터 · 휴대폰 너비에서 온전히 표시 | [#7](https://github.com/kwu-kdt-ai/sleep_detector/pull/7) |
-| 릴리스 | 제출 zip 6개 | 설치 파일(`v1.1`)과 [최종 제출본](https://github.com/kwu-kdt-ai/sleep_detector/releases/tag/submission-2026-12-18) 분리 · SHA-256 확인값 | [릴리스](https://github.com/kwu-kdt-ai/sleep_detector/releases) |
+| 릴리스 | 제출 zip 6개 | 설치 파일과 최종 제출본을 [v1.1 릴리스](https://github.com/kwu-kdt-ai/sleep_detector/releases/tag/v1.1) 하나에 정리 · SHA-256 확인값 | [릴리스](https://github.com/kwu-kdt-ai/sleep_detector/releases) |
 
 ### 고도화 서버 구조
 
@@ -964,6 +979,6 @@ sleep_detector/
 | [`sleep_detector_app/README.md`](sleep_detector_app/README.md) | 실행 환경 · 화면 · 단계별 경고 · 눈 판정 · 서버 통신 · 음성 · 코드 구성 |
 | [`notebooks/README.md`](notebooks/README.md) | CNN 학습 · 실험 · KPI 노트북 · AI-Hub 데이터 준비 · 졸음쉼터 데이터 |
 | `sleep_detector_api/ml_models/README.md` | 서버 모델 파일 · 담당 · 사용 여부 |
-| `sleep_detector_api/knowledge/README.md` | RAG 문서 11개 · 형식 규칙 · 이용 조건 |
+| `sleep_detector_api/knowledge/README.md` | RAG 문서 12개 · 형식 규칙 · 이용 조건 |
 
 > `.env` · `kaggle.json` · `google-services.json` · `uploads/` (얼굴 사진) · 팀 촬영 사진 · 학습 데이터 · 자른 눈 묶음 (`*.npz`) = 보안 · 데이터 이용 약관 (AI-Hub 데이터 재배포 금지) 문제로 GitHub 미업로드

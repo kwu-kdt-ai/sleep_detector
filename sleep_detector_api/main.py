@@ -1,7 +1,7 @@
 # ═══════════════════════════════════════════════════════════════
 # main.py — 서버 시작 파일 (FastAPI 앱 만들기 · 라우터 등록)
 # ═══════════════════════════════════════════════════════════════
-# 담당: 팀장   |   우선: P0
+# 담당: 박은비   |   우선: P0
 #
 # [이 파일이 하는 일]
 #   - FastAPI 앱을 만들고 routers/ 의 라우터를 등록한다 (user · detect · event · admin · chat · quiz)
@@ -38,12 +38,12 @@ from database.orm import Base
 # 등록할 라우터 (파일 이름, 담당) — 순서대로 /docs 에 보인다
 ROUTERS = [
     ("user", "-"),       # /users/*  로그인 · 회원가입
-    ("detect", "팀장"),   # /detect · /drive/*
-    ("quiz", "팀장"),     # /quiz/answer
-    ("event", "D"),      # /events/*
-    ("admin", "D"),      # /admin/*
-    ("chat", "B"),       # /chat
-    ("rest_area", "B"),  # /rest-areas/road-distance  졸음쉼터 도로 거리 (카카오 길찾기)
+    ("detect", "박은비"),   # /detect · /drive/*
+    ("quiz", "박은비"),     # /quiz/answer
+    ("event", "권덕윤"),    # /events/*
+    ("admin", "권덕윤"),    # /admin/*
+    ("chat", "장수연"),     # /chat
+    ("rest_area", "장수연"),  # /rest-areas/road-distance  졸음쉼터 도로 거리 (카카오 길찾기)
 ]
 
 
@@ -61,7 +61,7 @@ def _warm_up_eye_models():
     """서버를 켤 때 눈 판정 모델(MediaPipe · CNN)을 미리 읽어 둔다.
 
     처음 쓸 때 읽으면 시연의 '첫 졸음 경고'만 늦어진다 (11/02). 실패해도 서버는 그대로 켜지고,
-    CNN 이 없으면 face_service 가 EAR 만 쓴다 (torch · 모델 파일은 A · B · 팀장 PC 에만).
+    CNN 이 없으면 face_service 가 EAR 만 쓴다 (torch · 모델 파일은 김세호 · 장수연 · 박은비 PC 에만).
     """
     if not getattr(config, "USE_REAL_AI", True):
         return
@@ -103,7 +103,7 @@ async def lifespan(app: FastAPI):   # ← app: FastAPI 매개변수 필수!
     except Exception as e:
         print(f"⚠️ DB 초기화 실패(앱은 계속 실행): {type(e).__name__}: {e}")
 
-    # (11/17 C) 사번 가입 — users.emp_no 칸 붙이기 · 시연용 사번 넣기 (이미 있으면 그대로)
+    # (11/17 전지혜) 사번 가입 — users.emp_no 칸 붙이기 · 시연용 사번 넣기 (이미 있으면 그대로)
     try:
         from services import employee_service
         employee_service.ensure_schema(engine)
@@ -145,7 +145,7 @@ async def lifespan(app: FastAPI):   # ← app: FastAPI 매개변수 필수!
     _warm_up_eye_models()
     threading.Thread(target=_warm_up_rag, name="rag-warm-up", daemon=True).start()
 
-    # 졸음 확정 사진 30일 자동 삭제 (D, services/photo_cleanup.py) — 시작 때 한 번 + 24시간마다
+    # 졸음 확정 사진 30일 자동 삭제 (권덕윤, services/photo_cleanup.py) — 시작 때 한 번 + 24시간마다
     from services import photo_cleanup
     cleanup_task = asyncio.create_task(photo_cleanup.daily_loop())
 
@@ -179,7 +179,7 @@ app.add_middleware(
 os.makedirs(config.UPLOAD_EVENT_DIR, exist_ok=True)
 
 
-# (11/25 팀장) 관리자 웹 화면(HTML)은 브라우저가 저장해 두지 않고 매번 새로 받게 — 예전 화면 · 예전 로고가 계속 보이던 문제
+# (11/25 박은비) 관리자 웹 화면(HTML)은 브라우저가 저장해 두지 않고 매번 새로 받게 — 예전 화면 · 예전 로고가 계속 보이던 문제
 #   그림 · js 는 그대로 저장해도 됨 (바꿀 때는 HTML 에서 주소 끝 ?v= 를 올림)
 @app.middleware("http")
 async def no_cache_admin_html(request, call_next):
@@ -203,7 +203,7 @@ def root():
 @app.get("/health", tags=["기본"])
 def health():
     """서버 상태 + 눈 판정 상태. eye.mode 가 real · eye.loaded 가 true · judged 가 cnn 위주면 CNN 이 쓰이는 중"""
-    # (11/28 팀장) firebase_verify: 기사 구글 로그인도 id_token 을 검증하는지 (켜짐 · 꺼짐만, 키 값은 내보내지 않음). 관리자는 항상 검증
+    # (11/28 박은비) firebase_verify: 기사 구글 로그인도 id_token 을 검증하는지 (켜짐 · 꺼짐만, 키 값은 내보내지 않음). 관리자는 항상 검증
     out = {"status": "ok", "demo_mode": config.DEMO_MODE, "firebase_verify": bool(config.FIREBASE_VERIFY),
            "eye": None, "judged": None}
     try:                                     # 라우터가 건너뛰어져도 /health 는 응답한다 (_include_routers)

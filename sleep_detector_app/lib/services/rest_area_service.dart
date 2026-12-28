@@ -1,7 +1,7 @@
 // ═══════════════════════════════════════════════════════════════
 // services/rest_area_service.dart — 가까운 졸음쉼터 찾기 (지도 화면 · 경고 음성 안내 공용)
 // ═══════════════════════════════════════════════════════════════
-// 담당: B   |   우선: P2
+// 담당: 장수연   |   우선: P2
 // 참고: map_screen.dart 에 있던 쉼터 읽기 · 거리 계산을 다른 화면에서도 쓰게 뺀 것
 //
 // [이 파일이 하는 일]
@@ -16,7 +16,7 @@
 //   - nearestRestAreas(lat, lng, {n = 5}) → List<NearRestArea> (직선 거리 가까운 순, 데이터를 못 읽으면 빈 목록)
 //   - nearestRestAreasByRoad(lat, lng, {n = 5}) → 빨리 도착하는 순 (도로 시간, 못 구하면 직선 거리 순)
 //   - NearRestArea: area(RestArea) · km(직선) · roadKm · roadMin(도로, 없으면 null) · distanceText · voice
-//   - 2단계 경고 음성 안내 (C 의 warning_screen):
+//   - 2단계 경고 음성 안내 (전지혜의 warning_screen):
 //       final near = await nearestRestAreasByRoad(lat, lng, n: 1);
 //       if (near.isNotEmpty) await VoiceService.speak(near.first.voice);
 //

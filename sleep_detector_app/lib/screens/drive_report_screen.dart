@@ -1,12 +1,12 @@
 // ═══════════════════════════════════════════════════════════════
-// screens/drive_report_screen.dart — 운행 종료 AI 리포트 (11/16 팀장)
+// screens/drive_report_screen.dart — 운행 종료 AI 리포트 (11/16 박은비)
 // ═══════════════════════════════════════════════════════════════
 // [이 화면이 하는 일]
 //   - [운행 종료] 뒤 한 번 보여 줌: 오늘 운행을 AI 부엉이가 정리
 //     ① AI 요약 (남색 카드) ② 운행 시간 · 졸음 · 휴식 숫자 3칸 ③ 시간표 (언제 몇 단계 · 휴식 · 3단계 응답) ④ 다음 운행 조언
 //   - 서버 POST /drive/end 의 report 를 그대로 그림 (숫자는 서버가 센 것, 문장만 AI — 틀리면 서버가 템플릿으로 바꿈)
 //   - 서버 답이 없으면(연결 끊김) 이 화면을 띄우지 않고 그냥 홈으로 (drive_screen._confirmEnd)
-//   - (11/18 팀장) 서버는 템플릿 문장으로 바로 답하고 AI 문장은 뒤에서 만든다 (ai_pending · report_id)
+//   - (11/18 박은비) 서버는 템플릿 문장으로 바로 답하고 AI 문장은 뒤에서 만든다 (ai_pending · report_id)
 //       → 이 화면은 템플릿을 먼저 보여 주고, 2초마다 GET /drive/report/{id} 를 물어 AI 문장이 오면 바꿔 끼운다 (최대 40초)
 // ═══════════════════════════════════════════════════════════════
 import 'dart:async';
@@ -262,7 +262,7 @@ class _DriveReportScreenState extends State<DriveReportScreen> {
             width: 22,
             child: Column(children: [
               const SizedBox(height: 4),
-              // (11/18 팀장) 운행 기록 타임라인과 같은 점 — 흰 테두리 + 옅은 고리
+              // (11/18 박은비) 운행 기록 타임라인과 같은 점 — 흰 테두리 + 옅은 고리
               Container(
                 width: 12,
                 height: 12,

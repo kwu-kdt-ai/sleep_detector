@@ -1,11 +1,11 @@
 # ═══════════════════════════════════════════════════════════════
 # services/agent_service.py — Agent 단계 · 안내문 · 보고서 · 기사 음성 보고  ⭐ 핵심
 # ═══════════════════════════════════════════════════════════════
-# 담당: 팀장   |   우선: P0 (음성 보고는 P1)
+# 담당: 박은비   |   우선: P0 (음성 보고는 P1)
 #
 # [이 파일이 하는 일]
 #   - 도구: 최근 졸음 기록 조회 · 규정 검색 (Function Calling)
-#   - (11/18 팀장) 지금 Agent 가 하는 일 = 경고 뒤 '뒤에서' 관리자 보고서 report(5칸) 만
+#   - (11/18 박은비) 지금 Agent 가 하는 일 = 경고 뒤 '뒤에서' 관리자 보고서 report(5칸) 만
 #       · 안내문 guidance 도 만들지 않음 — 경고 기록의 '기사님께 전달한 안내' 는 기사가 실제로 들은 규칙 문장 (detect.py)
 #       · 단계 · 기사 음성은 detect.py 가 규칙으로 바로 정함 (11/16) → Agent 에게 묻지 않음 (예전 지시문은 단계 · 음성까지 시켜서
 #         쓰지 않는 칸을 만드느라 시간 · 무료 한도만 썼음)
@@ -26,7 +26,7 @@
 #   - '신고할까?' → '몇 단계인가?' 로 질문만 바뀜
 #   - 퀴즈 출제 · 채점은 하지 않는다 (voice_quiz_service)
 #   - 실패하면 규칙 단계 + 기본 안내문 + 템플릿 음성 보고
-#   - 운행 2시간 미만이면 휴게시간 규정은 '참고'로만 (B 요청 10/14 — RAG 는 근거만, 판단은 Agent)
+#   - 운행 2시간 미만이면 휴게시간 규정은 '참고'로만 (장수연 요청 10/14 — RAG 는 근거만, 판단은 Agent)
 #
 # 자세한 내용: 「파일 구조」 문서 · 「파이널 프로젝트 최종 기획안 10.13」 6장
 # ═══════════════════════════════════════════════════════════════
@@ -40,12 +40,12 @@ from services import rag_service, sleep_state
 
 USE_REAL_AI = config.USE_REAL_AI
 FALLBACK_ON_ERROR = config.FALLBACK_ON_ERROR
-# (11/18 팀장) 시간 제한을 '뒤에서 쓰는 보고서' 기준으로 — 경고는 이미 규칙으로 나갔으니 기사가 기다리지 않음
+# (11/18 박은비) 시간 제한을 '뒤에서 쓰는 보고서' 기준으로 — 경고는 이미 규칙으로 나갔으니 기사가 기다리지 않음
 #   예전: 한 번 6초 · 전체 7초 (실시간 경고 경로였을 때, 11/12 · 11/16) → 보고서가 AI 로 채워지기 전에 끊기는 일이 잦았음
 AGENT_TIMEOUT_SEC = 15     # Gemini 한 번 호출 제한
 MAX_TOOL_TURNS = 3         # 도구를 부르는 횟수 제한 (안전장치 ①)
 AGENT_DEADLINE_SEC = 30    # Agent 전체 마감 (도구를 여러 번 불러도 합쳐서). 넘으면 템플릿 보고서 그대로
-# (11/18 팀장) [운행 종료] 리포트도 템플릿을 먼저 보여 주고 AI 문장은 뒤에서 (drive_report_template → drive_report) — 같은 15초
+# (11/18 박은비) [운행 종료] 리포트도 템플릿을 먼저 보여 주고 AI 문장은 뒤에서 (drive_report_template → drive_report) — 같은 15초
 
 GUIDANCE = {
     1: "창문을 열고 환기해 주세요. 졸음이 계속되면 쉬어 가세요.",
@@ -80,14 +80,14 @@ def _drive_text(drive_min):
 
 
 def _template_voice(stage, facts, guidance):
-    """(11/16 팀장) AI 가 못 만들 때 쓰는 짧은 한 문장 — 사실 하나 + 행동 하나 (해요체, 약 4초)"""
+    """(11/16 박은비) AI 가 못 만들 때 쓰는 짧은 한 문장 — 사실 하나 + 행동 하나 (해요체, 약 4초)"""
     n = int(facts.get("sleep_count_10min") or 1)
     closed = float(facts.get("last_closed_sec") or 0)
     if stage == 1:
         if closed <= 0:   # 피로 누적(PERCLOS) — 한 번에 감은 초가 없음 → 없는 '1초' 를 말하지 않게 (11/02 음성 보고 숫자 검사)
             return "눈을 자주 감고 있어요. 정신 차려 주세요."
         return f"{max(1, round(closed))}초 동안 눈을 감았어요. 정신 차려 주세요."
-    # (11/17 팀장) 2 · 3단계 음성은 '이름 + 할 일' 만 — 숫자 · 이유('10분 새 2번', '주의 단계에서 또')는 상황과 어긋날 수 있어 뺌
+    # (11/17 박은비) 2 · 3단계 음성은 '이름 + 할 일' 만 — 숫자 · 이유('10분 새 2번', '주의 단계에서 또')는 상황과 어긋날 수 있어 뺌
     #   (단계는 횟수 말고도 계속 감음 · 퀴즈 실패로도 오름). 실제 횟수는 앱 화면에 sleep_count_10min 으로 작게 보여 줌
     if stage == 2:
         return "쉼터에서 쉬어 가세요."
@@ -326,7 +326,7 @@ def generate_response(eye, analysis, regulations, facts, rule_stage, location=""
 
 
 def rule_response(eye, analysis, regulations, facts, rule_stage, location=""):
-    """(11/16 팀장) AI 없이 규칙 단계 그대로 — 1단계(첫 졸음)용. 단계를 올리지 않고 기본 안내문 · 템플릿 문장 · 보고서만.
+    """(11/16 박은비) AI 없이 규칙 단계 그대로 — 1단계(첫 졸음)용. 단계를 올리지 않고 기본 안내문 · 템플릿 문장 · 보고서만.
     1단계 음성은 앱의 고정 문장이라 Agent 를 기다릴 필요가 없음 (첫 알림이 늦지 않게)"""
     out = _normalize({}, eye or {}, analysis or {}, regulations or [], facts or {}, rule_stage, location)
     out.update({"is_real": False, "used_tools": [], "voice_is_real": False})
@@ -334,7 +334,7 @@ def rule_response(eye, analysis, regulations, facts, rule_stage, location=""):
 
 
 # ───────────────────────────────────────────────
-# (11/16 팀장) 운행 종료 AI 리포트 — [운행 종료] 때 오늘 운행을 짧게 정리 + 다음 운행 조언
+# (11/16 박은비) 운행 종료 AI 리포트 — [운행 종료] 때 오늘 운행을 짧게 정리 + 다음 운행 조언
 #   숫자는 서버가 센 stats 그대로 (AI 는 문장만). AI 가 없거나 숫자가 틀리면 템플릿 문장.
 # ───────────────────────────────────────────────
 REPORT_PROMPT = """너는 졸음운전 관제 Agent 다. 방금 운행을 마친 기사에게 오늘 운행을 정리해 준다.
@@ -384,7 +384,7 @@ def _template_report(stats):
 
 
 def drive_report_template(stats):
-    """(11/18 팀장) AI 없이 바로 — [운행 종료] 응답에 먼저 넣는 템플릿 문장 (AI 문장은 뒤에서 drive_report)"""
+    """(11/18 박은비) AI 없이 바로 — [운행 종료] 응답에 먼저 넣는 템플릿 문장 (AI 문장은 뒤에서 drive_report)"""
     summary, advice = _template_report(stats or {})
     return {"summary": summary, "advice": advice, "is_real": False}
 

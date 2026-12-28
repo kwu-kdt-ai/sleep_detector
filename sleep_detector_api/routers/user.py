@@ -12,7 +12,7 @@
 #   - PUT /users/me/password {current_password, new_password} — 비밀번호 변경 (관리자 설정 화면, 가입과 같은 규칙. 구글 계정은 400)
 #   - (11/19) POST /users/me/email/request {new_email, current_password} · /users/me/email/confirm {new_email, code}
 #       이메일 변경 (관리자 웹 '내 정보'). 새 이메일로 6자리 인증번호(10분) → 확인하면 users.email 변경. 구글 계정은 400
-#   - (11/17 C) 앱 회원가입 = 사번 확인 → 전화번호 인증 → 가입
+#   - (11/17 전지혜) 앱 회원가입 = 사번 확인 → 전화번호 인증 → 가입
 #       POST /users/employee/check {emp_no, name?}   — 회사 명단(employees 표)에 있고 아직 가입 안 한 사번인지
 #       POST /users/phone/send {phone}               — 인증번호 (시연용: 문자 대신 응답 demo_code)
 #       POST /users/phone/verify {phone, code}       — 맞으면 phone_token → /users/signup 에 emp_no 와 같이 보냄
@@ -20,7 +20,7 @@
 #         (11/19) .env 에 구글 SMTP(SMTP_USER · SMTP_PASSWORD)가 있으면 /users/email/send 가 진짜 메일로 보냄 (services/mail_service.py) — 없으면 demo_code 시연용
 #
 # [정한 것]
-#   - 요청 · 응답 이름: schema 의 SignupRequest · LoginRequest · GoogleLoginRequest · UserResponse · LoginResponse (D)
+#   - 요청 · 응답 이름: schema 의 SignupRequest · LoginRequest · GoogleLoginRequest · UserResponse · LoginResponse (권덕윤)
 #   - 로그인 응답: {access_token} → {success, access_token, token_type, user} (mock_server 와 같은 모양, 앱은 access_token 만 읽어도 됨)
 #   - 토큰 검사는 auth.jwt.get_current_user 한 줄로
 #   - 토큰 유효 시간 config.TOKEN_EXPIRE_MIN (12시간)
@@ -94,7 +94,7 @@ def signup_user_handler(
             detail="이미 가입된 이메일이에요",
         )
 
-    # (11/17 C) 사번으로 가입하는 앱: 사번이 명단에 있고 · 아직 안 쓰였고 · 전화번호를 인증했어야 한다
+    # (11/17 전지혜) 사번으로 가입하는 앱: 사번이 명단에 있고 · 아직 안 쓰였고 · 전화번호를 인증했어야 한다
     emp_no = None
     if body.emp_no:
         try:
@@ -130,7 +130,7 @@ def check_employee_handler(
     body   : EmployeeCheckRequest,
     session: Session = Depends(get_session),
 ):
-    """(11/17 C) 회원가입 첫 단계 — 사번이 회사 명단에 있고 아직 가입 안 했는지. 200 {ok, emp_no, name}"""
+    """(11/17 전지혜) 회원가입 첫 단계 — 사번이 회사 명단에 있고 아직 가입 안 했는지. 200 {ok, emp_no, name}"""
     try:
         emp = employee_service.check_employee(session, body.emp_no, body.name)
     except employee_service.EmployeeError as e:
@@ -140,14 +140,14 @@ def check_employee_handler(
 
 @router.post("/users/phone/send", status_code=status.HTTP_200_OK)
 def send_phone_code_handler(body: PhoneSendRequest):
-    """(11/17 C) 전화번호 인증번호 받기 — 시연용: 문자를 보내지 않고 응답에 demo_code 로 번호를 준다 (5분 유효)"""
+    """(11/17 전지혜) 전화번호 인증번호 받기 — 시연용: 문자를 보내지 않고 응답에 demo_code 로 번호를 준다 (5분 유효)"""
     code = employee_service.send_code(body.phone)
     return {"sent": True, "demo": True, "demo_code": code, "expires_sec": employee_service.CODE_TTL_SEC}
 
 
 @router.post("/users/phone/verify", status_code=status.HTTP_200_OK)
 def verify_phone_code_handler(body: PhoneVerifyRequest):
-    """(11/17 C) 인증번호 확인 — 맞으면 가입 때 같이 보낼 phone_token (30분 유효)"""
+    """(11/17 전지혜) 인증번호 확인 — 맞으면 가입 때 같이 보낼 phone_token (30분 유효)"""
     try:
         token = employee_service.verify_code(body.phone, body.code)
     except ValueError as e:
@@ -160,7 +160,7 @@ def send_email_code_handler(body: EmailSendRequest):
     """이메일 인증번호 받기 (5분 유효).
     - .env 에 SMTP_USER · SMTP_PASSWORD 가 있으면 (11/19): 진짜 메일로만 보낸다. 번호는 응답에 절대 싣지 않음.
       같은 이메일 1분 간격 · 1시간 5번 · 서버 하루 100통을 넘으면 429 (Retry-After 초). 메일 서버 오류는 503.
-    - 없으면 (11/17 C 시연용): 메일 없이 응답 demo_code 로 번호를 준다.
+    - 없으면 (11/17 전지혜 시연용): 메일 없이 응답 demo_code 로 번호를 준다.
     """
     email = str(body.email)
     if not mail_service.is_enabled():
@@ -187,7 +187,7 @@ def send_email_code_handler(body: EmailSendRequest):
 
 @router.post("/users/email/verify", status_code=status.HTTP_200_OK)
 def verify_email_code_handler(body: EmailVerifyRequest):
-    """(11/17 C) 이메일 인증번호 확인 — 맞으면 가입 때 같이 보낼 email_token (30분 유효)"""
+    """(11/17 전지혜) 이메일 인증번호 확인 — 맞으면 가입 때 같이 보낼 email_token (30분 유효)"""
     try:
         token = employee_service.verify_email_code(str(body.email), body.code)
     except ValueError as e:
@@ -204,7 +204,7 @@ def _mask_email(email: str) -> str:
 
 @router.post("/users/find-email", status_code=status.HTTP_200_OK)
 def find_email_handler(body: FindEmailRequest, session: Session = Depends(get_session)):
-    """(11/18 C) 이메일 찾기 — 전화번호 인증(phone_token)을 마치면 그 번호로 가입한 이메일을 가려서 알려 줌"""
+    """(11/18 전지혜) 이메일 찾기 — 전화번호 인증(phone_token)을 마치면 그 번호로 가입한 이메일을 가려서 알려 줌"""
     if not employee_service.use_phone_token(body.phone, body.phone_token):
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="전화번호 인증을 먼저 해 주세요")
     users = session.scalars(select(User).where(User.phone == body.phone, User.role == "user")).all()
@@ -215,7 +215,7 @@ def find_email_handler(body: FindEmailRequest, session: Session = Depends(get_se
 
 @router.post("/users/password/reset", status_code=status.HTTP_200_OK)
 def reset_password_handler(body: PasswordResetRequest, session: Session = Depends(get_session)):
-    """(11/18 C) 비밀번호 찾기 — 가입한 이메일로 인증(email_token)을 마치면 새 비밀번호로 바꿈. 구글 계정은 거절"""
+    """(11/18 전지혜) 비밀번호 찾기 — 가입한 이메일로 인증(email_token)을 마치면 새 비밀번호로 바꿈. 구글 계정은 거절"""
     user = session.scalar(select(User).where(User.email == str(body.email)))
     if user is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="가입되지 않은 이메일이에요")
@@ -269,7 +269,7 @@ def google_login_handler(
     user = session.scalar(stmt)
 
     # (11/16) 이 요청은 앱이 보낸 이메일 · uid 를 그대로 믿는다 → 관리자 계정(또는 FIREBASE_VERIFY=true)은 구글이 서명한 id_token 을 확인해야 함
-    # (11/27 팀장) 계정 연결: '가입하기'(이메일)로 만든 계정에 같은 Gmail 로 구글 로그인하면 막지 않고 그 계정으로 들어감
+    # (11/27 박은비) 계정 연결: '가입하기'(이메일)로 만든 계정에 같은 Gmail 로 구글 로그인하면 막지 않고 그 계정으로 들어감
     #   → 남의 이메일 계정에 들어가는 길이 되지 않도록, 이 경우는 FIREBASE_VERIFY 와 상관없이 언제나 id_token 을 검증한다
     #     (id_token 이 없으면 예전처럼 409 "이메일 로그인을 이용해주세요")
     link_email_account = user is not None and user.provider != "google"
@@ -290,7 +290,7 @@ def google_login_handler(
             print(f"[google] 토큰 검증 실패 {body.email}: {e}")
             raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="구글 인증을 확인할 수 없어요")
 
-    # (11/27 팀장) 관리자 웹의 구글 로그인: 사번으로 가입한 관리자만. 처음 보는 구글 계정이어도 기사 계정을 만들지 않는다
+    # (11/27 박은비) 관리자 웹의 구글 로그인: 사번으로 가입한 관리자만. 처음 보는 구글 계정이어도 기사 계정을 만들지 않는다
     if body.admin_only and (user is None or user.role != "admin"):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,
                             detail="관리자로 가입된 계정이 아니에요. '사번으로 가입하기'에서 이 구글 메일로 먼저 가입해 주세요")
@@ -364,7 +364,7 @@ def update_me_handler(
         user.phone = body.phone or None
     if "vehicle_no" in body.model_fields_set and body.vehicle_no is not None:
         user.vehicle_no = body.vehicle_no or None
-    # (11/25 팀장) 구글로 처음 들어온 기사: 사번을 한 번 받음 — 명단에 있고 아직 안 쓰인 사번만 (가입 때와 같은 check_employee)
+    # (11/25 박은비) 구글로 처음 들어온 기사: 사번을 한 번 받음 — 명단에 있고 아직 안 쓰인 사번만 (가입 때와 같은 check_employee)
     if "emp_no" in body.model_fields_set and (body.emp_no or "").strip():
         no = employee_service.normalize_emp_no(body.emp_no)
         if user.emp_no:

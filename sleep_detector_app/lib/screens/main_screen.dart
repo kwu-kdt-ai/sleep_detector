@@ -1,16 +1,16 @@
 // ═══════════════════════════════════════════════════════════════
 // screens/main_screen.dart — 하단 탭 (홈 · 운행 기록 · 가까운 졸음쉼터 · 규정 도우미)
 // ═══════════════════════════════════════════════════════════════
-// 담당: D   |   우선: P0
+// 담당: 권덕윤   |   우선: P0
 //
 // [이 파일이 하는 일]
 //   - 탭: 홈 · 운행 기록 · 가까운 졸음쉼터 · 규정 도우미
-//   - 가까운 졸음쉼터: 홈 화면 버튼에서 아래 탭으로 옮김 (11/10 팀장 의견, C 가 옮김)
-//       지도 화면(B)은 제목줄이 따로 있어서, 이 탭에서는 위 제목줄 · ≡ 메뉴를 숨긴다 (제목줄이 두 줄로 겹치지 않게)
+//   - 가까운 졸음쉼터: 홈 화면 버튼에서 아래 탭으로 옮김 (11/10 팀장 의견, 전지혜가 옮김)
+//       지도 화면(장수연)은 제목줄이 따로 있어서, 이 탭에서는 위 제목줄 · ≡ 메뉴를 숨긴다 (제목줄이 두 줄로 겹치지 않게)
 //   - ≡ 메뉴: 내 정보 · 로그아웃
 //
 // [연결 — 각 화면의 클래스 이름]
-//   - 홈 HomeScreen · 운행 기록 HistoryScreen (D) · 가까운 졸음쉼터 MapScreen (B) · 규정 도우미 ChatScreen (B) · 내 정보 ProfileScreen (D) · 로그아웃 뒤 LoginScreen (C)
+//   - 홈 HomeScreen · 운행 기록 HistoryScreen (권덕윤) · 가까운 졸음쉼터 MapScreen (장수연) · 규정 도우미 ChatScreen (장수연) · 내 정보 ProfileScreen (권덕윤) · 로그아웃 뒤 LoginScreen (전지혜)
 //   - 탭을 누를 때마다 그 화면을 새로 만든다 (운행 기록은 열 때마다 최신 경고 목록)
 //
 // 자세한 내용: 「파일 구조」 문서 · 「파이널 프로젝트 최종 기획안 10.13」
@@ -57,7 +57,7 @@ class _MainScreenState extends State<MainScreen> {
   static const int _myTab = 4; // (11/17) 아래 탭 MY — 사용 가이드 · 로그아웃 (예전 ≡ 메뉴)
 
   int _index = 0;
-  String _callName = '기사님'; // (11/16 팀장) 홈 인사에 이름 — 음성 · 리포트와 같은 부르는 말
+  String _callName = '기사님'; // (11/16 박은비) 홈 인사에 이름 — 음성 · 리포트와 같은 부르는 말
   String _email = '';
   String _plainName = '';
   String _vehicle = ''; // (11/23) 가입 때 적은 차량 번호 (없으면 안 보임) // (11/18) MY 카드 — '기사님' 붙이지 않은 이름
@@ -100,7 +100,7 @@ class _MainScreenState extends State<MainScreen> {
     } catch (_) {}
   }
 
-  // (11/12 팀장 · D 요청) 기사 계정인데 전화번호 · 차량번호가 비어 있으면 입력 창 — 저장해야 진행, 막히면 [로그아웃]만.
+  // (11/12 팀장 · 권덕윤 요청) 기사 계정인데 전화번호 · 차량번호가 비어 있으면 입력 창 — 저장해야 진행, 막히면 [로그아웃]만.
   //   이메일 · Google · 자동 로그인 모두 이 화면으로 들어오므로 여기 한 곳에서 확인한다. '가입 첫날'이 아니라 '값이 비었는지'로 판단
   //   (입력 전에 앱을 꺼도 다음에 다시 뜸). 서버 연결이 안 되면 묻지 않고 넘어감 (운행은 막지 않음)
   Future<void> _requireContact() async {
@@ -120,7 +120,7 @@ class _MainScreenState extends State<MainScreen> {
         phone: text('phone'),
         vehicleNo: text('vehicle_no'),
         required: true,
-        askEmpNo: ContactRules.missingEmpNo(user), // (11/25 팀장) 구글 기사는 사번도
+        askEmpNo: ContactRules.missingEmpNo(user), // (11/25 박은비) 구글 기사는 사번도
       ),
     );
     if (!mounted) return;

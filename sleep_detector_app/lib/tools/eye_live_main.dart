@@ -1,12 +1,12 @@
 // ═══════════════════════════════════════════════════════════════
 // tools/eye_live_main.dart — 실시간 눈 판정 시험 화면 (앱과 따로 실행)
 // ═══════════════════════════════════════════════════════════════
-// 담당: A   |   우선: P0 (eye_monitor 실제 카메라 확인)
-// 참고: 앱 화면이 아니라 A 시험용. 로그인 · 서버 없이 폰 안에서만 돈다
+// 담당: 김세호   |   우선: P0 (eye_monitor 실제 카메라 확인)
+// 참고: 앱 화면이 아니라 김세호 시험용. 로그인 · 서버 없이 폰 안에서만 돈다
 //
 // [실행]  (sleep_detector_app 폴더, 시연 폰 USB 연결)
 //   flutter run -t lib/tools/eye_live_main.dart
-//   카메라 크기 바꾸기: --dart-define=CAM_PRESET=max  (기본 medium = 지금 drive_screen, 11/09 C 브랜치는 max)
+//   카메라 크기 바꾸기: --dart-define=CAM_PRESET=max  (기본 medium = 지금 drive_screen, 11/09 c-app 브랜치는 max)
 //
 // [하는 일]
 //   - 전면 카메라 영상 (drive_screen 과 같은 조건: ResolutionPreset.medium · nv21, CAM_PRESET 로 바꿈) → eye_monitor.processFrame
@@ -204,7 +204,7 @@ class _EyeLiveScreenState extends State<EyeLiveScreen> {
     final x = _eye.lastHeadX, base = _eye.headBase;
     final closed = _prob != null && _prob! < _eye.threshold;
     return Scaffold(
-      appBar: AppBar(title: const Text('실시간 눈 판정 시험 (A)')),
+      appBar: AppBar(title: const Text('실시간 눈 판정 시험 (김세호)')),
       body: _error.isNotEmpty
           ? Center(child: Text(_error))
           : Column(

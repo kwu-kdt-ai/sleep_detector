@@ -1,11 +1,11 @@
 # ═══════════════════════════════════════════════════════════════
-# mock_server.py — 임시 서버 (C 앱 연결용 · AI · DB · 진짜 로그인 없음)
+# mock_server.py — 임시 서버 (앱 연결용 · AI · DB · 진짜 로그인 없음)
 # ═══════════════════════════════════════════════════════════════
-# 담당: D   |   우선: P0 (진짜 서버가 되기 전까지 임시)
+# 담당: 권덕윤   |   우선: P0 (진짜 서버가 되기 전까지 임시)
 # 참고: 진짜 서버 main.py + routers/ 가 완성되면 이 파일은 버린다
 #
 # [이 파일이 하는 일]
-#   - 진짜 서버와 같은 주소 · 같은 JSON 칸 이름으로 대답해서 C(앱) 가 서버 없이도 화면을 만들 수 있게 한다
+#   - 진짜 서버와 같은 주소 · 같은 JSON 칸 이름으로 대답해서 앱이 서버 없이도 화면을 만들 수 있게 한다
 #   - 구현한 API (기획안 9장 · 각 router 파일 맨 위 주석 그대로)
 #       POST /users/signup · /users/login · /users/google  ·  GET · PATCH /users/me (PATCH = 전화번호 · 차량번호)
 #       POST /admin/signup/check · /admin/signup   관리자 회원가입 (11/17): 회사가 정한 '인증된 사번'(모의 기본 20240001~20240005)만, 한 사번은 한 번만
@@ -36,7 +36,7 @@
 #
 # [주의]
 #   - JSON 칸 이름은 팀 약속이라 바꾸지 않는다 (sleep_response.dart · drive_status.dart · sleep_event.dart 와 같아야 함)
-#   - 기획안에 칸 이름이 없는 곳(로그인 응답 · /events/my 한 줄 · /admin/*)은 D 가 정했음 → 맨 아래 [임시로 정한 것] 표를 C 와 확인
+#   - 기획안에 칸 이름이 없는 곳(로그인 응답 · /events/my 한 줄 · /admin/*)은 권덕윤이 정했음 → 맨 아래 [임시로 정한 것] 표를 C 와 확인
 #   - 시간 기준은 시험하기 좋게 줄여 둠: 휴식 15분 → 10초 (MOCK_REST_SEC), 1단계 자동 해제 10분 → 60초 (MOCK_WINDOW_SEC),
 #     음성 퀴즈는 2단계에 들어갈 때마다 (11/18 2분 간격 뺌, 진짜 서버와 같음). 진짜 값은 config.py (REST_MIN · WINDOW_MIN)
 #   - 서버를 다시 켜면 메모리가 비워진다 (진짜 서버의 sleep_state 와 같음)
@@ -59,7 +59,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, EmailStr, Field
 
 from schema.request import PasswordChange, ProfileUpdate, check_password_rules, format_phone, format_vehicle_no   # 전화번호 · 차량번호 형식 검사는 진짜 서버와 같은 것을 쓴다
-from services import employee_service   # (11/17 C) 시연용 사번 목록 · 전화번호 인증 (DB 없이 씀)
+from services import employee_service   # (11/17 전지혜) 시연용 사번 목록 · 전화번호 인증 (DB 없이 씀)
 
 # ── 기준 숫자 (진짜 서버는 config.py 에서 가져옴) ──────────────────
 WINDOW_SEC = int(os.getenv("MOCK_WINDOW_SEC", "60"))          # 1단계 자동 해제 · 졸음 횟수를 세는 구간 (진짜 600)
@@ -68,7 +68,7 @@ PRE_WARN_ON = os.getenv("PRE_WARN_ON", "false").lower() in ("1", "true", "yes") 
 DRIVE_LIMIT_MIN = 120                                         # 연속 운전 휴게 알림
 CALIB_FRAMES = 5                                              # 개인 기준 측정 사진 수
 LISTEN_SEC = 10                                               # 음성 퀴즈 듣는 시간 (10/29 STT 시험으로 7 → 10)
-MOCK_QUIZ_TYPES = ("repeat",)                                 # (11/19 팀장) 운전 중 음성 퀴즈는 따라 말하기만 (덧셈은 화면을 보게 됨) — 진짜 서버 config.VOICE_QUIZ_TYPES
+MOCK_QUIZ_TYPES = ("repeat",)                                 # (11/19 박은비) 운전 중 음성 퀴즈는 따라 말하기만 (덧셈은 화면을 보게 됨) — 진짜 서버 config.VOICE_QUIZ_TYPES
 REPEAT_MIN_SCORE = 0.7                                        # 따라 말하기 통과 유사도 (11/02 STT 시험 결과 0.8 → 0.7, 진짜 서버 config 와 같게)
 VOICE_QUIZ_MAX_TRIES = 2
 MAX_PHOTO_BYTES = 10 * 1024 * 1024
@@ -83,7 +83,7 @@ EVENT_DIR = os.path.join(BASE_DIR, "uploads", "events")
 STATIC_DIR = os.path.join(BASE_DIR, "static")
 REPEAT_FILE = os.path.join(BASE_DIR, "knowledge", "voice_quiz", "repeat_sentences.txt")
 
-app = FastAPI(title="sleep_detector mock server (D)", description="C 앱 연결용 임시 서버 — 진짜 서버가 아님")
+app = FastAPI(title="sleep_detector mock server (권덕윤)", description="앱 연결용 임시 서버 — 진짜 서버가 아님")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 
@@ -227,11 +227,11 @@ def make_ai_text(stage: int, reason: str, count: int, closed_sec: float, perclos
         summary = f"최근 30초 중 {int(round(perclos * 100))}% 동안 눈을 감아 피로가 쌓인 상태로 보여요. 10분 안에 {count}번째 졸음이에요."
     else:
         summary = f"약 {closed}초간 눈을 감은 순간 졸음 상태로 보여요. 10분 안에 {count}번째 졸음이에요." if closed >= 1 else f"졸음이 감지됐어요. 10분 안에 {count}번째 졸음이에요."
-    # (11/16 팀장) 음성은 '사실 하나 + 행동 하나' 짧은 한 문장 (진짜 서버 agent_service._template_voice 와 같음, 이름은 응답 때 붙임)
+    # (11/16 박은비) 음성은 '사실 하나 + 행동 하나' 짧은 한 문장 (진짜 서버 agent_service._template_voice 와 같음, 이름은 응답 때 붙임)
     if stage == 1:
         voice = f"{closed}초 동안 눈을 감았어요. 정신 차려 주세요." if closed >= 1 else "눈을 자주 감고 있어요. 정신 차려 주세요."
     elif stage == 2:
-        voice = "쉼터에서 쉬어 가세요."   # (11/18 C) 진짜 서버 agent_service._template_voice 와 같게 — 이름 + 할 일만
+        voice = "쉼터에서 쉬어 가세요."   # (11/18 전지혜) 진짜 서버 agent_service._template_voice 와 같게 — 이름 + 할 일만
     else:
         voice = "지금 바로 정차하세요."
     return {
@@ -309,10 +309,10 @@ def parse_number(text: str) -> Optional[int]:
 
 def make_quiz(user_id: int, qtype: Optional[str] = None, event_id: Optional[int] = None) -> dict:
     """문제 dict 를 돌려준다 (정답은 서버 QUIZZES 에만 보관, 응답에는 없음). qtype 을 주면 같은 유형 새 문제."""
-    qtype = qtype if qtype in MOCK_QUIZ_TYPES else random.choice(MOCK_QUIZ_TYPES)  # (11/19 팀장) 진짜 서버 config.VOICE_QUIZ_TYPES 와 같게 — 따라 말하기만
+    qtype = qtype if qtype in MOCK_QUIZ_TYPES else random.choice(MOCK_QUIZ_TYPES)  # (11/19 박은비) 진짜 서버 config.VOICE_QUIZ_TYPES 와 같게 — 따라 말하기만
     if qtype == "repeat":
         sentence = random.choice(_repeat_sentences())
-        speak, display, asked, answer = f"크게 말하세요. {sentence}.", sentence, sentence, sentence  # (11/19 C) 안내는 한 문장  # (11/19 팀장) 진짜 서버와 같은 질문
+        speak, display, asked, answer = f"크게 말하세요. {sentence}.", sentence, sentence, sentence  # (11/19 전지혜) 안내는 한 문장  # (11/19 박은비) 진짜 서버와 같은 질문
     else:
         while True:  # 받아올림 없는 2자리 + 2자리
             a, b = random.randint(10, 89), random.randint(10, 89)
@@ -392,7 +392,7 @@ def seed() -> None:
               "regulation": MOCK_REGULATIONS[0]["title"], "recommended_action": RECOMMENDED[3], "location": "37.3950, 127.1100",
               "driving_quiz": quiz_fail}, summary="운전 중 음성 퀴즈에 2번 답하지 못했습니다.", guidance=GUIDANCE[3],
               lat=37.3950, lng=127.1100, created_at=_now_text(now - timedelta(minutes=20)))
-    add_event(1, 1, "rest_overdue", {"situation": "연속 2시간 15분 운전 · 휴게 알림 뒤 15분 동안 쉬지 않음", "stage_reason": "\"연속 2시간 운전 후 15분 휴식\" 규정 미준수",  # (11/23 팀장) 진짜 서버와 같은 정해진 문장
+    add_event(1, 1, "rest_overdue", {"situation": "연속 2시간 15분 운전 · 휴게 알림 뒤 15분 동안 쉬지 않음", "stage_reason": "\"연속 2시간 운전 후 15분 휴식\" 규정 미준수",  # (11/23 박은비) 진짜 서버와 같은 정해진 문장
               "regulation": MOCK_REGULATIONS[0]["title"], "recommended_action": "기사에게 휴식 안내", "location": "37.4300, 127.1300"},
               summary="연속 2시간 15분 운전 · 휴게 알림 뒤 15분 동안 쉬지 않음", guidance="가까운 졸음쉼터에서 15분 이상 쉬어 주세요.",
               lat=37.4300, lng=127.1300, created_at=_now_text(now - timedelta(minutes=50)))
@@ -448,11 +448,11 @@ def seed_more() -> None:
             make(u["id"], stage, reason, when, "조치완료" if stage == 3 else ("휴식완료" if stage == 2 else "확인"), rng_old)
 
 
-REST_OVERDUE_REASON = "\"연속 2시간 운전 후 15분 휴식\" 규정 미준수"   # (11/23 팀장) 진짜 서버와 같은 정해진 문장
+REST_OVERDUE_REASON = "\"연속 2시간 운전 후 15분 휴식\" 규정 미준수"   # (11/23 박은비) 진짜 서버와 같은 정해진 문장
 
 
 def demo_history(user_id: int) -> int:
-    """(11/17 C) 화면 확인용 운행 기록 — 최근 3주에 걸친 경고 + 방금 생긴 경고 2개(알림 '새 알림' 확인용).
+    """(11/17 전지혜) 화면 확인용 운행 기록 — 최근 3주에 걸친 경고 + 방금 생긴 경고 2개(알림 '새 알림' 확인용).
 
     구글로 처음 로그인한 기사에게 자동으로, 다른 계정은 POST /mock/demo-history {email} 로 넣는다. 넣은 개수를 돌려준다.
     """
@@ -505,7 +505,7 @@ def demo_history(user_id: int) -> int:
 
 @app.post("/mock/demo-history")
 async def mock_demo_history(request: Request):
-    """(11/17 C) 화면 확인용 운행 기록 넣기 — {email} 계정에 (없으면 422)"""
+    """(11/17 전지혜) 화면 확인용 운행 기록 넣기 — {email} 계정에 (없으면 422)"""
     body = await read_body(request)
     email = str(body.get("email") or "").strip()
     user = next((u for u in USERS.values() if u["email"] == email), None)
@@ -599,7 +599,7 @@ async def signup(request: Request):
         raise HTTPException(status_code=422, detail=str(e))
     if body.get("privacy_agreed") is False:
         raise HTTPException(status_code=422, detail="개인정보 수집 · 이용에 동의해야 가입할 수 있어요.")
-    # (11/17 C) 사번으로 가입하면 사번 확인 · 전화 인증 표 확인 (진짜 서버 routers/user.py 와 같은 규칙)
+    # (11/17 전지혜) 사번으로 가입하면 사번 확인 · 전화 인증 표 확인 (진짜 서버 routers/user.py 와 같은 규칙)
     emp_no = None
     if str(body.get("emp_no") or "").strip():
         emp_no = _check_emp_no(str(body["emp_no"]))
@@ -612,7 +612,7 @@ async def signup(request: Request):
     return {"success": True, "message": "가입되었습니다", "user": user}
 
 
-# (11/17 C) 사번 확인 · 전화번호 인증 (시연용) — 진짜 서버와 같은 주소 · 같은 응답 모양
+# (11/17 전지혜) 사번 확인 · 전화번호 인증 (시연용) — 진짜 서버와 같은 주소 · 같은 응답 모양
 def _check_emp_no(raw: str) -> str:
     no = employee_service.normalize_emp_no(raw)
     if no not in {n for n, _ in employee_service.DEMO_EMPLOYEES}:
@@ -682,7 +682,7 @@ async def phone_verify(request: Request):
     return {"verified": True, "phone": phone, "phone_token": token}
 
 
-# (11/18 C) 이메일 찾기 · 비밀번호 찾기 — 진짜 서버(routers/user.py)와 같은 주소 · 같은 응답 모양
+# (11/18 전지혜) 이메일 찾기 · 비밀번호 찾기 — 진짜 서버(routers/user.py)와 같은 주소 · 같은 응답 모양
 def _mask_email(email: str) -> str:
     local, _, domain = email.partition("@")
     keep = local[:2] if len(local) > 2 else local[:1]
@@ -727,7 +727,7 @@ async def login(request: Request):
     if not email:
         raise HTTPException(status_code=422, detail="email 이 필요합니다")
     user = add_user(email, email.split("@")[0], "admin" if email.startswith("admin") else "user")
-    # (11/18 C) 화면 확인용 — 경고 기록이 하나도 없는 기사는 로그인할 때 운행 기록(최근 3주)을 자동으로 채움
+    # (11/18 전지혜) 화면 확인용 — 경고 기록이 하나도 없는 기사는 로그인할 때 운행 기록(최근 3주)을 자동으로 채움
     if user["role"] != "admin" and not any(e["user_id"] == user["id"] for e in EVENTS):
         demo_history(user["id"])
     return login_response(user)
@@ -741,7 +741,7 @@ def google_config():
 
 @app.post("/users/google")
 async def login_google(request: Request):
-    # (11/16 D) 관리자 웹 구글 로그인 시험 · (11/17 C) 앱 구글 로그인은 이메일로 계정을 찾거나 만든다
+    # (11/16 권덕윤) 관리자 웹 구글 로그인 시험 · (11/17 전지혜) 앱 구글 로그인은 이메일로 계정을 찾거나 만든다
     body = await read_body(request)
     email = str(body.get("email") or "").strip()
     if email.startswith("admin"):          # 관리자 웹 구글 로그인 시험 (진짜 서버는 관리자 계정이면 id_token 을 검증함)
@@ -756,7 +756,7 @@ async def login_google(request: Request):
     user = add_user(email, str(body.get("name") or email.split("@")[0]))
     user.setdefault("provider", "google")
     if is_new:
-        demo_history(user["id"])  # (11/17 C) 처음 로그인한 구글 계정에 화면 확인용 운행 기록 (연습 서버만)
+        demo_history(user["id"])  # (11/17 전지혜) 처음 로그인한 구글 계정에 화면 확인용 운행 기록 (연습 서버만)
     return login_response(user)
 
 
@@ -962,7 +962,7 @@ def delete_my_photo(user: dict = Depends(current_user)):
 # drive — 운행 시작 · 개인 기준 · ping · 휴식 · 운행 재개
 # ═══════════════════════════════════════════════════════════════
 # ───────────────────────────────────────────────
-# POST /drive/wake — (11/15 팀장) 3단계 [깨어 있어요] 응답 {pressed, sec}
+# POST /drive/wake — (11/15 박은비) 3단계 [깨어 있어요] 응답 {pressed, sec}
 #   3단계 경고는 들어오는 순간 관리자에게 긴급으로 이미 간다 → 여기서는 그 경고 기록(report.wake)에 응답만 덧붙인다
 #   pressed=True  : 10초 안에(또는 늦게라도) 눌렀음 → 관리자 웹 초록 '깨어 있음 (N초)'
 #   pressed=False : 10초 동안 안 누름 → 관리자 웹 빨간 '응답 없음' · 배너 '바로 전화하세요' (알림음은 다시 울리지 않음)
@@ -983,20 +983,20 @@ async def drive_wake(request: Request, user: dict = Depends(current_user)):
 
 
 def _driver_name(name) -> str:
-    return (name or "").strip()   # (11/17 팀장) 이름만 — 리포트 '이름 기사님' · 음성 '이름님' (진짜 서버와 같음)
+    return (name or "").strip()   # (11/17 박은비) 이름만 — 리포트 '이름 기사님' · 음성 '이름님' (진짜 서버와 같음)
 
 
 @app.post("/drive/start")
 def drive_start(user: dict = Depends(current_user)):
     st = state_of(user["id"])
-    # (11/19 C) 진짜 서버처럼 2 · 3단계는 새 운행을 시작해도 유지 (관리자 [조치완료] 로만 풀림) — 0 · 1단계만 처음부터
+    # (11/19 전지혜) 진짜 서버처럼 2 · 3단계는 새 운행을 시작해도 유지 (관리자 [조치완료] 로만 풀림) — 0 · 1단계만 처음부터
     keep = {k: st[k] for k in ("stage", "sleeps", "rest_started", "rest_event_id")} if st.get("stage", 0) >= 2 else None
     reset_state(st)
     if keep:
         st.update(keep)
     st["session"] = (datetime.now(), _next["event"] - 1)   # (11/16) 운행 종료 리포트: 이 뒤의 경고만
     st.update({"drive_start": time.time(), "drive_offset_min": 0, "rest_due_sent": False, "last_quiz_at": 0.0, "last_ping": time.time(),
-               "pre_warned": False})  # (11/12 팀장) 운행마다 첫 졸음은 예비 경고 한 번
+               "pre_warned": False})  # (11/12 박은비) 운행마다 첫 졸음은 예비 경고 한 번
     return {"success": True, "message": "운행을 시작합니다", "stage": 0, "status": STAGE_LABELS[0]}
 
 
@@ -1063,7 +1063,7 @@ _REASON_TEXT = {"microsleep": "순간 졸음", "perclos": "졸음 잦음", "no_f
 @app.post("/drive/end")
 def drive_end(user: dict = Depends(current_user)):
     """[운행 종료] — 단계는 그대로, 운전 시간 기록도 그대로 ('끝남' 표시만).
-    (11/16 팀장) + 오늘 운행 AI 리포트 (진짜 서버 detect.drive_end_handler 와 같은 모양, 문장은 템플릿)"""
+    (11/16 박은비) + 오늘 운행 AI 리포트 (진짜 서버 detect.drive_end_handler 와 같은 모양, 문장은 템플릿)"""
     st = state_of(user["id"])
     st["ended"] = True
     started, last_id = st.pop("session", None) or (None, 0)
@@ -1169,7 +1169,7 @@ async def detect(
         return {**base, "is_sleep": False, "reason": "", "stage": stage, "status": STAGE_LABELS[stage], "summary": "", "guidance": "",
                 "driver_voice": "", "sleep_count_10min": len(recent_sleeps(st)), "voice_quiz": None, "regulations": [], "event_id": None}
 
-    # ②-1 (11/12 팀장) 예비 경고 — 운행 중 첫 졸음이고 지금 0단계면 단계를 올리지 않고 알림만 (횟수에 안 셈, 퀴즈 없음, 기록은 남김)
+    # ②-1 (11/12 박은비) 예비 경고 — 운행 중 첫 졸음이고 지금 0단계면 단계를 올리지 않고 알림만 (횟수에 안 셈, 퀴즈 없음, 기록은 남김)
     fs = forced_stage()
     if PRE_WARN_ON and not fs and not st.get("pre_warned", True) and refresh_stage(st) == 0:  # 11/15 기본 꺼짐 (진짜 서버와 같게)
         st["pre_warned"] = True
@@ -1314,7 +1314,7 @@ def event_status(event_id: int, body: StatusUpdate, admin: dict = Depends(requir
     event["status"] = body.status
     reset = body.status == "조치완료"
     if reset:  # 3단계 해제 — 앱은 다음 ping 에서 0단계
-        # (11/18 C) 진짜 서버와 같게: 그 기사의 처리 안 된 경고(미확인 · 확인)도 모두 조치완료
+        # (11/18 전지혜) 진짜 서버와 같게: 그 기사의 처리 안 된 경고(미확인 · 확인)도 모두 조치완료
         for other in EVENTS:
             if other["user_id"] == event["user_id"] and other["status"] in ("미확인", "확인"):
                 other["status"] = "조치완료"
@@ -1437,8 +1437,8 @@ def chat_hello():
     return {"message": "안녕하세요, 졸음 가드 규정 도우미예요. 졸음운전 · 연속 운전 휴게시간 규정을 물어보세요. (규정 원문 검색)"}
 
 
-# (11/18 C) 졸음쉼터 도로 거리 · 걸리는 시간 — 진짜 서버 routers/rest_area.py (B) 와 같은 주소 · 같은 응답 모양
-#   서버 .env 에 KAKAO_API_KEY 가 있으면 B 의 route_distance_service(카카오 자동차 길찾기)를 그대로 부르고,
+# (11/18 전지혜) 졸음쉼터 도로 거리 · 걸리는 시간 — 진짜 서버 routers/rest_area.py (장수연) 와 같은 주소 · 같은 응답 모양
+#   서버 .env 에 KAKAO_API_KEY 가 있으면 장수연의 route_distance_service(카카오 자동차 길찾기)를 그대로 부르고,
 #   없으면 연습용 어림값: 도로 거리 = 직선 × 1.3, 평균 시속 60km (화면 확인용 — 진짜 서버는 키가 없으면 시간 없이 거리만)
 @app.post("/rest-areas/road-distance")
 async def rest_area_road_distance(request: Request, user: dict = Depends(current_user)):
@@ -1531,7 +1531,7 @@ def dev_reset():
 
 
 # ═══════════════════════════════════════════════════════════════
-# [임시로 정한 것 — 기획안에 칸 이름이 없어서 D 가 정함. C 와 확인 필요]
+# [임시로 정한 것 — 기획안에 칸 이름이 없어서 권덕윤이 정함. 전지혜와 확인 필요]
 #   로그인 · 가입 요청     JSON {email, password, name} 또는 폼(username=이메일). 비밀번호는 검사 안 함
 #   로그인 응답            {success, access_token, token_type:"bearer", user:{id,email,name,role}}   ← 토큰 칸 이름 access_token 확정 필요
 #   /detect 요청 Form      file(사진) · reason · closed_sec · perclos · eye_open_prob · latitude · longitude  (전부 글자로 받아 서버가 숫자로 바꿈)
