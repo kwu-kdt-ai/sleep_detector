@@ -195,7 +195,7 @@ class StageMessage extends StatelessWidget {
         fontWeight: FontWeight.w700, letterSpacing: -0.6, color: AppleGray.label);
     return Container(
       height: 132, // (11/23 사용자 요청) 0 · 1 · 2 · 3단계 카드 크기 모두 같게
-      padding: const EdgeInsets.fromLTRB(20, 14, 16, 14), // (11/24) 알약이 카드 맨 위에 붙게
+      padding: const EdgeInsets.fromLTRB(20, 10, 16, 14), // (11/24) 알약이 카드 맨 위에 붙게 · (사용자 요청) '● 주의' 를 조금 더 위로 (14 → 10) — 큰 글과 사이 여백 활용
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AppRadius.card),
         // (11/24) 흰 카드 · 테두리 없이 부드러운 그림자
