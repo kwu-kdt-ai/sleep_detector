@@ -847,13 +847,18 @@ class _WarningScreenState extends State<WarningScreen> {
                         disabledBackgroundColor: const Color(0xFF7A4A24),
                         disabledForegroundColor: Colors.white,
                         elevation: 0,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.card)),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)), // (사용자 요청) 다른 버튼과 같은 모서리 14
+                        padding: EdgeInsets.zero,
                       ),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text(_wakePressed ? '쉼터 안내' : '깨어 있어요',
-                              style: const TextStyle(fontSize: 19, height: 1.2, fontWeight: FontWeight.w700)), // (사용자 요청) 모든 단계 버튼 글자는 2단계 [쉼터 안내] 와 같게 (19)
+                          // (사용자 요청) 다른 단계 버튼처럼 아이콘 + 글 · 글자 19 세미볼드 (애플식)
+                          Row(mainAxisSize: MainAxisSize.min, children: [
+                            Icon(_wakePressed ? Icons.location_on_rounded : Icons.visibility_rounded, size: 22),
+                            const SizedBox(width: 8),
+                            Text(_wakePressed ? '쉼터 안내' : '깨어 있어요', style: const TextStyle(fontSize: 19, height: 1.2, fontWeight: FontWeight.w600)),
+                          ]),
                           if (_wakePressed) ...[
                             const SizedBox(height: 2),
                             const Text('확인했어요 · 가까운 졸음쉼터를 알려 드려요', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
