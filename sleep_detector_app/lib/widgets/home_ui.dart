@@ -18,6 +18,7 @@ import 'auth_ui.dart';
 import 'owl_says.dart' show keepWords;
 import 'web_ui.dart';
 import 'buddy.dart';
+import 'dot_label.dart';
 
 /// 남색 '지금 상태' 카드 (시안 .current-state-card)
 class HomeStateCard extends StatelessWidget {
@@ -105,17 +106,13 @@ class HomeStateCard extends StatelessWidget {
           //   0 ~ 3단계가 바뀌어도 모든 요소 자리 고정 (문구 · 색 · 표정만 바뀜)
           padding: const EdgeInsets.all(20),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            // '● 정상' — 운행 화면 카드와 같은 모양 · 크기 (점 9 · 사이 8 · 글 20) | 오른쪽 날짜
-            SizedBox(
-              height: 25,
-              child: Row(children: [
-                Container(width: 9, height: 9, decoration: BoxDecoration(color: stageCol, shape: BoxShape.circle)),
-                const SizedBox(width: 8),
-                Text(names[s], style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
-                const Spacer(),
-                Text(date, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.textSecondary, fontFeatures: AppStatus.figures)),
-              ]),
-            ),
+            // (사용자 요청 · 정보 위계) '● 정상' 은 카드의 작은 머리말 — 큰 글(24)보다 확실히 한 단계 아래로 15 (날짜와 같은 크기 · 같은 줄 바닥선)
+            //   점 = 글자의 45% · 사이 = 40% · 점 가운데 = 글자 가운데 (앱 전체 규칙, DotLabel)
+            Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
+              DotLabel(names[s], dot: stageCol, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
+              const Spacer(),
+              Text(date, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.textSecondary, fontFeatures: AppStatus.figures)),
+            ]),
             const SizedBox(height: 16),
             SizedBox(
               height: 64,

@@ -39,6 +39,7 @@ import '../widgets/system_status.dart';
 import '../widgets/month_picker.dart';
 import 'privacy_screen.dart' show AppFooter;
 import '../widgets/dots_loader.dart';
+import '../widgets/dot_label.dart';
 
 // (사진 1장 테스트 · 개발용 숨김은 main_screen 의 ≡ 메뉴로 옮김 — SHOW_DEV_TOOLS, 11/11)
 
@@ -615,12 +616,8 @@ class _StageCount extends StatelessWidget {
     return Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.center, children: [
       FittedBox(
         fit: BoxFit.scaleDown,
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Container(width: 5, height: 5, decoration: BoxDecoration(color: zero ? c.withValues(alpha: 0.4) : c, shape: BoxShape.circle)),
-          const SizedBox(width: 5), // (사용자 요청) 점 = 글자의 45% · 사이 = 글자의 40% (앱 전체 같은 비율) — 글자 12
-          Text(names[stage],
-              style: AppType.caption.copyWith(fontWeight: FontWeight.w600, color: zero ? AppleGray.tertiaryLabel : AppColors.textSecondary)), // (11/23 사용자 요청) 글자 색 뺌
-        ]),
+        child: DotLabel(names[stage], dot: zero ? c.withValues(alpha: 0.4) : c, // (사용자 요청) 점 = 글자의 45% · 사이 = 40% · 점 가운데 = 글자 가운데 (앱 전체 규칙)
+            style: AppType.caption.copyWith(fontWeight: FontWeight.w600, color: zero ? AppleGray.tertiaryLabel : AppColors.textSecondary)), // (11/23 사용자 요청) 글자 색 뺌
       ),
       const SizedBox(height: 6),
       Text.rich(

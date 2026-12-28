@@ -28,6 +28,7 @@ import '../widgets/buddy.dart';
 import '../widgets/month_picker.dart';
 import 'privacy_screen.dart' show AppFooter;
 import '../widgets/dots_loader.dart';
+import '../widgets/dot_label.dart';
 
 class HistoryScreen extends StatefulWidget {
   /// 경고 목록을 가져오는 함수. 비워 두면 기본(_defaultLoad). null 을 돌려주면 '아직 서버와 연결되지 않음'.
@@ -489,16 +490,17 @@ class _FilterBar extends StatelessWidget {
                 boxShadow: i == index ? AppShadow.button : AppShadow.card, // (사용자 요청) 고른 것만 납작 그림자 — 다시 살림
               ),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                if (i > 0) ...[
-                  // (11/23 사용자 요청) 틀 없는 색 점
-                  Container(width: 6, height: 6, decoration: BoxDecoration(color: AppColors.stage(stages[i - 1]), shape: BoxShape.circle)),
-                  const SizedBox(width: 5), // (사용자 요청) 점 = 글자의 45% · 사이 = 글자의 40% (앱 전체 같은 비율) — 글자 13
-                ],
-                Text(labels[i],
-                    style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: i == index ? Colors.white : AppColors.textSecondary)),
+                // (11/23 사용자 요청) 틀 없는 색 점 // (사용자 요청) 점 = 글자의 45% · 사이 = 40% · 점 가운데 = 글자 가운데 (앱 전체 규칙)
+                if (i > 0)
+                  DotLabel(labels[i],
+                      dot: AppColors.stage(stages[i - 1]),
+                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: i == index ? Colors.white : AppColors.textSecondary))
+                else
+                  Text(labels[i],
+                      style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: i == index ? Colors.white : AppColors.textSecondary)),
               ]),
             ),
           ),
@@ -991,14 +993,10 @@ class _StageBar extends StatelessWidget {
                 const SizedBox(height: 10),
                 Column(crossAxisAlignment: CrossAxisAlignment.center, children: [
                     Row(mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
-                      // (11/23 사용자 요청) 틀 없는 색 점
-                      Container(width: 6, height: 6, decoration: BoxDecoration(color: AppColors.stage(s), shape: BoxShape.circle)),
-                      const SizedBox(width: 5), // (사용자 요청) 점 = 글자의 45% · 사이 = 글자의 40% (앱 전체 같은 비율) — 글자 12.5
+                      // (11/23 사용자 요청) 틀 없는 색 점 // (사용자 요청) 점 = 글자의 45% · 사이 = 40% · 점 가운데 = 글자 가운데 (앱 전체 규칙)
                       Flexible(
-                        child: Text(stageShortName(s),
-                            maxLines: 1,
-                            overflow: TextOverflow.fade,
-                            softWrap: false,
+                        child: DotLabel(stageShortName(s),
+                            dot: AppColors.stage(s),
                             style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
                       ),
                     ]),
@@ -1090,12 +1088,10 @@ class _MonthDonut extends StatelessWidget {
               Expanded(
                 child: Column(children: [
                   Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                    Container(width: 6, height: 6, decoration: BoxDecoration(color: AppColors.stage(s), shape: BoxShape.circle)),
-                    const SizedBox(width: 5), // (사용자 요청) 점 = 글자의 45% · 사이 = 글자의 40% (앱 전체 같은 비율) — 글자 12.5
-                    Text('$s단계 ${stageShortName(s)}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+                    Flexible(
+                      child: DotLabel('$s단계 ${stageShortName(s)}', dot: AppColors.stage(s), // (사용자 요청) 점 = 글자의 45% · 사이 = 40% · 점 가운데 = 글자 가운데 (앱 전체 규칙)
+                          style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+                    ),
                   ]),
                   const SizedBox(height: 6),
                   Row(

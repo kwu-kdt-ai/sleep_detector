@@ -36,6 +36,7 @@ import '../services/voice_service.dart';
 import '../design_tokens.dart';
 import '../theme.dart';
 import '../widgets/buddy.dart';
+import '../widgets/dot_label.dart';
 
 class QuizScreen extends StatefulWidget {
   final VoiceQuiz quiz;
@@ -331,12 +332,10 @@ class _QuizScreenState extends State<QuizScreen> {
                       // (사용자 요청) '들은 문장' 대신 남색 점 + '듣는 중' (마이크 밑에 따로 있던 '듣는 중' 줄은 이 칸으로 합침)
                       // (사용자 요청) 머리말은 '듣는 중' · '결과' 둘 다 같은 모양(점 + 이름) — 큰 글보다 한 단계 약하게(회색 · 조금 작게) 해서 정보 위계
                       Row(children: [
-                        Container(width: 9, height: 9, decoration: const BoxDecoration(color: AppColors.navy, shape: BoxShape.circle)),
-                        const SizedBox(width: 8),
                         Flexible(
-                          // (사용자 요청) 운행 화면 카드의 '● 주의' 와 같은 모양 · 크기 (점 9 · 글 20)
-                          child: Text(_message.isNotEmpty ? '결과' : (again ? '다시 한 번 말씀해 주세요' : '듣는 중'),
-                              maxLines: 1, overflow: TextOverflow.ellipsis,
+                          // (사용자 요청) 운행 화면 카드의 '● 주의' 와 같은 모양 · 크기 (점 9 · 글 20) · 점 가운데 = 글자 가운데 (앱 전체 규칙)
+                          child: DotLabel(_message.isNotEmpty ? '결과' : (again ? '다시 한 번 말씀해 주세요' : '듣는 중'),
+                              dot: AppColors.navy,
                               style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
                         ),
                       ]),

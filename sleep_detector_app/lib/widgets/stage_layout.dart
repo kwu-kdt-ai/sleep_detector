@@ -15,6 +15,7 @@ import '../design_tokens.dart';
 import '../stage_texts.dart';
 import '../theme.dart';
 import 'buddy.dart';
+import 'dot_label.dart';
 
 class StageLayout extends StatelessWidget {
   final Widget camera;
@@ -108,14 +109,7 @@ class DriveTopTitle extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(top: 6),
         child: Row(children: [
-          Container(
-            width: 8,
-            height: 8,
-            decoration: const BoxDecoration(color: AppColors.live, shape: BoxShape.circle),
-          ),
-          const SizedBox(width: 8),
-          Text(text,
-              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -0.4, color: AppleGray.label)),
+          DotLabel(text, dot: AppColors.live, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -0.4, color: AppleGray.label)),
         ]),
       );
 }
@@ -132,9 +126,7 @@ class StageHeader extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(children: [
-          Container(width: 6, height: 6, decoration: BoxDecoration(color: AppColors.stage(s), shape: BoxShape.circle)), // (사용자 요청) 점 = 글자의 45% · 사이 = 글자의 40% (앱 전체 같은 비율) — 글자 14
-          const SizedBox(width: 6),
-          Text(StageBadge.labels[s],
+          DotLabel(StageBadge.labels[s], dot: AppColors.stage(s), // (사용자 요청) 점 = 글자의 45% · 사이 = 40% · 점 가운데 = 글자 가운데 (앱 전체 규칙)
               style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
           const Spacer(),
           // 오른쪽 위 작은 알약 — '🕒 1시간 20분 운전 중' (반투명 흰 바탕이라 단계 색 바탕 위에서도 잘 보임)
@@ -214,11 +206,8 @@ class StageMessage extends StatelessWidget {
         final style = title.copyWith(fontSize: title.fontSize! * k, color: titleColor);
         return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           // (사용자 요청) 알약 배경 없이 점 + 이름만 — 애플처럼 깔끔하게 · 퀴즈 화면 '● 듣는 중 · 결과' 와 같은 모양 · 크기 (점 9 · 글 20)
-          Row(mainAxisSize: MainAxisSize.min, children: [
-            Container(width: 9, height: 9, decoration: BoxDecoration(color: c, shape: BoxShape.circle)),
-            const SizedBox(width: 8),
-            Text(label ?? names[s], style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: AppleGray.secondaryLabel)),
-          ]),
+          // (사용자 요청 · 앱 전체 규칙) 점 가운데 = 글자 가운데 (DotLabel)
+          DotLabel(label ?? names[s], dot: c, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: AppleGray.secondaryLabel)),
           const SizedBox(height: 8),
           // 큰 글 | 캐릭터 — 캐릭터는 글 덩어리와 같은 세로 가운데, 가로 자리는 늘 같음 (66 칸의 가운데)
           // (사용자 요청) 네 단계 모두 큰 글 · 캐릭터 칸 같은 높이 (두 줄 높이) — 한 줄 문장도 그 칸 가운데 · 캐릭터 자리 · 크기 똑같이. 2단계는 그 아래 쉼터 줄만큼 길어짐
@@ -307,9 +296,7 @@ class StageBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(width: 8, height: 8, decoration: BoxDecoration(color: c, shape: BoxShape.circle)), // (사용자 요청) 점 = 글자의 45% · 사이 = 글자의 40% (앱 전체 같은 비율) — 글자 17
-          const SizedBox(width: 7),
-          Text(labels[s],
+          DotLabel(labels[s], dot: c, // (사용자 요청) 점 = 글자의 45% · 사이 = 40% · 점 가운데 = 글자 가운데 (앱 전체 규칙)
               style: TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.w800,
