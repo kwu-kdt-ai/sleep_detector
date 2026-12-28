@@ -193,86 +193,70 @@ class StageMessage extends StatelessWidget {
     const names = ['정상', '주의', '휴식 권고', '긴급'];
     const title = TextStyle(fontSize: 26, height: 1.3, // (사용자 요청) 22 → 24 → 운행 중 읽기 쉽게 26
         fontWeight: FontWeight.w700, letterSpacing: -0.6, color: AppleGray.label);
+    // (사용자 요청) 카드 높이는 내용에 맞춤 (애플 알림처럼) — 위 · 아래 여백 16 은 네 단계 모두 같고, 두 줄 문장 · 쉼터 줄이 있으면 그만큼만 길어짐
+    //   위에서부터 '● 이름' → 8 → [큰 글 | 캐릭터] → (2단계만) 8 → 쉼터 줄
     return Container(
-      // (사용자 요청) 0 · 1 · 2 · 3단계 카드 크기 · 안 모습 완전히 같게 — 2단계 쉼터 한 줄 자리를 네 단계 모두 비워 둠 (132 → 152)
-      //   위 12 · 머리말 25 · 6 · 큰 글 · 캐릭터 칸 72 · 6 · 쉼터 줄 칸 18 · 아래 12
-      height: 152,
-      padding: const EdgeInsets.fromLTRB(20, 12, 16, 12),
+      padding: const EdgeInsets.fromLTRB(20, 16, 16, 16),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AppRadius.card),
         // (11/24) 흰 카드 · 테두리 없이 부드러운 그림자
         color: Colors.white,
         boxShadow: AppShadow.card,
       ),
-      // (11/25 사용자 요청) 캐릭터를 큰 글 두 줄 바로 옆에 — 캐릭터 세로 길이 = 두 줄 높이, 두 줄과 같은 가운데
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            // (사용자 요청) 알약 배경 없이 점 + 이름만 — 애플처럼 깔끔하게
-            // (사용자 요청) 알약 배경 없이 점 + 이름만 — 애플처럼 깔끔하게 (딱지로 바꿨다가 다시 이걸로)
-            Row(mainAxisSize: MainAxisSize.min, children: [
-              Container(width: 9, height: 9, decoration: BoxDecoration(color: c, shape: BoxShape.circle)),
-              const SizedBox(width: 8),
-              Text(label ?? names[s], // (사용자 요청) '2단계' 없이 점 + 이름 · 잘 보이게 13 → 15 → 퀴즈 화면 '● 듣는 중 · 결과' 와 같은 모양 · 크기 (점 9 · 글 20)
-                  style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: AppleGray.secondaryLabel)),
-            ]),
-            const SizedBox(height: 6),
-            // (사용자 요청) 큰 글 · 캐릭터 · 쉼터 줄 칸 — 네 단계 모두 같은 자리 · 같은 크기
-            Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                // (사용자 요청) 네 단계 모두 글 · 캐릭터 자리 똑같이 — 캐릭터는 칸(72) 가운데 · 크기 66 · 글 끝 옆, 첫 줄도 칸 가운데
-                SizedBox(
-                  height: 72, // 두 줄 높이 = 26 × 1.3 × 2 + 4 ≈ 72 (네 단계 모두)
-                  // (사용자 요청) 캐릭터를 카드 가로 2/3 자리쯤에 — 네 단계 모두 같은 자리.
-                  //   단, 가장 긴 문장('지금 바로 정차하세요')과 겹치면 안 되니 그 끝 + 12 보다 왼쪽으로는 안 감
-                  child: LayoutBuilder(builder: (context, box) {
-                    final size = sub != null ? 56.0 : 66.0; // (사용자 요청) 2단계 캐릭터는 원래 크기(56) 그대로 · 나머지 66
-                    double widthOf(String t) => (TextPainter(text: TextSpan(text: t, style: title), textDirection: TextDirection.ltr, textScaler: MediaQuery.textScalerOf(context))..layout()).width;
-                    // (사용자 요청) 운행 · 경고 · 눈 기준 측정 모든 카드에서 캐릭터 자리 하나로 고정 — 기준은 0 ~ 3단계 문구 중 가장 긴 줄
-                    final longest = _allStageLines.map(widthOf).reduce(max);
-                    final left = max(box.maxWidth * 2 / 3 - size / 2, longest + 12).clamp(0.0, box.maxWidth - size);
-                    // (사용자 요청) 0 · 1 · 2 · 3단계 글자 크기 모두 0단계와 똑같이 (24) — 좁은 폰이라 모자라면 네 단계가 같은 비율로 함께 줄어듦
-                    final k = min(1.0, max(0.0, left - 12) / longest);
-                    final style = title.copyWith(fontSize: title.fontSize! * k, color: titleColor);
-                    // (사용자 요청) 첫 줄은 네 단계 모두 2단계 한 줄과 같은 자리(칸 가운데 = 캐릭터 가운데) — 두 줄 문장은 둘째 줄이 그 아래 (비어 있는 쉼터 줄 칸까지 씀)
-                    final lineH = (TextPainter(text: TextSpan(text: '가', style: style), textDirection: TextDirection.ltr, textScaler: MediaQuery.textScalerOf(context))..layout()).height;
-                    return Stack(clipBehavior: Clip.none, children: [
-                      Positioned(left: 0, top: (72 - lineH) / 2, width: (left - 12).clamp(0.0, box.maxWidth),
-                        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        for (final (i, line) in lines.indexed) ...[
-                          if (i > 0) const SizedBox(height: 4), // 줄 사이 한 칸
-                          FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: Alignment.centerLeft,
-                            child: Text(line, maxLines: 1, softWrap: false, style: style), // (사용자 요청) 쉼터 한 줄이 있어도 같은 크기
-                          ),
-                        ],
-                      ])),
-                      Positioned(left: left, top: 0, bottom: 0, child: Center(child: Buddy(stage: s, size: size, breathe: s > 0, alert: true))),
-                    ]);
-                  }),
-                ),
-                const SizedBox(height: 6),
-                SizedBox(
-                  height: 18, // 쉼터 줄 칸 — 2단계가 아니면 비워 둠 (네 단계 카드 안 자리 똑같게)
-                  child: sub == null
-                      ? null
-                      // (사용자 요청) 쉼터 줄이 아직 안 왔으면('') 자리만 잡아 두고 안 보이게 → 오면 부드럽게 나타남
-                      : AnimatedOpacity(
-                          opacity: sub!.isEmpty ? 0 : 1,
-                          duration: const Duration(milliseconds: 200),
-                          child: Row(children: [
-                            const Icon(Icons.location_on_rounded, size: 16, color: AppColors.navy),
-                            const SizedBox(width: 4),
-                            Expanded(
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                alignment: Alignment.centerLeft,
-                                child: Text(sub!, maxLines: 1, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
-                              ),
-                            ),
-                          ]),
-                        ),
+      child: LayoutBuilder(builder: (context, box) {
+        final size = sub != null ? 56.0 : 66.0; // (사용자 요청) 2단계 캐릭터는 원래 크기(56) · 나머지 66
+        double widthOf(String t) => (TextPainter(text: TextSpan(text: t, style: title), textDirection: TextDirection.ltr, textScaler: MediaQuery.textScalerOf(context))..layout()).width;
+        // (사용자 요청) 캐릭터 가로 자리는 네 단계 모두 하나 — 가장 긴 줄 끝 + 12 보다 왼쪽으로는 안 감
+        final longest = _allStageLines.map(widthOf).reduce(max);
+        final left = max(box.maxWidth * 2 / 3 - 33, longest + 12).clamp(0.0, box.maxWidth - 66);
+        // 좁은 폰이라 모자라면 네 단계가 같은 비율로 함께 줄어듦
+        final k = min(1.0, max(0.0, left - 12) / longest);
+        final style = title.copyWith(fontSize: title.fontSize! * k, color: titleColor);
+        return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          // (사용자 요청) 알약 배경 없이 점 + 이름만 — 애플처럼 깔끔하게 · 퀴즈 화면 '● 듣는 중 · 결과' 와 같은 모양 · 크기 (점 9 · 글 20)
+          Row(mainAxisSize: MainAxisSize.min, children: [
+            Container(width: 9, height: 9, decoration: BoxDecoration(color: c, shape: BoxShape.circle)),
+            const SizedBox(width: 8),
+            Text(label ?? names[s], style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: AppleGray.secondaryLabel)),
+          ]),
+          const SizedBox(height: 8),
+          // 큰 글 | 캐릭터 — 캐릭터는 글 덩어리와 같은 세로 가운데, 가로 자리는 늘 같음 (66 칸의 가운데)
+          Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+            SizedBox(
+              width: left,
+              child: Padding(
+                padding: const EdgeInsets.only(right: 12),
+                child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  for (final (i, line) in lines.indexed) ...[
+                    if (i > 0) const SizedBox(height: 4), // 줄 사이 한 칸
+                    FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(line, maxLines: 1, softWrap: false, style: style)),
+                  ],
+                ]),
+              ),
+            ),
+            SizedBox(width: 66, child: Center(child: Buddy(stage: s, size: size, breathe: s > 0, alert: true))),
+          ]),
+          if (sub != null) ...[
+            const SizedBox(height: 8),
+            // (사용자 요청) 쉼터 줄이 아직 안 왔으면('') 자리만 잡아 두고 안 보이게 → 오면 부드럽게 나타남
+            AnimatedOpacity(
+              opacity: sub!.isEmpty ? 0 : 1,
+              duration: const Duration(milliseconds: 200),
+              child: Row(children: [
+                const Icon(Icons.location_on_rounded, size: 16, color: AppColors.navy),
+                const SizedBox(width: 4),
+                Expanded(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(sub!, maxLines: 1, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
+                  ),
                 ),
               ]),
-          ]),
+            ),
+          ],
+        ]);
+      }),
     );
   }
 }
