@@ -723,12 +723,23 @@ class _DriveScreenState extends State<DriveScreen> with WidgetsBindingObserver {
     if (res.stage < 3 && !resumeRest) {
       _setStage(res.stage);
       if (res.stage == 2 && res.voiceQuiz != null && !_quizOpen) setState(() => _quizDone = false); // (11/24 시나리오) 알람 · 음성 동안에도 버튼 꺼짐
+      final voice = res.driverVoice.isNotEmpty ? res.driverVoice : StageTexts.headline(2);
+      // (사용자 요청) 퀴즈가 나올 때는 운행 화면에서 알람 · 음성을 기다리지 않고 퀴즈를 바로 띄움 — 알람 · 음성은 퀴즈 화면이 먼저 들려줌
+      final quizNow = res.voiceQuiz != null && !_quizOpen && _warningRoute == null;
+      Future<void> Function()? intro;
       if (!silent && (!_stage2Announced || res.voiceQuiz != null)) {
         _stage2Announced = true;
-        await VoiceService.alarm();
-        if (!mounted) return;
-        await VoiceService.speak(res.driverVoice.isNotEmpty ? res.driverVoice : StageTexts.headline(2));
-        if (!mounted) return;
+        if (quizNow) {
+          intro = () async {
+            await VoiceService.alarm();
+            await VoiceService.speak(voice);
+          };
+        } else {
+          await VoiceService.alarm();
+          if (!mounted) return;
+          await VoiceService.speak(voice);
+          if (!mounted) return;
+        }
       }
       // (11/19 사용자 요청) 2단계 음성 퀴즈는 다시 넣음 — 경고 화면 없이 운행 화면 위로 바로 (팀장 11/18: 2단계 퀴즈 필수)
       final quiz = res.voiceQuiz;
@@ -741,7 +752,7 @@ class _DriveScreenState extends State<DriveScreen> with WidgetsBindingObserver {
         final quizRoute = PageRouteBuilder<int>(
           transitionDuration: const Duration(milliseconds: 250),
           reverseTransitionDuration: const Duration(milliseconds: 200),
-          pageBuilder: (_, __, ___) => QuizScreen(quiz: quiz, stage: 2, takePhoto: _takePhoto),
+          pageBuilder: (_, __, ___) => QuizScreen(quiz: quiz, stage: 2, takePhoto: _takePhoto, intro: intro),
           transitionsBuilder: (_, anim, __, child) => FadeTransition(opacity: CurvedAnimation(parent: anim, curve: Curves.easeOut), child: child),
         );
         _quizRoute = quizRoute;
