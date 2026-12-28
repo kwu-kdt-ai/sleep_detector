@@ -853,7 +853,7 @@ class _WarningScreenState extends State<WarningScreen> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(_wakePressed ? '쉼터 안내' : '깨어 있어요',
-                              style: const TextStyle(fontSize: 32, height: 1.1, fontWeight: FontWeight.w800, letterSpacing: -0.5)), // (사용자 요청) 운전 중에 한눈에 — 크고 굵게 32
+                              style: const TextStyle(fontSize: 34, height: 1.1, fontWeight: FontWeight.w800, letterSpacing: -0.5)), // (사용자 요청) 운전 중에 한눈에 — 크고 굵게 34
                           if (_wakePressed) ...[
                             const SizedBox(height: 2),
                             const Text('확인했어요 · 가까운 졸음쉼터를 알려 드려요', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
