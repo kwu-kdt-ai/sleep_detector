@@ -145,13 +145,12 @@ class _QuizScreenState extends State<QuizScreen> {
   /// (사용자 요청) 따라 말할 문장 — 4~5글자씩 끊기 · 모든 줄 같은 크기 · 줄 시작선 맞춤 · 글 덩어리는 카드 가운데
   ///   여는 따옴표 “ 는 시작선 바깥으로 살짝 내밀어서(애플식) 글자 시작선이 줄마다 똑같이 맞게
   static const TextStyle _sayStyle = TextStyle(fontSize: 46, height: 1.3, fontWeight: FontWeight.w800, letterSpacing: -1.2, color: AppColors.textPrimary); // (사용자 요청) 더 크게 (38 → 최대 46)
-  /// (사용자 요청) 결과 문장은 뜻 단위로 줄바꿈 — 문장마다 새 줄, '까지 · 에게' 뒤에서 한 번 더 끊고 마침표는 뺌
-  ///   예: "확인했어요. 쉼터까지 조심히 가세요." → 확인했어요 / 쉼터까지 / 조심히 가세요 (읽어 주는 음성은 그대로)
+  /// (사용자 요청) 결과 문장은 문장마다 새 줄로 나누고 마침표는 뺌
+  ///   예: "확인했어요. 쉼터까지 조심히 가세요." → 확인했어요 / 쉼터까지 조심히 가세요 (읽어 주는 음성은 그대로)
   static String _resultLines(String m) => m
       .trim()
       .replaceAll(RegExp(r'\.\s+'), '\n')
-      .replaceAll('.', '')
-      .replaceAllMapped(RegExp(r'(까지|에게) '), (x) => '${x[1]}\n');
+      .replaceAll('.', '');
 
   (List<String>, TextStyle, double) _fitLines(BuildContext context, String text, double maxW, double maxH, bool quoted) {
     final scaler = MediaQuery.textScalerOf(context);
