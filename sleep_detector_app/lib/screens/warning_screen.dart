@@ -806,7 +806,7 @@ class _WarningScreenState extends State<WarningScreen> {
             child: StageLayout(
               // (사용자 요청) 위 제목('쉬어 가세요')은 빼고 작은 '● 운행 중' 만 — 단계 · 운전 시간은 아래 카드에
               camRatio: 0.57, // (사용자 요청) 카메라 더 크게 · 모든 운행 · 경고 화면 같은 크기 · // (사용자 요청) 카메라 크기는 운행 0단계와 무조건 같게
-              actionsHeight: _stage >= 3 && !_wakePressed ? 104 : 76, // (사용자 요청) 버튼 칸은 2단계와 같게 — 3단계 [깨어 있어요] 만 대놓고 크게
+              actionsHeight: _stage >= 3 && !_wakePressed ? 96 + Theme.of(context).visualDensity.baseSizeAdjustment.dy : 76, // (사용자 요청) 버튼 칸은 2단계와 같게 — 3단계 [깨어 있어요] 만 크게 (칸 = 버튼 높이, 위 카드가 잘리지 않게)
               header: DriveStatusStrip(stage: _stage, reportedAt: _stage >= 3 ? _openedAt : null, faceLost: widget.faceLost), // 관리자에게 알린 시각
               headerInset: 0,
               gap: 32, // (사용자 요청) 카드도 조금 아래로 (28 → 32) · // (사용자 요청) 카드 조금 더 아래로 · 모든 단계 같은 자리

@@ -207,9 +207,6 @@ class _QuizScreenState extends State<QuizScreen> {
     return best ?? [text.trim()];
   }
 
-  /// (사용자 요청) 들은 문장 · 결과가 '하겠습 / 니다' 처럼 낱말 가운데서 끊기지 않게 — 띄어쓰기에서만 줄이 넘어가도록 글자 사이를 붙여 둠
-  static String _keepWords(String t) => t.split('\n').map((l) => l.split(' ').map((w) => w.split('').join('\u2060')).join(' ')).join('\n');
-
   (List<String>, TextStyle, double) _fitLines(BuildContext context, String text, double maxW, double maxH, bool quoted) {
     final scaler = MediaQuery.textScalerOf(context);
     double widthOf(String t, TextStyle st) => (TextPainter(text: TextSpan(text: t, style: st), textDirection: TextDirection.ltr, textScaler: scaler)..layout()).width;
@@ -346,7 +343,7 @@ class _QuizScreenState extends State<QuizScreen> {
                       const SizedBox(height: 16), // 머리말 아래 16 — 칸 안 위 · 아래 여백이 거의 같게 (20 + 머리말 25 + 16 + 큰 글 36 + 20 ≈ 120)
                       // (사용자 요청) 듣는 동안은 들은 문장 대신 '…' 만 · 결과는 해야 할 일 한 문장만 크고 굵게 ('확인했어요' · '응답이 없어 …' 같은 덧붙임은 뺌)
                       Text(
-                        _message.isNotEmpty ? _keepWords(_resultParts(_message).$1) : '…',
+                        _message.isNotEmpty ? _resultParts(_message).$1 : '…',
                         style: TextStyle(fontSize: 30, height: 1.2, fontWeight: _message.isNotEmpty ? FontWeight.w800 : FontWeight.w700, letterSpacing: -0.6,
                             color: _message.isNotEmpty ? AppColors.textPrimary : AppColors.textMuted),
                       ),
