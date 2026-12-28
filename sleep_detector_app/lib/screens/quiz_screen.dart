@@ -147,9 +147,16 @@ class _QuizScreenState extends State<QuizScreen> {
   /// (사용자 요청) 따라 말할 문장 — 4~5글자씩 끊기 · 모든 줄 같은 크기 · 줄 시작선 맞춤 · 글 덩어리는 카드 가운데
   ///   여는 따옴표 “ 는 시작선 바깥으로 살짝 내밀어서(애플식) 글자 시작선이 줄마다 똑같이 맞게
   static const TextStyle _sayStyle = TextStyle(fontSize: 44, height: 1.3, fontWeight: FontWeight.w800, letterSpacing: -1.2, color: AppColors.textPrimary); // (사용자 요청) 크게 · 어떤 문장이든 같은 크기 (모든 문장이 44 그대로 들어가게 줄을 나눔)
-  /// (사용자 요청) 결과 문장은 문장마다 새 줄로 나누고 마침표는 뺌
-  ///   예: "확인했어요. 쉼터까지 조심히 가세요." → 확인했어요 / 쉼터까지 조심히 가세요 (읽어 주는 음성은 그대로)
-  static String _resultLines(String m) => m
+  /// (사용자 요청) 결과 문장은 뜻 단위로 줄바꿈 · 마침표는 뺌 — 서버가 보내는 결과 문장은 아래처럼 정해서 나눔
+  ///   (글씨 30 에서 한 줄이 카드 폭을 넘지 않게) · 여기 없는 문장은 문장마다 새 줄 (읽어 주는 음성은 그대로)
+  static const Map<String, String> _resultBreaks = {
+    '확인했어요. 안전 운행하세요.': '확인했어요\n안전 운행하세요',
+    '확인했어요. 쉼터까지 조심히 가세요.': '확인했어요\n쉼터까지 조심히 가세요',
+    '확인했어요. 안전한 곳에 정차해 주세요.': '확인했어요\n안전한 곳에\n정차해 주세요',
+    '다시 한 번 말씀해 주세요.': '다시 한 번 말씀해 주세요',
+    '응답이 없어 관리자에게 알렸어요. 안전한 곳에 정차해 주세요.': '응답이 없어\n관리자에게 알렸어요\n안전한 곳에\n정차해 주세요',
+  };
+  static String _resultLines(String m) => _resultBreaks[m.trim()] ?? m
       .trim()
       .replaceAll(RegExp(r'\.\s+'), '\n')
       .replaceAll('.', '');
@@ -265,11 +272,11 @@ class _QuizScreenState extends State<QuizScreen> {
                   const Text('크게 말하세요', style: TextStyle(fontSize: 24, height: 1.3, fontWeight: FontWeight.w700, letterSpacing: -0.5, color: AppColors.textPrimary)),
                 ]),
                 const SizedBox(height: 28), // '크게 말하세요'만 올리고 문장 카드는 그 자리 그대로 (16 → 28)
-                // (사용자 요청) 카드에는 따라 말할 문장만 — “ ” 안에, 카드 정가운데(가로 · 세로), 글씨 크게, 줄마다 크기 똑같이
-                //   자연스러운 두 줄 (예: “안전 운전을 / 최우선으로 하겠습니다”) · 글자 시작선 맞춤 · 글 덩어리는 카드 가운데
+                // (사용자 요청) 카드에는 따라 말할 문장만 — “ ” 안에, 글씨 크게, 줄마다 크기 똑같이
+                //   모든 문장 왼쪽 정렬로 고정 (세로는 카드 가운데) · 글자 시작선 맞춤
                 Container(
                   height: 250, // (사용자 요청) 세 줄이 되어도 글씨 크게 들어가게 (212 → 250)
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 18), // (사용자 요청) 왼쪽 정렬은 안 예뻐서 다시 가운데
+                  padding: const EdgeInsets.fromLTRB(14, 18, 6, 18), // (사용자 요청) 모든 문장 왼쪽 정렬로 고정
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(AppRadius.card),
                     color: Colors.white, // (신한 슈퍼SOL) 흰 카드 · 테두리 없이 부드러운 그림자
@@ -279,8 +286,9 @@ class _QuizScreenState extends State<QuizScreen> {
                     final plain = question.replaceAll('"', '').replaceAll('“', '').replaceAll('”', '').trim();
                     final quoted = _quiz.type != 'add'; // 계산 문제는 따옴표 없이
                     final (lines, style, quoteW) = _fitLines(context, plain, box.maxWidth, box.maxHeight, quoted);
-                    // (사용자 요청) 글 덩어리는 카드 정가운데 · 줄끼리는 시작선 맞춤 (여는 따옴표만 바깥으로)
-                    return Center(
+                    // (사용자 요청) 글 덩어리는 카드 왼쪽에 붙임(세로만 가운데) · 줄끼리는 시작선 맞춤 (여는 따옴표만 바깥으로)
+                    return Align(
+                      alignment: Alignment.centerLeft,
                       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
                         for (final (i, line) in lines.indexed) ...[
                           if (i > 0) const SizedBox(height: 12), // (사용자 요청) 줄 사이 숨 쉴 틈 · 모든 줄 같은 글씨 크기
@@ -305,7 +313,8 @@ class _QuizScreenState extends State<QuizScreen> {
                 ),
                 const Spacer(), // (사용자 요청) 마이크는 위 문장 카드와 아래 '듣는 중' 칸 사이 정가운데 (위 · 아래 여백 같게)
                 // 마이크 (듣는 중이면 물결)
-                Center(child: _MicOrbit(active: listening, color: stateColor)),
+                // (사용자 요청) 결과가 나오면 마이크는 숨겨서 결과 글이 잘리지 않게 (결과는 최대 네 줄)
+                if (_message.isEmpty) Center(child: _MicOrbit(active: listening, color: stateColor)),
                 const Spacer(),
                 // 들은 글자 · 결과 (11/24 사용자 요청으로 다시 넣음)
                 // (11/24 사용자 요청) 조금 위로 · 크게
