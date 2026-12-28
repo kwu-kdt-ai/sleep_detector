@@ -860,13 +860,13 @@ class _WarningScreenState extends State<WarningScreen> {
                           ],
                           if (!_wakePressed) ...[
                             const SizedBox(height: 6),
-                            // (사용자 요청) 애플식 위계 — 큰 글 아래 작은 안내는 한 단계 약하게 (흰색 80%)
+                            // (사용자 요청) 위계는 크기로만 (큰 글 32 · 안내 18) — 안내도 흰색 그대로라 잘 보이게
                             FittedBox(
                               fit: BoxFit.scaleDown,
                               child: Text(
                                   _wakeTimedOut ? '관리자가 곧 연락드려요 · 깨어 있으면 눌러 주세요' : '$_wakeLeft초 안에 눌러 주세요',
                                   maxLines: 1,
-                                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Color(0xCCFFFFFF))),
+                                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Colors.white)), // (사용자 요청) 잘 보이게 — 흰색 그대로 · 18 · 굵게
                             ),
                           ],
                         ],
