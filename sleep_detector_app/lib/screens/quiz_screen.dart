@@ -324,7 +324,7 @@ class _QuizScreenState extends State<QuizScreen> {
                 // 들은 글자 · 결과 (11/24 사용자 요청으로 다시 넣음)
                 // (11/24 사용자 요청) 조금 위로 · 크게
                 Container(
-                  constraints: const BoxConstraints(minHeight: 110), // (사용자 요청) 칸 크기 · 글 자리는 처음대로
+                  height: 120, // (사용자 요청) 칸 크기 · 글 자리는 처음대로 + 듣는 중 · 결과 모두 똑같은 크기로 고정 (머리말 + 큰 글 한 줄)
                   padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
                   decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(AppRadius.card), boxShadow: AppShadow.card),
                   child: Column(
