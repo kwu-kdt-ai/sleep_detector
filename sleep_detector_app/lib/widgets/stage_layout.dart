@@ -221,7 +221,10 @@ class StageMessage extends StatelessWidget {
           ]),
           const SizedBox(height: 8),
           // 큰 글 | 캐릭터 — 캐릭터는 글 덩어리와 같은 세로 가운데, 가로 자리는 늘 같음 (66 칸의 가운데)
-          Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+          // (사용자 요청) 0 · 1 · 3단계 카드는 크기 · 위치 똑같이 — 한 줄 문장도 두 줄 높이 칸의 가운데 (2단계만 쉼터 줄 때문에 다름)
+          ConstrainedBox(
+            constraints: BoxConstraints(minHeight: sub == null ? style.fontSize! * 1.3 * 2 + 4 : 0),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
             SizedBox(
               width: left,
               child: Padding(
@@ -235,7 +238,7 @@ class StageMessage extends StatelessWidget {
               ),
             ),
             SizedBox(width: 66, child: Center(child: Buddy(stage: s, size: size, breathe: s > 0, alert: true))),
-          ]),
+          ])),
           if (sub != null) ...[
             const SizedBox(height: 8),
             // (사용자 요청) 쉼터 줄이 아직 안 왔으면('') 자리만 잡아 두고 안 보이게 → 오면 부드럽게 나타남
