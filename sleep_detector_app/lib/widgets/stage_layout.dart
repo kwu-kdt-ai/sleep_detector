@@ -248,7 +248,11 @@ class StageMessage extends StatelessWidget {
                 ),
                 if (sub != null) ...[
                   const SizedBox(height: 4),
-                  Row(children: [
+                  // (사용자 요청) 쉼터 줄이 아직 안 왔으면('') 자리만 잡아 두고 안 보이게 → 오면 부드럽게 나타남 (카드 글이 튀지 않게)
+                  AnimatedOpacity(
+                    opacity: sub!.isEmpty ? 0 : 1,
+                    duration: const Duration(milliseconds: 200),
+                    child: Row(children: [
                     const Icon(Icons.location_on_rounded, size: 16, color: AppColors.navy),
                     const SizedBox(width: 4),
                     Expanded(
@@ -258,7 +262,7 @@ class StageMessage extends StatelessWidget {
                         child: Text(sub!, maxLines: 1, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
                       ),
                     ),
-                  ]),
+                  ])),
                 ],
               ]),
             ),

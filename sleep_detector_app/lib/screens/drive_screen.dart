@@ -737,7 +737,13 @@ class _DriveScreenState extends State<DriveScreen> with WidgetsBindingObserver {
         _quizOpen = true;
         setState(() => _quizDone = false);
         // (11/26 박은비) 퀴즈 동안에도 졸음 판정을 계속한다 — 졸면 서버가 3단계로 올리고, 아래에서 퀴즈를 닫고 3단계 화면 (그때 newStage 는 null)
-        final quizRoute = MaterialPageRoute<int>(builder: (_) => QuizScreen(quiz: quiz, stage: 2, takePhoto: _takePhoto));
+        // (사용자 요청) 퀴즈 화면은 살짝 커지며 튀어나오지 않고 부드럽게 겹쳐 나타나게 (0.25초 페이드)
+        final quizRoute = PageRouteBuilder<int>(
+          transitionDuration: const Duration(milliseconds: 250),
+          reverseTransitionDuration: const Duration(milliseconds: 200),
+          pageBuilder: (_, __, ___) => QuizScreen(quiz: quiz, stage: 2, takePhoto: _takePhoto),
+          transitionsBuilder: (_, anim, __, child) => FadeTransition(opacity: CurvedAnimation(parent: anim, curve: Curves.easeOut), child: child),
+        );
         _quizRoute = quizRoute;
         final newStage = await Navigator.of(context).push<int>(quizRoute);
         _quizRoute = null;
@@ -1053,7 +1059,7 @@ class _DriveScreenState extends State<DriveScreen> with WidgetsBindingObserver {
               ),
               message: [
                 // (사용자 요청) 2단계 가까운 쉼터는 카드 안 한 줄 — 모든 단계 카드 크기 · 위치 같음 (스크롤 없음)
-                StageMessage(_stageTitle(_stage), stage: _stage, sub: _stage == 2 ? shortRestLine(_restLine) : null),
+                StageMessage(_stageTitle(_stage), stage: _stage, sub: _stage == 2 ? (shortRestLine(_restLine) ?? '') : null), // (사용자 요청) 쉼터 줄이 늦게 와도 카드 글이 위로 튀지 않게 자리를 먼저 잡음
                 // 휴게 배너 (연속 운전 2시간) — [닫기]로 숨김, [가까운 졸음쉼터 듣기]로 지도, [정차했어요]로 휴식 시작
                 if (_restMessage.isNotEmpty) ...[
                   const SizedBox(height: 10),
@@ -1139,7 +1145,7 @@ class _DriveScreenState extends State<DriveScreen> with WidgetsBindingObserver {
   }
 
   bool _quizOpen = false; // (11/19) 2단계 퀴즈 화면이 떠 있는지
-  MaterialPageRoute<int>? _quizRoute; // (11/26) 떠 있는 퀴즈 화면 — 퀴즈 중 3단계가 되면 닫으려고
+  PageRoute<int>? _quizRoute; // (11/26) 떠 있는 퀴즈 화면 — 퀴즈 중 3단계가 되면 닫으려고
   bool _quizDone = true; // (11/24 시나리오) 2단계 퀴즈가 끝나야 [쉼터 안내] · [정차했어요] 가 눌림
   bool _stage2Announced = false; // (11/19) 2단계 알람 · 문장을 이미 들려줬는지 (ping 마다 반복하지 않게)
 

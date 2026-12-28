@@ -147,19 +147,22 @@ class _QuizScreenState extends State<QuizScreen> {
   /// (사용자 요청) 따라 말할 문장 — 4~5글자씩 끊기 · 모든 줄 같은 크기 · 줄 시작선 맞춤 · 글 덩어리는 카드 가운데
   ///   여는 따옴표 “ 는 시작선 바깥으로 살짝 내밀어서(애플식) 글자 시작선이 줄마다 똑같이 맞게
   static const TextStyle _sayStyle = TextStyle(fontSize: 44, height: 1.3, fontWeight: FontWeight.w800, letterSpacing: -1.2, color: AppColors.textPrimary); // (사용자 요청) 크게 · 어떤 문장이든 같은 크기 (모든 문장이 44 그대로 들어가게 줄을 나눔)
-  /// (사용자 요청) 결과 문장은 뜻 단위로 줄바꿈 · 마침표는 뺌 — 서버가 보내는 결과 문장은 아래처럼 정해서 나눔
-  ///   (글씨 30 에서 한 줄이 카드 폭을 넘지 않게) · 여기 없는 문장은 문장마다 새 줄 (읽어 주는 음성은 그대로)
-  static const Map<String, String> _resultBreaks = {
-    '확인했어요. 안전 운행하세요.': '확인했어요\n안전 운행하세요',
-    '확인했어요. 쉼터까지 조심히 가세요.': '확인했어요\n쉼터까지 조심히 가세요',
-    '확인했어요. 안전한 곳에 정차해 주세요.': '확인했어요\n안전한 곳에\n정차해 주세요',
-    '다시 한 번 말씀해 주세요.': '다시 한 번 말씀해 주세요',
-    '응답이 없어 관리자에게 알렸어요. 안전한 곳에 정차해 주세요.': '응답이 없어\n관리자에게 알렸어요\n안전한 곳에\n정차해 주세요',
+  /// (사용자 요청) 결과는 정보 위계로 — (해야 할 일: 굵고 크게, 이유: 아래 작게). 서버가 보내는 결과 문장은 아래처럼 정해 둠
+  ///   여기 없는 문장은 마지막 문장을 크게, 그 앞 문장들을 작게 (마침표는 뺌 · 읽어 주는 음성은 그대로)
+  static const Map<String, (String, String?)> _resultBreaks = {
+    '확인했어요. 안전 운행하세요.': ('안전 운행하세요', '확인했어요'),
+    '확인했어요. 쉼터까지 조심히 가세요.': ('쉼터까지 조심히 가세요', '확인했어요'),
+    '확인했어요. 안전한 곳에 정차해 주세요.': ('안전한 곳에\n정차해 주세요', '확인했어요'),
+    '다시 한 번 말씀해 주세요.': ('다시 한 번 말씀해 주세요', null),
+    '응답이 없어 관리자에게 알렸어요. 안전한 곳에 정차해 주세요.': ('안전한 곳에\n정차해 주세요', '응답이 없어 관리자에게 알렸어요'),
   };
-  static String _resultLines(String m) => _resultBreaks[m.trim()] ?? m
-      .trim()
-      .replaceAll(RegExp(r'\.\s+'), '\n')
-      .replaceAll('.', '');
+  static (String, String?) _resultParts(String m) {
+    final known = _resultBreaks[m.trim()];
+    if (known != null) return known;
+    final parts = m.trim().split(RegExp(r'\.\s*')).where((p) => p.trim().isNotEmpty).toList();
+    if (parts.isEmpty) return (m.trim(), null);
+    return (parts.last.trim(), parts.length > 1 ? parts.sublist(0, parts.length - 1).join(' ') : null);
+  }
 
   /// (사용자 요청) 따라 말할 문장은 4 ~ 6글자씩 짧게(글씨 크게) + 뜻이 이어지게 끊기 — 문장 100개는 quiz_line_breaks.dart 에 나눠 둔 대로.
   ///   거기 없는 문장만 띄어쓰기 자리에서 알아서 ('참지 말고' 같은 말은 안 끊음)
@@ -326,25 +329,33 @@ class _QuizScreenState extends State<QuizScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       // (사용자 요청) '들은 문장' 대신 남색 점 + '듣는 중' (마이크 밑에 따로 있던 '듣는 중' 줄은 이 칸으로 합침)
-                      _message.isNotEmpty
-                          ? const Text('결과', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: AppColors.textPrimary)) // (사용자 요청) 운행 중 읽기 — 17 → 24
-                          : Row(children: [
-                              Container(width: 9, height: 9, decoration: const BoxDecoration(color: AppColors.navy, shape: BoxShape.circle)),
-                              const SizedBox(width: 8),
-                              Flexible(
-                                child: Text(again ? '다시 한번 말씀해 주세요' : '듣는 중',
-                                    maxLines: 1, overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: AppColors.textPrimary)), // (사용자 요청) 운행 중 읽기 — 17 → 24
-                              ),
-                            ]),
-                      const SizedBox(height: 12), // (사용자 요청) '…' 만 조금 아래로 (8 → 18 → 글씨 키우며 12)
-                      Text(
-                        _message.isNotEmpty ? _keepWords(_resultLines(_message)) : (_heard.isEmpty ? '…' : _keepWords(_heard)),
-                        // (사용자 요청) 아직 못 들었을 때 '…' 는 회색
-                        // (사용자 요청) 운행 중 읽기 — 들은 문장 · 결과는 바뀌는 중요한 글이라 24 → 30 (거치대 70cm에서 글자가 시각 20분 넘게)
-                        style: TextStyle(fontSize: 30, height: 1.3, fontWeight: FontWeight.w700,
-                            color: _message.isEmpty && _heard.isEmpty ? AppColors.textMuted : AppColors.textPrimary),
-                      ),
+                      // (사용자 요청) 결과는 애플처럼 정보 위계 — 해야 할 일은 굵고 크게, 왜 그런지는 그 아래 작게 회색 ('결과' 머리말은 뺌)
+                      if (_message.isNotEmpty) ...[
+                        Text(_keepWords(_resultParts(_message).$1),
+                            style: const TextStyle(fontSize: 30, height: 1.25, fontWeight: FontWeight.w800, letterSpacing: -0.6, color: AppColors.textPrimary)),
+                        if (_resultParts(_message).$2 != null) ...[
+                          const SizedBox(height: 8),
+                          Text(_keepWords(_resultParts(_message).$2!),
+                              style: const TextStyle(fontSize: 20, height: 1.3, fontWeight: FontWeight.w500, letterSpacing: -0.3, color: AppColors.textSecondary)),
+                        ],
+                      ] else ...[
+                        Row(children: [
+                          Container(width: 9, height: 9, decoration: const BoxDecoration(color: AppColors.navy, shape: BoxShape.circle)),
+                          const SizedBox(width: 8),
+                          Flexible(
+                            child: Text(again ? '다시 한번 말씀해 주세요' : '듣는 중',
+                                maxLines: 1, overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: AppColors.textPrimary)), // (사용자 요청) 운행 중 읽기 — 17 → 24
+                          ),
+                        ]),
+                        const SizedBox(height: 12), // (사용자 요청) '…' 만 조금 아래로 (8 → 18 → 글씨 키우며 12)
+                        Text(
+                          _heard.isEmpty ? '…' : _keepWords(_heard),
+                          // (사용자 요청) 아직 못 들었을 때 '…' 는 회색 · 운행 중 읽기 — 들은 문장은 24 → 30 (거치대 70cm에서 글자가 시각 20분 넘게)
+                          style: TextStyle(fontSize: 30, height: 1.3, fontWeight: FontWeight.w700,
+                              color: _heard.isEmpty ? AppColors.textMuted : AppColors.textPrimary),
+                        ),
+                      ],
                     ],
                   ),
                 ),

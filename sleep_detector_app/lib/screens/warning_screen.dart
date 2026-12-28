@@ -794,7 +794,7 @@ class _WarningScreenState extends State<WarningScreen> {
               camera: _topVisual(bg, fg),
               // 글은 부엉이 말풍선 하나만 — 요약 · 음성 보고 글 · '지켜보고 있어요' 는 뺌 (음성으로 들려줌)
               message: [
-                StageMessage(_headline, stage: _stage, sub: _stage == 2 ? _shortRest(_restLine) : null), // 쉼터는 카드 안 한 줄
+                StageMessage(_headline, stage: _stage, sub: _stage == 2 ? (_shortRest(_restLine) ?? '') : null), // 쉼터는 카드 안 한 줄
                 // 2단계: 가까운 쉼터 한 줄 (음성으로 자동으로 읽지 않는 대신)
                 if (stageChanged && _restMessage.isNotEmpty) ...[
                   const SizedBox(height: 8),
