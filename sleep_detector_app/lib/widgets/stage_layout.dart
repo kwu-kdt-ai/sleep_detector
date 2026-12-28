@@ -204,7 +204,7 @@ class StageMessage extends StatelessWidget {
         boxShadow: AppShadow.card,
       ),
       child: LayoutBuilder(builder: (context, box) {
-        final size = sub != null ? 56.0 : 66.0; // (사용자 요청) 2단계 캐릭터는 원래 크기(56) · 나머지 66
+        const size = 66.0; // (사용자 요청) 네 단계 모두 같은 캐릭터 크기
         double widthOf(String t) => (TextPainter(text: TextSpan(text: t, style: title), textDirection: TextDirection.ltr, textScaler: MediaQuery.textScalerOf(context))..layout()).width;
         // (사용자 요청) 캐릭터 가로 자리는 네 단계 모두 하나 — 가장 긴 줄 끝 + 12 보다 왼쪽으로는 안 감
         final longest = _allStageLines.map(widthOf).reduce(max);
@@ -221,9 +221,9 @@ class StageMessage extends StatelessWidget {
           ]),
           const SizedBox(height: 8),
           // 큰 글 | 캐릭터 — 캐릭터는 글 덩어리와 같은 세로 가운데, 가로 자리는 늘 같음 (66 칸의 가운데)
-          // (사용자 요청) 0 · 1 · 3단계 카드는 크기 · 위치 똑같이 — 한 줄 문장도 두 줄 높이 칸의 가운데 (2단계만 쉼터 줄 때문에 다름)
+          // (사용자 요청) 네 단계 모두 큰 글 · 캐릭터 칸 같은 높이 (두 줄 높이) — 한 줄 문장도 그 칸 가운데 · 캐릭터 자리 · 크기 똑같이. 2단계는 그 아래 쉼터 줄만큼 길어짐
           ConstrainedBox(
-            constraints: BoxConstraints(minHeight: sub == null ? style.fontSize! * 1.3 * 2 + 4 : 0),
+            constraints: BoxConstraints(minHeight: style.fontSize! * 1.3 * 2 + 4),
             child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
             SizedBox(
               width: left,
