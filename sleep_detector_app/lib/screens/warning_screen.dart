@@ -25,10 +25,11 @@
 
 import 'dart:async';
 import 'dart:math';
+import 'dart:ui' show ImageFilter;
 
 import 'package:camera/camera.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/cupertino.dart' show CupertinoAlertDialog, CupertinoDialogAction;
+import 'package:flutter/cupertino.dart' show CupertinoActivityIndicator, CupertinoAlertDialog, CupertinoDialogAction;
 import 'package:flutter/material.dart';
 
 import '../models/sleep_response.dart';
@@ -305,7 +306,7 @@ class CameraBanner extends StatelessWidget {
   }
 }
 
-/// 남색 띠 "졸음인지 확인하고 있어요…" — 졸음 의심을 서버에 보내고 답을 기다리는 동안 (운행 · 경고 화면 같이, 11/12 팀장 UX)
+/// 알약 "졸음인지 확인하고 있어요" — 졸음 의심을 서버에 보내고 답을 기다리는 동안 (운행 · 경고 화면 같이, 11/12 팀장 UX)
 ///   서버가 4 ~ 6초 걸리는 동안 화면에 아무 변화가 없어 "안 되나?" 싶던 것을 보여 준다
 class CheckingBanner extends StatelessWidget {
   final ValueListenable<bool> checking;
@@ -314,26 +315,50 @@ class CheckingBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // (사용자 요청) 덜 튀게 · 애플 느낌 — 남색 큰 띠 대신 반투명 흰 알약(뒤 화면이 살짝 비침) + 애플식 작은 빙글이, 위에서 살짝 내려오며 나타남
     return ValueListenableBuilder<bool>(
       valueListenable: checking,
-      builder: (_, on, _) => !on
-          ? const SizedBox.shrink()
-          : Container(
-              margin: const EdgeInsets.only(top: 6),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              decoration: BoxDecoration(color: AppColors.navy, borderRadius: BorderRadius.circular(AppRadius.card)),
-              child: const Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 3, color: Colors.white)),
-                  SizedBox(width: 12),
-                  Flexible(
-                    child: Text('졸음인지 확인하고 있어요…',
-                        style: TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w800)),
+      builder: (_, on, _) => AnimatedSwitcher(
+        duration: const Duration(milliseconds: 250),
+        transitionBuilder: (child, anim) => FadeTransition(
+          opacity: anim,
+          child: SlideTransition(
+            position: Tween(begin: const Offset(0, -0.25), end: Offset.zero).animate(CurvedAnimation(parent: anim, curve: Curves.easeOutCubic)),
+            child: child,
+          ),
+        ),
+        child: !on
+            ? const SizedBox.shrink(key: ValueKey(false))
+            : Padding(
+                key: const ValueKey(true),
+                padding: const EdgeInsets.only(top: 8),
+                child: Center(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(999),
+                    child: BackdropFilter(
+                      filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                        decoration: BoxDecoration(
+                          color: const Color(0xD9FFFFFF), // 흰색 85%
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(color: const Color(0x14000000)),
+                        ),
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            CupertinoActivityIndicator(radius: 9, color: AppColors.textSecondary),
+                            SizedBox(width: 8),
+                            Text('졸음인지 확인하고 있어요',
+                                style: TextStyle(color: AppColors.textPrimary, fontSize: 17, fontWeight: FontWeight.w600, letterSpacing: -0.3)),
+                          ],
+                        ),
+                      ),
+                    ),
                   ),
-                ],
+                ),
               ),
-            ),
+      ),
     );
   }
 }
