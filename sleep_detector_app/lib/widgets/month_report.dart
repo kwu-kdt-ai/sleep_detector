@@ -20,6 +20,7 @@ import 'buddy.dart';
 import 'web_ui.dart';
 import 'month_picker.dart';
 import 'dots_loader.dart';
+import 'dot_label.dart';
 
 class MonthReport extends StatefulWidget {
   const MonthReport({super.key});
@@ -161,12 +162,8 @@ class _MonthReportState extends State<MonthReport> {
               for (final (i, line) in _summary(mine.length, peak, topReason, n(3), drives).indexed) ...[
                 Padding(
                   padding: EdgeInsets.only(top: i == 0 ? 0 : 10), // (11/19) 위아래 여백 같게
-                  child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Padding(
-                      padding: const EdgeInsets.only(top: 7),
-                      child: Container(
-                          width: 6, height: 6, decoration: const BoxDecoration(color: AppColors.navy, shape: BoxShape.circle)),
-                    ),
+                  child: Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [ // (사용자 요청 · 앱 전체 규칙) 점 가운데 = 글자 가운데 (첫 줄)
+                    const DotMark(style: TextStyle(fontSize: 15, height: 1.5), size: 6, color: AppColors.navy),
                     const SizedBox(width: 10),
                     Expanded(child: Text(line, style: const TextStyle(fontSize: 15, height: 1.5, color: AppColors.textPrimary))),
                   ]),

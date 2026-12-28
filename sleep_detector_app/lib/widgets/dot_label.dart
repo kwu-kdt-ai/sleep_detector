@@ -50,3 +50,33 @@ class DotLabel extends StatelessWidget {
     );
   }
 }
+
+/// 여러 줄 글 옆 점 (알림 목록 · 요약 글머리 · 말풍선) — 옆 글과 같은 글자 스타일을 넣고
+/// 바닥선 줄맞춤 Row(crossAxisAlignment: baseline) 안에 두면, 점 가운데 = 첫 줄 한글 가운데
+class DotMark extends StatelessWidget {
+  final TextStyle style; // 옆 글의 스타일 (크기 · 줄 높이가 같아야 첫 줄 바닥선이 같음)
+  final double size;
+  final Color? color;
+  final BoxDecoration? decoration; // 테두리 · 고리 있는 점
+  const DotMark({super.key, required this.style, required this.size, this.color, this.decoration});
+
+  @override
+  Widget build(BuildContext context) {
+    final fs = style.fontSize ?? DefaultTextStyle.of(context).style.fontSize ?? 14;
+    final lift = fs * DotLabel.inkCenter - size / 2; // 기준선에서 점 아래 끝까지
+    final dot = Container(width: size, height: size, decoration: decoration ?? BoxDecoration(color: color, shape: BoxShape.circle));
+    return Text.rich(
+      TextSpan(children: [
+        WidgetSpan(
+          alignment: PlaceholderAlignment.aboveBaseline,
+          baseline: TextBaseline.alphabetic,
+          // 점이 글자 가운데보다 크면 아래로 살짝 내려서라도 가운데를 맞춤
+          child: lift >= 0
+              ? Padding(padding: EdgeInsets.only(bottom: lift), child: dot)
+              : Transform.translate(offset: Offset(0, -lift), child: dot),
+        ),
+      ]),
+      style: style,
+    );
+  }
+}

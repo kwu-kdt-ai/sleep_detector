@@ -261,7 +261,7 @@ class _DriveReportScreenState extends State<DriveReportScreen> {
           SizedBox(
             width: 22,
             child: Column(children: [
-              const SizedBox(height: 4),
+              const SizedBox(height: 5), // (사용자 요청 · 앱 전체 규칙) 점 가운데 = 글자 가운데 — 옆 '주의' 글(15) · 시각(14) 첫 줄 가운데 높이 (4 → 5)
               // (11/18 박은비) 운행 기록 타임라인과 같은 점 — 흰 테두리 + 옅은 고리
               Container(
                 width: 12,

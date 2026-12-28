@@ -235,18 +235,18 @@ class HomeStateCard extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.only(right: 8), // (11/18 피드백) 말풍선 끝선 조금 안쪽
                 child: SpeechBubble(
-                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  // 단계 점 — 운행 기록 타임라인과 같은 모양 · 글이 두 줄이 돼도 첫 줄 높이에
-                  Padding(padding: const EdgeInsets.only(top: 5), child: Container(
-                    width: 12,
-                    height: 12,
+                child: Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
+                  // 단계 점 — 운행 기록 타임라인과 같은 모양 · 글이 두 줄이 돼도 첫 줄 가운데 // (사용자 요청 · 앱 전체 규칙) 점 가운데 = 글자 가운데
+                  DotMark(
+                    style: const TextStyle(fontSize: 17, height: 1.35, fontWeight: FontWeight.w700, letterSpacing: -0.4),
+                    size: 12,
                     decoration: BoxDecoration(
                       color: AppColors.stage(s),
                       shape: BoxShape.circle,
                       border: Border.all(color: Colors.white, width: 2),
                       boxShadow: [BoxShadow(color: AppColors.stage(s).withValues(alpha: 0.35), blurRadius: 0, spreadRadius: 1.5)],
                     ),
-                  )),
+                  ),
                   const SizedBox(width: 10), // 글은 점 오른쪽으로 살짝
                   Expanded(
                     // 단어 중간에서 줄이 안 나뉘게 ('가세 / 요' 방지)
@@ -368,17 +368,9 @@ class HomeStateCard extends StatelessWidget {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Container(
-                            width: 8,
-                            height: 8,
-                            decoration: BoxDecoration(
-                              color: stageColor,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          Text(
+                          DotLabel( // (사용자 요청 · 앱 전체 규칙) 점 가운데 = 글자 가운데
                             SleepEvent.stageLabels[s],
+                            dot: stageColor,
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w800,

@@ -17,6 +17,7 @@ import '../theme.dart';
 import '../widgets/web_ui.dart';
 import 'event_detail_screen.dart';
 import '../widgets/dots_loader.dart';
+import '../widgets/dot_label.dart';
 
 /// (11/18 피드백) 알림은 두 가지만 — 3단계 경고(관리자에게 알림 · 빨간 점) · 그 경고를 관리자가 조치완료(초록 점)
 ///   1 · 2단계 경고는 알림으로 안 보냄 (너무 많으면 정신없음). 홈 종 숫자도 같은 기준
@@ -84,6 +85,7 @@ class _NoticeRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final titleStyle = TextStyle(fontSize: 15.5, fontWeight: isNew ? FontWeight.w700 : FontWeight.w600, color: AppColors.textPrimary);
     final done = event.status == '조치완료';
     // 조치완료 = 초록 점 '조치완료되었습니다' · 아직 = 빨간 점 '3단계 경고 · 관리자에게 알렸어요'
     final dot = done ? AppColors.navy : AppColors.urgent; // (11/24 사용자 요청) 조치완료 = 남색 점
@@ -99,16 +101,10 @@ class _NoticeRow extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.only(left: 6),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-                  Container(width: 8, height: 8, decoration: BoxDecoration(color: dot, shape: BoxShape.circle)),
+                Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [ // (사용자 요청 · 앱 전체 규칙) 점 가운데 = 글자 가운데 (제목이 두 줄이어도 첫 줄)
+                  DotMark(style: titleStyle, size: 8, color: dot),
                   const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(title,
-                        style: TextStyle(
-                            fontSize: 15.5,
-                            fontWeight: isNew ? FontWeight.w700 : FontWeight.w600,
-                            color: AppColors.textPrimary)),
-                  ),
+                  Expanded(child: Text(title, style: titleStyle)),
                   const SizedBox(width: 8),
                   Text(event.createdLabel, style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
                 ]),
