@@ -149,7 +149,7 @@ class _QuizScreenState extends State<QuizScreen> {
 
   /// (사용자 요청) 따라 말할 문장 — 4~5글자씩 끊기 · 모든 줄 같은 크기 · 줄 시작선 맞춤 · 글 덩어리는 카드 가운데
   ///   여는 따옴표 “ 는 시작선 바깥으로 살짝 내밀어서(애플식) 글자 시작선이 줄마다 똑같이 맞게
-  static const TextStyle _sayStyle = TextStyle(fontSize: 44, height: 1.3, fontWeight: FontWeight.w800, letterSpacing: -1.2, color: AppColors.textPrimary); // (사용자 요청) 크게 · 어떤 문장이든 같은 크기 (모든 문장이 44 그대로 들어가게 줄을 나눔)
+  static const TextStyle _sayStyle = TextStyle(fontSize: 43, height: 1.3, fontWeight: FontWeight.w800, letterSpacing: -1.2, color: AppColors.textPrimary); // (사용자 요청) 크게 · 어떤 문장이든 같은 크기 (모든 문장이 43 그대로 들어가게 줄을 나눔 · 왼쪽 여백 20 에 맞춰 44 → 43)
   /// (사용자 요청) 결과는 정보 위계로 — (해야 할 일: 굵고 크게, 이유: 아래 작게). 서버가 보내는 결과 문장은 아래처럼 정해 둠
   ///   여기 없는 문장은 마지막 문장을 크게, 그 앞 문장들을 작게 (마침표는 뺌 · 읽어 주는 음성은 그대로)
   static const Map<String, (String, String?)> _resultBreaks = {
@@ -282,7 +282,7 @@ class _QuizScreenState extends State<QuizScreen> {
                 //   모든 문장 왼쪽 정렬로 고정 (세로는 카드 가운데) · 글자 시작선 맞춤
                 Container(
                   height: 250, // (사용자 요청) 세 줄이 되어도 글씨 크게 들어가게 (212 → 250)
-                  padding: const EdgeInsets.fromLTRB(14, 18, 6, 18), // (사용자 요청) 모든 문장 왼쪽 정렬로 고정
+                  padding: const EdgeInsets.fromLTRB(20, 18, 6, 18), // (사용자 요청) 모든 문장 왼쪽 정렬로 고정 · 왼쪽 여백 20 — 아래 칸 글자와 시작선 맞춤 (애플식 정렬)
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(AppRadius.card),
                     color: Colors.white, // (신한 슈퍼SOL) 흰 카드 · 테두리 없이 부드러운 그림자
@@ -325,7 +325,7 @@ class _QuizScreenState extends State<QuizScreen> {
                 // (11/24 사용자 요청) 조금 위로 · 크게
                 Container(
                   height: 120, // (사용자 요청) 칸 크기 · 글 자리는 처음대로 + 듣는 중 · 결과 모두 똑같은 크기로 고정 (머리말 + 큰 글 한 줄)
-                  padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
+                  padding: const EdgeInsets.all(20), // (사용자 요청) 애플식 — 위 · 아래 · 양옆 여백 모두 20
                   decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(AppRadius.card), boxShadow: AppShadow.card),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -341,7 +341,7 @@ class _QuizScreenState extends State<QuizScreen> {
                               style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w600, letterSpacing: -0.3, color: AppColors.textSecondary)),
                         ),
                       ]),
-                      const SizedBox(height: 18), // (사용자 요청) 처음대로 — 머리말 아래 18
+                      const SizedBox(height: 16), // 머리말 아래 16 — 칸 안 위 · 아래 여백이 똑같게 (20 + 머리말 + 16 + 큰 글 + 20 = 120)
                       // (사용자 요청) 듣는 동안은 들은 문장 대신 '…' 만 · 결과는 해야 할 일 한 문장만 크고 굵게 ('확인했어요' · '응답이 없어 …' 같은 덧붙임은 뺌)
                       Text(
                         _message.isNotEmpty ? _keepWords(_resultParts(_message).$1) : '…',
