@@ -835,7 +835,7 @@ class _WarningScreenState extends State<WarningScreen> {
                 // (사용자 요청) 누르기 전 = 아주 큰 [깨어 있어요] 하나 / 누른 뒤 = 2단계처럼 [쉼터 안내 | 정차했어요] 나란히
                 if (_stage >= 3 && driving && !_wakePressed) ...[
                   SizedBox(
-                    height: 68, // (사용자 요청) 다른 단계 버튼과 같은 높이 · 같은 자리
+                    height: 68 + Theme.of(context).visualDensity.baseSizeAdjustment.dy, // (사용자 요청) 2단계 버튼과 똑같은 높이 (2단계 버튼은 손대지 않음 — 웹에서는 둘 다 8 작게)
                     child: ElevatedButton(
                       // (사용자 요청) 누른 뒤에는 초록 [정차했어요] 로 바뀜 → '정차하셨나요?' 확인 → 휴식 화면
                       // (사용자 요청) 누른 뒤에는 [가까운 쉼터 안내] 로 바뀜
