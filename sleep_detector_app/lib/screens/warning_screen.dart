@@ -834,7 +834,8 @@ class _WarningScreenState extends State<WarningScreen> {
                 // 3단계: 아주 큰 [깨어 있어요] + 남은 시간
                 // (사용자 요청) 누르기 전 = 아주 큰 [깨어 있어요] 하나 / 누른 뒤 = 2단계처럼 [쉼터 안내 | 정차했어요] 나란히
                 if (_stage >= 3 && driving && !_wakePressed) ...[
-                  SizedBox(
+                  // (사용자 요청) 위 카드와 숨 쉴 틈 — 다른 단계 버튼보다 8 아래로
+                  Transform.translate(offset: const Offset(0, 8), child: SizedBox(
                     height: 96 + Theme.of(context).visualDensity.baseSizeAdjustment.dy, // (사용자 요청) 운전 중에 바로 누르는 버튼 — 다른 단계와 다르게 대놓고 크게 (96) · 위 카드와는 16 이상 띄움
                     child: ElevatedButton(
                       // (사용자 요청) 누른 뒤에는 초록 [정차했어요] 로 바뀜 → '정차하셨나요?' 확인 → 휴식 화면
@@ -872,7 +873,7 @@ class _WarningScreenState extends State<WarningScreen> {
                         ],
                       ),
                     ),
-                  ),
+                  )),
                 ],
                 if (_stage >= 3 && driving && _wakePressed)
                   Row(children: [
