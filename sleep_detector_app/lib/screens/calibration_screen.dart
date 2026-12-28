@@ -350,6 +350,7 @@ class _CalibrationScreenState extends State<CalibrationScreen> {
   Widget _calCard(String title, {Color? color}) => StageMessage(title,
       stage: 0,
       label: _phase == _Phase.ready ? '측정 전' : (_phase == _Phase.measuring ? '측정 중' : '측정 완료'),
+      labelSize: 17, // (사용자 요청) 측정 화면은 점 · 이름만 조금 작게 (점 8 · 사이 7)
       titleColor: color);
 
   List<Widget> _message() {
