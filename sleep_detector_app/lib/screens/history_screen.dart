@@ -958,7 +958,7 @@ class _HsHero extends StatelessWidget {
         ),
         if (d != null) ...[
           const SizedBox(height: 8),
-          Text(d == 0 ? '지난달과 같아요' : '지난달보다 ${d.abs()}건 ${d < 0 ? '줄었어요' : '늘었어요'}.',
+          Text(d == 0 ? '지난달과 같아요' : '지난달보다 ${d.abs()}건 ${d < 0 ? '줄었어요' : '늘었어요'}' /* (팀 규칙) 화면 글자 마침표 없음 */,
               style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xCC1C2033))),
         ],
       ]),

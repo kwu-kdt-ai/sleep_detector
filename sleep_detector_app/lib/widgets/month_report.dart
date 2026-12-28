@@ -106,7 +106,7 @@ class _MonthReportState extends State<MonthReport> {
                     ? '아직 기록이 없어요'
                     : diff == 0
                         ? '지난달과 같아요'
-                        : '지난달보다 ${diff.abs()}건 ${diff < 0 ? '줄었어요' : '늘었어요'}.',
+                        : '지난달보다 ${diff.abs()}건 ${diff < 0 ? '줄었어요' : '늘었어요'}' /* (팀 규칙) 화면 글자 마침표 없음 */,
                 style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xCC1C2033)),
               ),
             ]),
