@@ -12,6 +12,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../design_tokens.dart';
+import '../stage_texts.dart';
 import '../theme.dart';
 import 'buddy.dart';
 
@@ -170,6 +171,9 @@ class StageHeader extends StatelessWidget {
 /// (11/19 사용자 요청 · Headspace '오늘의 명상' 카드) 운행 · 경고 화면 카메라 아래 카드
 ///   왼쪽: 큰 글(두 줄까지) · '● 휴식 권고' · '🕒 1시간 20분 운전 중'  /  오른쪽 가장자리: 경고 표정 캐릭터가 걸쳐 나옴
 ///   info=false 면 큰 글만 (경고 화면은 위 머리줄에 단계가 이미 있음)
+/// 0 ~ 3단계 카드 큰 글의 모든 줄 — 글자 크기 · 캐릭터 자리를 정하는 기준
+final List<String> _allStageLines = [for (var s = 0; s <= 3; s++) ...StageTexts.headline(s).split('\n')];
+
 class StageMessage extends StatelessWidget {
   final String text;
   final int stage;
@@ -219,11 +223,13 @@ class StageMessage extends StatelessWidget {
                   //   단, 가장 긴 문장('지금 바로 정차하세요')과 겹치면 안 되니 그 끝 + 12 보다 왼쪽으로는 안 감
                   child: LayoutBuilder(builder: (context, box) {
                     final size = sub != null ? 56.0 : 66.0;
-                    final style = sub != null ? title.copyWith(fontSize: 20) : title;
-                    double widthOf(String t) => (TextPainter(text: TextSpan(text: t, style: style), textDirection: TextDirection.ltr, textScaler: MediaQuery.textScalerOf(context))..layout()).width;
-                    // (사용자 요청) 운행 · 경고 · 눈 기준 측정 모든 카드에서 캐릭터 자리 하나로 고정 — 기준은 가장 긴 문장 하나 (더 긴 글은 글자만 살짝 줄어듦)
-                    final longest = widthOf('지금 바로 정차하세요');
+                    double widthOf(String t) => (TextPainter(text: TextSpan(text: t, style: title), textDirection: TextDirection.ltr, textScaler: MediaQuery.textScalerOf(context))..layout()).width;
+                    // (사용자 요청) 운행 · 경고 · 눈 기준 측정 모든 카드에서 캐릭터 자리 하나로 고정 — 기준은 0 ~ 3단계 문구 중 가장 긴 줄
+                    final longest = _allStageLines.map(widthOf).reduce(max);
                     final left = max(box.maxWidth * 2 / 3 - size / 2, longest + 12).clamp(0.0, box.maxWidth - size);
+                    // (사용자 요청) 0 · 1 · 2 · 3단계 글자 크기 모두 0단계와 똑같이 (24) — 좁은 폰이라 모자라면 네 단계가 같은 비율로 함께 줄어듦
+                    final k = min(1.0, max(0.0, left - 12) / longest);
+                    final style = title.copyWith(fontSize: title.fontSize! * k, color: titleColor);
                     return Stack(children: [
                       Positioned(left: 0, top: 0, bottom: 0, width: (left - 12).clamp(0.0, box.maxWidth),
                         child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [ // 한 줄(정상)은 두 줄 칸의 가운데 = 캐릭터 가운데
@@ -232,7 +238,7 @@ class StageMessage extends StatelessWidget {
                           FittedBox(
                             fit: BoxFit.scaleDown,
                             alignment: Alignment.centerLeft,
-                            child: Text(line, maxLines: 1, softWrap: false, style: sub != null ? title.copyWith(fontSize: 20, color: titleColor) : title.copyWith(color: titleColor)), // 쉼터 한 줄이 있으면 20
+                            child: Text(line, maxLines: 1, softWrap: false, style: style), // (사용자 요청) 쉼터 한 줄이 있어도 같은 크기
                           ),
                         ],
                       ])),

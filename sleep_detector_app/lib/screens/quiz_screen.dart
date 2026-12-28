@@ -24,11 +24,13 @@
 // 자세한 내용: 「파일 구조」 문서 · 「파이널 프로젝트 최종 기획안 10.13」 8-2
 // ═══════════════════════════════════════════════════════════════
 import 'dart:async';
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
 import '../models/sleep_response.dart';
+import '../quiz_line_breaks.dart';
 import '../services/api_service.dart';
 import '../services/voice_service.dart';
 import '../design_tokens.dart';
@@ -152,23 +154,46 @@ class _QuizScreenState extends State<QuizScreen> {
       .replaceAll(RegExp(r'\.\s+'), '\n')
       .replaceAll('.', '');
 
+  /// (사용자 요청) 따라 말할 문장은 뜻이 이어지게 끊기 — 문장 100개는 quiz_line_breaks.dart 에 나눠 둔 대로.
+  ///   거기 없는 문장만 띄어쓰기 자리에서 줄 길이가 고르게 (두 줄에 한 줄 7글자 안이면 두 줄, 아니면 세 줄 · '참지 말고' 같은 말은 안 끊음)
+  static List<String> _meaningLines(String text) {
+    if (text.contains('\n')) return text.split('\n').map((l) => l.trim()).where((l) => l.isNotEmpty).toList(); // 문장에 줄바꿈이 있으면 그대로
+    final w = text.split(RegExp(r'\s+')).where((x) => x.isNotEmpty).toList();
+    final fixed = quizLineBreaks[w.join(' ')]; // 문장 100개는 사람이 직접 나눠 둔 대로
+    if (fixed != null) return fixed;
+    if (w.length <= 1) return w;
+    int len(int a, int b) => w.sublist(a, b).join().length;
+    bool glued(int i) => w[i - 1].endsWith('지') && RegExp(r'^(말|않|못)').hasMatch(w[i]); // i 앞에서 끊으면 어색한 곳
+    List<String>? best;
+    var bestMax = 1 << 30, bestDiff = 1 << 30;
+    for (var n = 1; n <= 3 && n <= w.length; n++) {
+      // 끊는 자리 고르기 (단어가 많아야 10개 안팎이라 다 따져 봐도 금방)
+      void tryCuts(List<int> cuts) {
+        final b = [0, ...cuts, w.length];
+        if (cuts.any(glued)) return;
+        final lens = [for (var i = 0; i < b.length - 1; i++) len(b[i], b[i + 1])];
+        final mx = lens.reduce(max), diff = mx - lens.reduce(min);
+        if (mx < bestMax || (mx == bestMax && diff < bestDiff)) {
+          bestMax = mx;
+          bestDiff = diff;
+          best = [for (var i = 0; i < b.length - 1; i++) w.sublist(b[i], b[i + 1]).join(' ')];
+        }
+      }
+      if (n == 1) tryCuts([]);
+      if (n == 2) for (var i = 1; i < w.length; i++) tryCuts([i]);
+      if (n == 3) for (var i = 1; i < w.length; i++) for (var j = i + 1; j < w.length; j++) tryCuts([i, j]);
+      if (best != null && bestMax <= (n == 1 ? 6 : 7)) return best!; // 이 줄 수로 충분하면 더 나누지 않음
+    }
+    return best ?? [text.trim()];
+  }
+
+  /// (사용자 요청) 들은 문장 · 결과가 '하겠습 / 니다' 처럼 낱말 가운데서 끊기지 않게 — 띄어쓰기에서만 줄이 넘어가도록 글자 사이를 붙여 둠
+  static String _keepWords(String t) => t.split('\n').map((l) => l.split(' ').map((w) => w.split('').join('\u2060')).join(' ')).join('\n');
+
   (List<String>, TextStyle, double) _fitLines(BuildContext context, String text, double maxW, double maxH, bool quoted) {
     final scaler = MediaQuery.textScalerOf(context);
     double widthOf(String t, TextStyle st) => (TextPainter(text: TextSpan(text: t, style: st), textDirection: TextDirection.ltr, textScaler: scaler)..layout()).width;
-    // (사용자 요청) 4~5글자 기준으로 끊기 — 띄어쓰기 단위로 이어 붙이다가 글자 수(띄어쓰기 빼고)가 5를 넘으면 다음 줄
-    //   (한 단어가 5글자보다 길면 그 단어만 한 줄). 예: “안전 운전을 / 최우선으로 / 하겠습니다”
-    final lines = <String>[];
-    var cur = '';
-    for (final w in text.split(RegExp(r'\s+')).where((w) => w.isNotEmpty)) {
-      final next = cur.isEmpty ? w : '$cur $w';
-      if (cur.isNotEmpty && next.replaceAll(' ', '').length > 5) {
-        lines.add(cur);
-        cur = w;
-      } else {
-        cur = next;
-      }
-    }
-    if (cur.isNotEmpty) lines.add(cur);
+    final lines = quoted ? _meaningLines(text) : [text.trim()]; // 계산 문제(23 + 14 = ?)는 한 줄 그대로
     final shown = [for (final (i, l) in lines.indexed) '$l${quoted && i == lines.length - 1 ? '”' : ''}'];
     final q = quoted ? widthOf('“', _sayStyle) : 0.0;
     final widest = shown.map((l) => widthOf(l, _sayStyle)).reduce((a, b) => a > b ? a : b) + q;
@@ -235,7 +260,7 @@ class _QuizScreenState extends State<QuizScreen> {
                 // (사용자 요청) 카드에는 따라 말할 문장만 — “ ” 안에, 카드 정가운데(가로 · 세로), 글씨 크게, 줄마다 크기 똑같이
                 //   자연스러운 두 줄 (예: “안전 운전을 / 최우선으로 하겠습니다”) · 글자 시작선 맞춤 · 글 덩어리는 카드 가운데
                 Container(
-                  height: 250, // (사용자 요청) 4~5글자씩 세 줄도 글씨 크게 들어가게 (212 → 250)
+                  height: 250, // (사용자 요청) 세 줄이 되어도 글씨 크게 들어가게 (212 → 250)
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 18), // (사용자 요청) 왼쪽 정렬은 안 예뻐서 다시 가운데
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(AppRadius.card),
@@ -297,7 +322,7 @@ class _QuizScreenState extends State<QuizScreen> {
                             ]),
                       const SizedBox(height: 18), // (사용자 요청) '…' 만 조금 아래로 (8 → 18)
                       Text(
-                        _message.isNotEmpty ? _resultLines(_message) : (_heard.isEmpty ? '…' : _heard),
+                        _message.isNotEmpty ? _keepWords(_resultLines(_message)) : (_heard.isEmpty ? '…' : _keepWords(_heard)),
                         // (사용자 요청) 아직 못 들었을 때 '…' 는 회색
                         style: TextStyle(fontSize: 24, height: 1.35, fontWeight: FontWeight.w700,
                             color: _message.isEmpty && _heard.isEmpty ? AppColors.textMuted : AppColors.textPrimary),
