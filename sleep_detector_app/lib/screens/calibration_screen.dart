@@ -372,19 +372,19 @@ class _CalibrationScreenState extends State<CalibrationScreen> {
   }
 
   // 아래 버튼 자리 (운행 화면과 같은 곳)
-  // (사용자 요청) 운행 화면 0 · 1단계 [운행 종료] 와 똑같은 버튼 — 높이 · 둥글기 · 남색 · 글자 24 굵게 (아이콘은 글자 크기에 맞춰 28)
+  // (사용자 요청) 운행 화면 0 · 1단계 [운행 종료] 와 같은 버튼 (높이 · 둥글기 · 남색) — 측정 화면은 글자만 조금 작게 21 · 아이콘 없이
+  //   [측정 시작] · [다시 측정] · [운행 시작] · [저장하기] 모두 똑같은 버튼
   static final ButtonStyle _bigButton =
-      stageButtonBig('navy').copyWith(textStyle: const WidgetStatePropertyAll(TextStyle(fontSize: 24, fontWeight: FontWeight.w700)));
+      stageButtonBig('navy').copyWith(textStyle: const WidgetStatePropertyAll(TextStyle(fontSize: 21, fontWeight: FontWeight.w700)));
 
   List<Widget> _actions() => _phase == _Phase.ready
       ? [FilledButton(onPressed: _measure, style: _bigButton, child: Text(_failures > 0 ? '다시 측정' : '측정 시작'))]
       : _phase == _Phase.finishing
           ? [
-              FilledButton.icon(
+              FilledButton(
                 onPressed: () => Navigator.of(context).pop<double>(_value ?? AppConfig.eyeClosedProb),
                 style: _bigButton,
-                icon: Icon(widget.doneLabel == '운행 시작' ? Icons.play_arrow_rounded : Icons.check_rounded, size: 28),
-                label: Text(widget.doneLabel),
+                child: Text(widget.doneLabel),
               ),
             ]
           : const [];
