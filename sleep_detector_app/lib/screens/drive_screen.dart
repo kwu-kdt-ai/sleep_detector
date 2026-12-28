@@ -1036,7 +1036,7 @@ class _DriveScreenState extends State<DriveScreen> with WidgetsBindingObserver {
             toolbarHeight: 34, // (사용자 요청) 상태 줄을 더 위로
             // (사용자 요청) '운행 중' 은 맨 위 '<' 와 같은 줄 가운데
             centerTitle: true,
-            title: Text('운행 중 · ${_stage.clamp(0, 3)}단계', style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: AppColors.textPrimary)), // (사용자 요청) 제목에 지금 단계
+            title: const Text('운행 중', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
           ),
           body: SafeArea(
             top: false,
