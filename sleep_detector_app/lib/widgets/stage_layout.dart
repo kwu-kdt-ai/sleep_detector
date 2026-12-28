@@ -264,7 +264,7 @@ class StageMessage extends StatelessWidget {
 /// (11/25 사용자 요청) 2 · 3단계 [쉼터 안내 | 정차했어요] — 남는 자리를 써서 더 크게
 ButtonStyle stageButtonBig(String kind) => stageButton(kind).copyWith(
       minimumSize: const WidgetStatePropertyAll(Size.fromHeight(68)),
-      textStyle: const WidgetStatePropertyAll(TextStyle(fontSize: 21, fontWeight: FontWeight.w700)), // (사용자 요청) 운행 화면 버튼 글자 조금 더 크게 (19 → 21) — 모든 단계 같이
+      textStyle: const WidgetStatePropertyAll(TextStyle(fontSize: 19, fontWeight: FontWeight.w700)),
       iconSize: const WidgetStatePropertyAll(24),
     );
 
