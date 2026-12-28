@@ -1144,7 +1144,7 @@ class _DriveScreenState extends State<DriveScreen> with WidgetsBindingObserver {
                 else
                   FilledButton(
                     onPressed: _confirmEnd, // 한 번 묻고 끝냄
-                    style: stageButton('navy', height: 60), // (사용자 요청) [운행 종료] 는 늘 남색 · 흰 글
+                    style: stageButtonBig('navy'), // (사용자 요청) [운행 종료] 는 늘 남색 · 흰 글 · 네 단계 버튼 높이 · 글자 모두 같게 (68)
                     child: const Text('운행 종료'),
                   ),
               ],
