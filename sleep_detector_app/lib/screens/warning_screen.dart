@@ -891,6 +891,8 @@ class _WarningScreenState extends State<WarningScreen> {
 /// (11/24) 카드 안 쉼터 한 줄 — '가까운 ○○ 졸음쉼터, ○○방향, 약 ○킬로미터' → '○○ 졸음쉼터 · ○○방향 · 약 ○km'
 String? _shortRest(String? line) {
   if (line == null || line.isEmpty) return null;
-  return line.replaceFirst('가까운 ', '').replaceAll(', ', ' · ').replaceAll('킬로미터', 'km').replaceAll('.', '');
+  final s = line.replaceFirst('가까운 ', '').replaceAll(', ', ' · ').replaceAll('킬로미터', 'km').replaceAll('.', '');
+  // (12/29 사용자 요청) 카드 큰 글 바로 아래 한 줄에 들어가게 짧게 — '구리방향' 같은 방향 · '약' 은 뺌 (자세한 건 [쉼터 안내] · 음성)
+  return s.split(' · ').where((p) => !p.trim().endsWith('방향')).map((p) => p.trim().replaceFirst(RegExp(r'^약 '), '')).join(' · ');
 }
 String? shortRestLine(String? line) => _shortRest(line);

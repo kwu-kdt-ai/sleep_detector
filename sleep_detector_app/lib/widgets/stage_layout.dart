@@ -48,13 +48,8 @@ class StageLayout extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(builder: (context, box) {
-      // (사용자 요청) 키가 작은 폰(카톡 브라우저 등)에서 2단계 카드가 버튼에 가려 잘렸음 → 카드 · 버튼 자리를 먼저 남기고 카메라를 정함
-      //   남길 자리는 모든 운행 화면이 같은 값 246 = 가장 긴 조합(2단계 카드 약 168 + 버튼 칸 76) → 화면끼리 카메라 크기는 늘 같음
-      //   (3단계는 카드 약 140 + [깨어 있어요] 칸 88 = 228 이라 이 안에 듦) · 시연판 기본 크기에서는 카메라가 거의 그대로
-      final headBlock = header == null ? 0.0 : (headerInset == 0 ? 52.0 : 0.0);
-      final fit = box.maxHeight - headBlock - gap - 246;
-      final want = box.maxHeight * (camRatio ?? (header == null ? cameraRatio : 0.36));
-      final camH = (header != null && headerInset == 0 ? min(want, fit) : want).clamp(180.0, 560.0);
+      // (12/29) 2단계 쉼터 줄을 큰 글 칸 안으로 옮겨 네 단계 카드 높이가 같아짐 → 카메라는 예전 크기 그대로
+      final camH = (box.maxHeight * (camRatio ?? (header == null ? cameraRatio : 0.36))).clamp(180.0, 560.0);
       return Padding(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 0), // (11/24 사용자 요청) 상태 줄 더 위로 · 아래 버튼 조금 더 아래로 (모든 운행 화면 같은 자리) // (11/23 사용자 요청) 상태 줄은 위로 · 맨 아래 버튼은 조금 위로 (세 화면 같은 자리)
         child: Column(
@@ -244,30 +239,31 @@ class StageMessage extends StatelessWidget {
                     if (i > 0) const SizedBox(height: 4), // 줄 사이 한 칸
                     FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(line, maxLines: 1, softWrap: false, style: style)),
                   ],
+                  // (12/29 사용자 요청) 2단계 쉼터 줄은 큰 글 바로 아래 (작은 회색) — 큰 글 칸 안에 들어가서
+                  //   네 단계 카드 높이가 모두 같음 (예전엔 카드 아래에 한 줄이 더 붙어 2단계만 길어져 버튼에 가려졌음)
+                  if (sub != null) ...[
+                    const SizedBox(height: 6),
+                    AnimatedOpacity(
+                      opacity: sub!.isEmpty ? 0 : 1, // 쉼터 줄이 아직 안 왔으면 자리만 잡고 안 보이게
+                      duration: const Duration(milliseconds: 200),
+                      child: Row(children: [
+                        const Icon(Icons.location_on_rounded, size: 16, color: AppColors.navy),
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(sub!.isEmpty ? ' ' : sub!, maxLines: 1, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
+                          ),
+                        ),
+                      ]),
+                    ),
+                  ],
                 ]),
               ),
             ),
             SizedBox(width: 66, child: Center(child: Buddy(stage: s, size: size, breathe: s > 0, alert: true))),
           ])),
-          if (sub != null) ...[
-            const SizedBox(height: 8),
-            // (사용자 요청) 쉼터 줄이 아직 안 왔으면('') 자리만 잡아 두고 안 보이게 → 오면 부드럽게 나타남
-            AnimatedOpacity(
-              opacity: sub!.isEmpty ? 0 : 1,
-              duration: const Duration(milliseconds: 200),
-              child: Row(children: [
-                const Icon(Icons.location_on_rounded, size: 16, color: AppColors.navy),
-                const SizedBox(width: 4),
-                Expanded(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: Text(sub!, maxLines: 1, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
-                  ),
-                ),
-              ]),
-            ),
-          ],
         ]);
       }),
     );

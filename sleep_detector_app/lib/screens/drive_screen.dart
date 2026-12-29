@@ -730,10 +730,11 @@ class _DriveScreenState extends State<DriveScreen> with WidgetsBindingObserver {
       if (!silent && (!_stage2Announced || res.voiceQuiz != null)) {
         _stage2Announced = true;
         if (quizNow) {
-          intro = () async {
-            await VoiceService.alarm();
-            await VoiceService.speak(voice);
-          };
+          // (12/29 사용자 요청) 1단계에서 갑자기 퀴즈가 튀어나오는 것처럼 보였음 → 2단계 화면이 먼저 보이고 알람이 울린 뒤 퀴즈
+          //   (음성 문장은 퀴즈 화면이 들려줌 — 운행 화면에서 오래 기다리지 않게)
+          await VoiceService.alarm();
+          if (!mounted) return;
+          intro = () => VoiceService.speak(voice);
         } else {
           await VoiceService.alarm();
           if (!mounted) return;
