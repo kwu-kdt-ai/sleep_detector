@@ -748,7 +748,13 @@ class _DriveScreenState extends State<DriveScreen> with WidgetsBindingObserver {
         _quizOpen = true;
         setState(() => _quizDone = false);
         // (11/26 박은비) 퀴즈 동안에도 졸음 판정을 계속한다 — 졸면 서버가 3단계로 올리고, 아래에서 퀴즈를 닫고 3단계 화면 (그때 newStage 는 null)
-        final quizRoute = MaterialPageRoute<int>(builder: (_) => QuizScreen(quiz: quiz, stage: 2, takePhoto: _takePhoto, intro: intro)); // (12/29 사용자 요청) 화면 넘어가는 방식은 맨 처음 그대로
+        // (사용자 요청) 퀴즈 화면은 살짝 커지며 튀어나오지 않고 부드럽게 겹쳐 나타나게 (0.25초 페이드)
+        final quizRoute = PageRouteBuilder<int>(
+          transitionDuration: const Duration(milliseconds: 250),
+          reverseTransitionDuration: const Duration(milliseconds: 200),
+          pageBuilder: (_, __, ___) => QuizScreen(quiz: quiz, stage: 2, takePhoto: _takePhoto, intro: intro),
+          transitionsBuilder: (_, anim, __, child) => FadeTransition(opacity: CurvedAnimation(parent: anim, curve: Curves.easeOut), child: child),
+        );
         _quizRoute = quizRoute;
         final newStage = await Navigator.of(context).push<int>(quizRoute);
         _quizRoute = null;
