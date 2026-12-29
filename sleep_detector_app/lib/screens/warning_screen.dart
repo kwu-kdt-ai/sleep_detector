@@ -28,7 +28,7 @@ import 'dart:math';
 
 import 'package:camera/camera.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/cupertino.dart' show CupertinoActivityIndicator, CupertinoAlertDialog, CupertinoDialogAction;
+import 'package:flutter/cupertino.dart' show CupertinoAlertDialog, CupertinoDialogAction;
 import 'package:flutter/material.dart';
 
 import '../models/sleep_response.dart';
