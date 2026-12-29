@@ -314,7 +314,7 @@ class CheckingBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // (12/29 사용자 요청) 카메라 위 안내는 안 띄움 — "졸음인지 확인하고 있어요" 는 아래 카드 이름 줄 오른쪽 짙은 회색 글자로 (StageMessage.checking)
+    // (12/29 사용자 요청) 카메라 위 안내는 안 띄움 — 아래 카드 이름 자리에 '● 졸음 확인 중' (StageMessage.checking)
     return const SizedBox.shrink();
   }
 }
