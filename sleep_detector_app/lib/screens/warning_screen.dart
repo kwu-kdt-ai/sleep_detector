@@ -314,25 +314,9 @@ class CheckingBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // (사용자 요청) 알약 · 흐림 · 움직임 없이 글자만 — 카메라 위 흰 글자 (어두운 카메라 위에서도 읽히게 옅은 그림자)
-    //   (11/12 팀장 UX) 졸음 의심 사진을 서버로 보내고 답을 기다리는 동안 "확인 중" 을 알려 줌
-    return ValueListenableBuilder<bool>(
-      valueListenable: checking,
-      builder: (_, on, _) => !on
-          ? const SizedBox.shrink()
-          : const Padding(
-              padding: EdgeInsets.only(top: 8),
-              child: Center(
-                child: Text('졸음인지 확인하고 있어요',
-                    style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 17,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: -0.3,
-                        shadows: [Shadow(color: Color(0x99000000), blurRadius: 6)])),
-              ),
-            ),
-    );
+    // (사용자 요청 12/29) "졸음인지 확인하고 있어요" 안내는 화면에 안 띄움 — 서버 확인은 뒤에서 그대로 함
+    //   되살릴 때: 예전처럼 checking 값이 true 일 때 카메라 위에 글자를 보여 주면 됨 (11/12 팀장 UX)
+    return const SizedBox.shrink();
   }
 }
 
