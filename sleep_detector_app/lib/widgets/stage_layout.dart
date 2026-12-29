@@ -49,10 +49,10 @@ class StageLayout extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(builder: (context, box) {
       // (사용자 요청) 키가 작은 폰(카톡 브라우저 등)에서 2단계 카드가 버튼에 가려 잘렸음 → 카드 · 버튼 자리를 먼저 남기고 카메라를 정함
-      //   남길 자리는 모든 운행 화면이 같은 값(가장 긴 2단계 카드 170 · 가장 큰 버튼 칸)이라 화면끼리 카메라 크기는 늘 같음. 키 큰 폰은 그대로
+      //   남길 자리는 모든 운행 화면이 같은 값 246 = 가장 긴 조합(2단계 카드 약 168 + 버튼 칸 76) → 화면끼리 카메라 크기는 늘 같음
+      //   (3단계는 카드 약 140 + [깨어 있어요] 칸 88 = 228 이라 이 안에 듦) · 시연판 기본 크기에서는 카메라가 거의 그대로
       final headBlock = header == null ? 0.0 : (headerInset == 0 ? 52.0 : 0.0);
-      final roomActions = 96 + Theme.of(context).visualDensity.baseSizeAdjustment.dy;
-      final fit = box.maxHeight - headBlock - gap - 170 - roomActions;
+      final fit = box.maxHeight - headBlock - gap - 246;
       final want = box.maxHeight * (camRatio ?? (header == null ? cameraRatio : 0.36));
       final camH = (header != null && headerInset == 0 ? min(want, fit) : want).clamp(180.0, 560.0);
       return Padding(
