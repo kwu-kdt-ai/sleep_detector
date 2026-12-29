@@ -176,9 +176,13 @@ class StageMessage extends StatelessWidget {
   final String? label; // 점 옆 이름 (없으면 단계 이름) — 눈 기준 측정 화면도 같은 카드
   final Color? titleColor; // 큰 글 색 (없으면 검정)
   final double labelSize; // (사용자 요청) 점 옆 이름 글자 크기 — 운행 · 퀴즈 20, 눈 기준 측정 17
+  // (12/29 사용자 요청) 눈 기준 측정: 캐릭터를 글 바로 옆에 · 크기는 큰 글 두 줄 높이에 맞춤
+  //   지금 보이는 글의 긴 줄 끝 + 16 에 캐릭터가 붙음 (홈 카드처럼 글과 한 덩어리)
+  final bool besideText;
+  final double buddySize; // (12/29 사용자 요청) 캐릭터 크기 — 운행 66, 눈 기준 측정은 홈과 같은 64
   final ValueListenable<bool>? checking; // (11/12 팀장 UX · 12/29) 서버 확인 중이면 이름 자리에 '졸음 확인 중'
   static final ValueNotifier<bool> _off = ValueNotifier<bool>(false);
-  const StageMessage(this.text, {super.key, this.stage = 0, this.info = false, this.sub, this.label, this.titleColor, this.labelSize = 20, this.checking});
+  const StageMessage(this.text, {super.key, this.stage = 0, this.info = false, this.sub, this.label, this.titleColor, this.labelSize = 20, this.checking, this.buddySize = 66, this.besideText = false});
 
   @override
   Widget build(BuildContext context) {
@@ -205,9 +209,14 @@ class StageMessage extends StatelessWidget {
         double widthOf(String t) => (TextPainter(text: TextSpan(text: t, style: title), textDirection: TextDirection.ltr, textScaler: MediaQuery.textScalerOf(context))..layout()).width;
         // (사용자 요청) 캐릭터 가로 자리는 네 단계 모두 하나 — 가장 긴 줄 끝 + 12 보다 왼쪽으로는 안 감
         final longest = _allStageLines.map(widthOf).reduce(max);
-        final left = max(box.maxWidth * 2 / 3 - 33, longest + 12).clamp(0.0, box.maxWidth - 66);
+        final twoLines = title.fontSize! * 1.3 * 2 + 4; // 큰 글 두 줄 높이
+        final bSize = !besideText ? buddySize : twoLines;
+        final ownLongest = !besideText ? 0.0 : lines.map(widthOf).reduce(max);
+        final left = !besideText
+            ? max(box.maxWidth * 2 / 3 - 33, longest + 12).clamp(0.0, box.maxWidth - 66)
+            : (ownLongest + 16).clamp(0.0, box.maxWidth - bSize);
         // 좁은 폰이라 모자라면 네 단계가 같은 비율로 함께 줄어듦
-        final k = min(1.0, max(0.0, left - 12) / longest);
+        final k = !besideText ? min(1.0, max(0.0, left - 12) / longest) : min(1.0, max(0.0, left - 16) / ownLongest);
         final style = title.copyWith(fontSize: title.fontSize! * k, color: titleColor);
         return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           // (사용자 요청) 알약 배경 없이 점 + 이름만 — 애플처럼 깔끔하게 · 퀴즈 화면 '● 듣는 중 · 결과' 와 같은 모양 · 크기 (점 9 · 글 20)
@@ -233,7 +242,7 @@ class StageMessage extends StatelessWidget {
             SizedBox(
               width: left,
               child: Padding(
-                padding: const EdgeInsets.only(right: 12),
+                padding: EdgeInsets.only(right: !besideText ? 12 : 16),
                 child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
                   for (final (i, line) in lines.indexed) ...[
                     if (i > 0) const SizedBox(height: 4), // 줄 사이 한 칸
@@ -262,7 +271,7 @@ class StageMessage extends StatelessWidget {
                 ]),
               ),
             ),
-            SizedBox(width: 66, child: Center(child: Buddy(stage: s, size: size, breathe: s > 0, alert: true))),
+            SizedBox(width: !besideText ? 66 : bSize, child: Center(child: Buddy(stage: s, size: bSize, breathe: s > 0, alert: true))),
           ])),
         ]);
       }),

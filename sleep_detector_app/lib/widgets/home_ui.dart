@@ -114,11 +114,11 @@ class HomeStateCard extends StatelessWidget {
               const Spacer(),
               Text(date, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.textSecondary, fontFeatures: AppStatus.figures)),
             ]),
-            const SizedBox(height: 20),
+            const SizedBox(height: 18), // (12/29) 캐릭터를 키운 만큼 위 여백 20 → 18 (동그란 얼굴은 위아래가 비어 보여서)
             SizedBox(
-              height: 64,
+              height: 72,
               child: Row(children: [
-                Buddy(stage: s, size: 64, breathe: !idle),
+                Buddy(stage: s, size: 72, breathe: !idle), // (12/29 사용자 요청 · 시각적 위계) 홈 대표 캐릭터 64 → 72 (운행 66보다 크게)
                 const SizedBox(width: 16),
                 Expanded(
                   child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
