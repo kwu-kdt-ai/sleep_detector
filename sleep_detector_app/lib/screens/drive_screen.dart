@@ -1023,10 +1023,7 @@ class _DriveScreenState extends State<DriveScreen> with WidgetsBindingObserver {
         if (!didPop) _confirmEnd();
       },
       // (사용자 요청) 유리창 명암 바탕 — 단계 색 그대로, 아래로 살짝 깊게
-      // (사용자 요청 · 애플 느낌) 단계가 바뀔 때 바탕색이 툭 바뀌지 않고 0.4초 동안 부드럽게 물듦
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 400),
-        curve: Curves.easeInOut,
+      child: DecoratedBox(
         decoration: BoxDecoration(gradient: AppColors.stageGlass(_stage)),
         child: Scaffold(
           backgroundColor: Colors.transparent,
@@ -1073,14 +1070,7 @@ class _DriveScreenState extends State<DriveScreen> with WidgetsBindingObserver {
               ),
               message: [
                 // (사용자 요청) 2단계 가까운 쉼터는 카드 안 한 줄 — 모든 단계 카드 크기 · 위치 같음 (스크롤 없음)
-                // (사용자 요청 · 애플 느낌) 단계가 바뀌면 카드 안 글 · 캐릭터가 겹쳐 사라지고 나타남 (카드 자리는 위에 고정)
-                AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 300),
-                  switchInCurve: Curves.easeOut,
-                  switchOutCurve: Curves.easeIn,
-                  layoutBuilder: (cur, prev) => Stack(alignment: Alignment.topCenter, children: [...prev, ?cur]),
-                  child: StageMessage(_stageTitle(_stage), key: ValueKey(_stage), stage: _stage, sub: _stage == 2 ? (shortRestLine(_restLine) ?? '') : null), // (사용자 요청) 쉼터 줄이 늦게 와도 카드 글이 위로 튀지 않게 자리를 먼저 잡음
-                ),
+                StageMessage(_stageTitle(_stage), stage: _stage, sub: _stage == 2 ? (shortRestLine(_restLine) ?? '') : null), // (사용자 요청) 쉼터 줄이 늦게 와도 카드 글이 위로 튀지 않게 자리를 먼저 잡음
                 // 휴게 배너 (연속 운전 2시간) — [닫기]로 숨김, [가까운 졸음쉼터 듣기]로 지도, [정차했어요]로 휴식 시작
                 if (_restMessage.isNotEmpty) ...[
                   const SizedBox(height: 10),

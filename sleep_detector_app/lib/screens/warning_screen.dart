@@ -314,48 +314,24 @@ class CheckingBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // (사용자 요청) 덜 튀게 · 애플 느낌 — 남색 큰 띠 대신 반투명 흰 알약(뒤 화면이 살짝 비침) + 애플식 작은 빙글이, 위에서 살짝 내려오며 나타남
+    // (사용자 요청) 알약 · 흐림 · 움직임 없이 글자만 — 카메라 위 흰 글자 (어두운 카메라 위에서도 읽히게 옅은 그림자)
+    //   (11/12 팀장 UX) 졸음 의심 사진을 서버로 보내고 답을 기다리는 동안 "확인 중" 을 알려 줌
     return ValueListenableBuilder<bool>(
       valueListenable: checking,
-      builder: (_, on, _) => AnimatedSwitcher(
-        duration: const Duration(milliseconds: 250),
-        transitionBuilder: (child, anim) => FadeTransition(
-          opacity: anim,
-          child: SlideTransition(
-            position: Tween(begin: const Offset(0, -0.25), end: Offset.zero).animate(CurvedAnimation(parent: anim, curve: Curves.easeOutCubic)),
-            child: child,
-          ),
-        ),
-        child: !on
-            ? const SizedBox.shrink(key: ValueKey(false))
-            : Padding(
-                key: const ValueKey(true),
-                padding: const EdgeInsets.only(top: 8),
-                child: Center(
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(999),
-                    // (사용자 요청) 폰 브라우저에서 흐림 효과가 어둡게(남색처럼) 깨져 보이고 느려서 뺌 — 거의 불투명한 흰 알약
-                    child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                        decoration: BoxDecoration(
-                          color: const Color(0xF2FFFFFF), // 흰색 95%
-                          borderRadius: BorderRadius.circular(999),
-                          border: Border.all(color: const Color(0x14000000)),
-                        ),
-                        child: const Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            CupertinoActivityIndicator(radius: 9, color: AppColors.textSecondary),
-                            SizedBox(width: 8),
-                            Text('졸음인지 확인하고 있어요',
-                                style: TextStyle(color: AppColors.textPrimary, fontSize: 17, fontWeight: FontWeight.w600, letterSpacing: -0.3)),
-                          ],
-                        ),
-                      ),
-                  ),
-                ),
+      builder: (_, on, _) => !on
+          ? const SizedBox.shrink()
+          : const Padding(
+              padding: EdgeInsets.only(top: 8),
+              child: Center(
+                child: Text('졸음인지 확인하고 있어요',
+                    style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.3,
+                        shadows: [Shadow(color: Color(0x99000000), blurRadius: 6)])),
               ),
-      ),
+            ),
     );
   }
 }
