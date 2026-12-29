@@ -175,12 +175,109 @@ class _DemoLocation extends GeolocatorPlatform {
   Future<Position> getCurrentPosition({LocationSettings? locationSettings}) async => _here;
 }
 
-// ── 화면 꺼짐 방지 (브라우저가 거절하면 오류가 나므로 아무것도 하지 않음) ──
+// ── 화면 꺼짐 방지 ────────────────────────────────────────────
+// (12/29 사용자 요청) 앱처럼 시연판도 켜져 있는 동안 화면이 꺼지지 않게 — 브라우저의 Screen Wake Lock 사용
+//   · 지원 안 하는 브라우저 / 거절되면 조용히 넘어감 (오류 안 냄)
+//   · 다른 탭에 갔다 오면 브라우저가 풀어버리므로, 돌아왔을 때 · 화면을 눌렀을 때 다시 켬
+//   · 저전력 모드처럼 이 기능이 무시될 때를 위해 무음 영상 보조 수단도 같이 씀 (아래 _tinyVideo)
+@JS('navigator.wakeLock')
+external _WakeLockApi? get _wakeLockApi;
+@JS('document.visibilityState')
+external String get _visibility;
+@JS('document.addEventListener')
+external void _docListen(String type, JSFunction fn);
+
+extension type _WakeLockApi(JSObject _) implements JSObject {
+  external JSPromise<_WakeSentinel> request(String type);
+}
+
+@JS('document.createElement')
+external _Video _createVideo(String tag);
+@JS('document.body.appendChild')
+external void _appendToBody(JSObject el);
+
+extension type _Video(JSObject _) implements JSObject {
+  external void setAttribute(String name, String value);
+  external set src(String v);
+  external set muted(bool v);
+  external set loop(bool v);
+  external bool get paused;
+  external JSPromise<JSAny?> play();
+  external void pause();
+}
+
+// 저전력 모드 등으로 브라우저가 '화면 켜두기'를 무시할 때를 위한 보조 수단 —
+// 눈에 안 보이는 아주 작은 무음 영상을 계속 틀어 두면 휴대폰이 '영상 보는 중'으로 여겨 화면을 안 끈다 (NoSleep 방식)
+const _tinyVideo = 'data:video/mp4;base64,AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAMpbW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAAB9AAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAlN0cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAAB9AAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAABAAAAAQAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAAAfQAAAAAAABAAAAAAHLbWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAABAAAAAgABVxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRlb0hhbmRsZXIAAAABdm1pbmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAATZzdGJsAAAAtnN0c2QAAAAAAAAAAQAAAKZhdmMxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAABAAEABIAAAASAAAAAAAAAABFUxhdmM2MC4zMS4xMDIgbGlieDI2NAAAAAAAAAAAAAAAGP//AAAALGF2Y0MBQsAK/+EAFWdCwAraewEQAAADABAAAAMAIPEiagEABGjOPIAAAAAQcGFzcAAAAAEAAAABAAAAFGJ0cnQAAAAAAAAKZAAACmQAAAAYc3R0cwAAAAAAAAABAAAAAgAAQAAAAAAUc3RzcwAAAAAAAAABAAAAAQAAABxzdHNjAAAAAAAAAAEAAAABAAAAAgAAAAEAAAAcc3RzegAAAAAAAAAAAAAAAgAAApAAAAAJAAAAFHN0Y28AAAAAAAAAAQAAA1kAAABidWR0YQAAAFptZXRhAAAAAAAAACFoZGxyAAAAAAAAAABtZGlyYXBwbAAAAAAAAAAAAAAAAC1pbHN0AAAAJal0b28AAAAdZGF0YQAAAAEAAAAATGF2ZjYwLjE2LjEwMAAAAAhmcmVlAAACoW1kYXQAAAJ6BgX//3bcRem95tlIt5Ys2CDZI+7veDI2NCAtIGNvcmUgMTY0IHIzMTA4IDMxZTE5ZjkgLSBILjI2NC9NUEVHLTQgQVZDIGNvZGVjIC0gQ29weWxlZnQgMjAwMy0yMDIzIC0gaHR0cDovL3d3dy52aWRlb2xhbi5vcmcveDI2NC5odG1sIC0gb3B0aW9uczogY2FiYWM9MCByZWY9MSBkZWJsb2NrPTE6MDowIGFuYWx5c2U9MHgxOjB4MSBtZT1oZXggc3VibWU9MiBwc3k9MSBwc3lfcmQ9MS4wMDowLjAwIG1peGVkX3JlZj0wIG1lX3JhbmdlPTE2IGNocm9tYV9tZT0xIHRyZWxsaXM9MCA4eDhkY3Q9MCBjcW09MCBkZWFkem9uZT0yMSwxMSBmYXN0X3Bza2lwPTEgY2hyb21hX3FwX29mZnNldD0wIHRocmVhZHM9MSBsb29rYWhlYWRfdGhyZWFkcz0xIHNsaWNlZF90aHJlYWRzPTAgbnI9MCBkZWNpbWF0ZT0xIGludGVybGFjZWQ9MCBibHVyYXlfY29tcGF0PTAgc3RpdGNoYWJsZT0xIGNvbnN0cmFpbmVkX2ludHJhPTAgYmZyYW1lcz0wIHdlaWdodHA9MCBrZXlpbnQ9MjUwIGtleWludF9taW49MSBzY2VuZWN1dD00MCBpbnRyYV9yZWZyZXNoPTAgcmNfbG9va2FoZWFkPTEwIHJjPWNyZiBtYnRyZWU9MSBjcmY9MjMuMCBxY29tcD0wLjYwIHFwbWluPTAgcXBtYXg9NjkgcXBzdGVwPTQgaXBfcmF0aW89MS40MCBhcT0xOjEuMDAAgAAAAA5liIQGf///D0UAAU9/gAAAAAVBmiAY9Q==';
+
+extension type _WakeSentinel(JSObject _) implements JSObject {
+  external JSPromise<JSAny?> release();
+  external bool get released;
+}
+
 class _DemoWakelock extends WakelockPlusPlatformInterface {
+  bool _want = false;
+  bool _hooked = false;
+  _WakeSentinel? _lock;
+  _Video? _video;
+
+  // 화면을 눌렀을 때만 재생이 허용되므로 pointerdown 에서 호출됨
+  Future<void> _playVideo() async {
+    if (!_want) return;
+    try {
+      var v = _video;
+      if (v == null) {
+        v = _createVideo('video');
+        v.setAttribute('playsinline', '');
+        v.setAttribute('muted', '');
+        v.setAttribute('style', 'position:fixed;left:0;top:0;width:1px;height:1px;opacity:0.01;pointer-events:none');
+        v.muted = true;
+        v.loop = true;
+        v.src = _tinyVideo;
+        _appendToBody(v);
+        _video = v;
+      }
+      if (v.paused) await v.play().toDart;
+    } catch (_) {}
+  }
+
+  bool get _held => _lock != null && !_lock!.released;
+
+  Future<void> _acquire() async {
+    if (!_want || _held || _visibility != 'visible') return;
+    final api = _wakeLockApi;
+    if (api == null) return;
+    try {
+      _lock = await api.request('screen').toDart;
+    } catch (_) {}
+  }
+
   @override
-  Future<void> toggle({required bool enable}) async {}
+  Future<void> toggle({required bool enable}) async {
+    _want = enable;
+    if (!_hooked) {
+      _hooked = true;
+      _docListen('visibilitychange', ((JSAny? _) { _acquire(); }).toJS);
+      _docListen('pointerdown', ((JSAny? _) { _acquire(); _playVideo(); }).toJS);
+    }
+    if (enable) {
+      await _acquire();
+      await _playVideo();
+    } else {
+      try {
+        _video?.pause();
+      } catch (_) {}
+    }
+    if (!enable && _held) {
+      try {
+        await _lock!.release().toDart;
+      } catch (_) {}
+      _lock = null;
+    }
+  }
+
   @override
-  Future<bool> get enabled async => false;
+  Future<bool> get enabled async => _held;
 }
 
 // ── 마이크 ─────────────────────────────────────────────────────
