@@ -314,8 +314,7 @@ class CheckingBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // (사용자 요청 12/29) "졸음인지 확인하고 있어요" 안내는 화면에 안 띄움 — 서버 확인은 뒤에서 그대로 함
-    //   되살릴 때: 예전처럼 checking 값이 true 일 때 카메라 위에 글자를 보여 주면 됨 (11/12 팀장 UX)
+    // (12/29 사용자 요청) 카메라 위 안내는 안 띄움 — "졸음인지 확인하고 있어요" 는 아래 카드 이름 줄 오른쪽 짙은 회색 글자로 (StageMessage.checking)
     return const SizedBox.shrink();
   }
 }

@@ -9,6 +9,7 @@
 // ═══════════════════════════════════════════════════════════════
 import 'dart:math';
 
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 
 import '../design_tokens.dart';
@@ -180,7 +181,8 @@ class StageMessage extends StatelessWidget {
   final String? label; // 점 옆 이름 (없으면 단계 이름) — 눈 기준 측정 화면도 같은 카드
   final Color? titleColor; // 큰 글 색 (없으면 검정)
   final double labelSize; // (사용자 요청) 점 옆 이름 글자 크기 — 운행 · 퀴즈 20, 눈 기준 측정 17
-  const StageMessage(this.text, {super.key, this.stage = 0, this.info = false, this.sub, this.label, this.titleColor, this.labelSize = 20});
+  final ValueListenable<bool>? checking; // (11/12 팀장 UX · 12/29 사용자 요청) 서버 확인 중이면 이름 줄 오른쪽에 짙은 회색 글자
+  const StageMessage(this.text, {super.key, this.stage = 0, this.info = false, this.sub, this.label, this.titleColor, this.labelSize = 20, this.checking});
 
   @override
   Widget build(BuildContext context) {
@@ -215,9 +217,21 @@ class StageMessage extends StatelessWidget {
           // (사용자 요청) 알약 배경 없이 점 + 이름만 — 애플처럼 깔끔하게 · 퀴즈 화면 '● 듣는 중 · 결과' 와 같은 모양 · 크기 (점 9 · 글 20)
           // (사용자 요청 · 앱 전체 규칙) 점 가운데 = 글자 가운데 (DotLabel)
           // (사용자 요청) 눈 기준 측정은 이름만 조금 작게(17) — 줄 자리는 20 그대로 둬서 큰 글 · 캐릭터 자리는 운행 화면과 똑같이
-          Stack(alignment: Alignment.centerLeft, children: [
-            const Opacity(opacity: 0, child: Text(' ', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600))),
-            DotLabel(label ?? names[s], dot: c, style: TextStyle(fontSize: labelSize, fontWeight: FontWeight.w600, color: AppleGray.secondaryLabel)),
+          Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+            Stack(alignment: Alignment.centerLeft, children: [
+              const Opacity(opacity: 0, child: Text(' ', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600))),
+              DotLabel(label ?? names[s], dot: c, style: TextStyle(fontSize: labelSize, fontWeight: FontWeight.w600, color: AppleGray.secondaryLabel)),
+            ]),
+            const Spacer(),
+            // (12/29 사용자 요청) 알약 · 빙글이 없이 글자만 — 애플식 짙은 회색(차콜) · 이름보다 한 단계 작게
+            if (checking != null)
+              ValueListenableBuilder<bool>(
+                valueListenable: checking!,
+                builder: (_, on, _) => on
+                    ? const Text('졸음인지 확인하고 있어요',
+                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, letterSpacing: -0.3, color: Color(0xFF3A3A3C)))
+                    : const SizedBox.shrink(),
+              ),
           ]),
           const SizedBox(height: 8),
           // 큰 글 | 캐릭터 — 캐릭터는 글 덩어리와 같은 세로 가운데, 가로 자리는 늘 같음 (66 칸의 가운데)

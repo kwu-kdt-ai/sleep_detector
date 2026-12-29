@@ -1070,7 +1070,7 @@ class _DriveScreenState extends State<DriveScreen> with WidgetsBindingObserver {
               ),
               message: [
                 // (사용자 요청) 2단계 가까운 쉼터는 카드 안 한 줄 — 모든 단계 카드 크기 · 위치 같음 (스크롤 없음)
-                StageMessage(_stageTitle(_stage), stage: _stage, sub: _stage == 2 ? (shortRestLine(_restLine) ?? '') : null), // (사용자 요청) 쉼터 줄이 늦게 와도 카드 글이 위로 튀지 않게 자리를 먼저 잡음
+                StageMessage(_stageTitle(_stage), stage: _stage, checking: _checkingNote, sub: _stage == 2 ? (shortRestLine(_restLine) ?? '') : null), // (사용자 요청) 쉼터 줄이 늦게 와도 카드 글이 위로 튀지 않게 자리를 먼저 잡음
                 // 휴게 배너 (연속 운전 2시간) — [닫기]로 숨김, [가까운 졸음쉼터 듣기]로 지도, [정차했어요]로 휴식 시작
                 if (_restMessage.isNotEmpty) ...[
                   const SizedBox(height: 10),
