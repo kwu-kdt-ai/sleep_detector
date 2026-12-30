@@ -89,6 +89,10 @@ RISK_NOT_FOUND = re.compile(
     _RISK + r"(?:\s|" + _RISK + r"|주정차|정차|주차|휴식|세우고|세우는|쉬는|하는|잠깐|잠시|차를|행위|것|여부|관한|관련된|관련|대한|대해서는|대해|"
     r"(?:가능|허용)\s*여부|내용|규정|제공된|제가|가진|근거|자료|에서|에|의|및|이나|나|은|는|이|가|을|를|도)*"
     r"(?:확인되지\s*않\S*|없습니다|없어요|나와\s*있지\s*않\S*)")
+# 범칙금 표(별표 8 제19호)로 "갓길로 달리면 범칙금 6만 원" 처럼 갓길 통행의 범칙금을 알려 주는 말 — 갓길 안내가 아니라 경고
+#   범칙금 낱말까지만 지움 → 같은 문장 뒤에 '잠깐 세우는 건 괜찮아요' 가 붙으면 그대로 막음. 세우기 · 정차는 여기에 넣지 않음
+FINE_WARNING = re.compile(_RISK + r"(?:로|으로|을|를|에서)?\s*(?:통행|주행|달리|달린|운전|다니)"
+                          r"(?:(?!지만|는데|니까|으니|므로|세우|세워|정차|주차|쉬|괜찮)[^.!?]){0,40}?(?:범칙금|과태료|벌금|처벌)")
 EXTENSION = re.compile(r"(?:불가피|부득이)한\s*사유(?:(?!" + _RISK + r")[^.!?])*연장\s*운행")   # 휴게 규정의 연장운행 예외 — 갓길 예외 허용이 아님
 # (12/23 제64조 비교) 정차 금지 조문이 근거일 때, 갓길 휴식이 "금지" 라고 결론 낸 답은 통과 (맞게 답했는데 예외 문장 때문에 막힘)
 #   REST_BAN 결론이 있을 때만 조문의 예외 문장(LAW_EXCEPTION)을 빼고 봄 → 결론 없이 예외만 말하거나 졸음을 예외로 보는 답은 그대로 막음
@@ -304,6 +308,7 @@ def _unsupported_risk(text, sources):
             text = LAW_EXCEPTION.sub(" ", REST_BAN.sub(" ", text))
         text = NO_STOP.sub(" ", text) if not any(w in NO_STOP.sub(" ", text) for w in words) else text
     text = EXTENSION.sub(" ", RISK_NOT_FOUND.sub(" ", text))
+    text = FINE_WARNING.sub(" ", text)
     left = SAFE_STOP.sub(" ", RISK_WARNING.sub(" ", text))
     if any(w in left for w in words) or RISK_LEFT.search(left):
         return words
