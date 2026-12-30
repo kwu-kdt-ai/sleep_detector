@@ -476,8 +476,8 @@ class _FilterBar extends StatelessWidget {
     final index = selected == null ? 0 : stages.indexOf(selected!) + 1;
     const gap = 8.0;
     const h = 32.0; // (11/23 사용자 요청) 작게
-    const move = Duration(milliseconds: 320);
-    const curve = Curves.easeOutCubic; // 애플처럼 빠르게 출발해서 살며시 멈춤
+    const move = Duration(milliseconds: 220); // (12/30 사용자 요청) 졸음쉼터 [거리순 | 시간순] 과 똑같은 움직임 — 같은 시간 · 같은 곡선
+    const curve = AppMotion.curve;
     return SizedBox(
       height: h,
       child: LayoutBuilder(builder: (context, c) {
