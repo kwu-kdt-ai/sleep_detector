@@ -467,46 +467,74 @@ class _FilterBar extends StatelessWidget {
     required this.onSelected,
   });
 
-  // (11/19 Headspace) 둥근 알약 4개 — 고른 것은 남색 바탕 · 흰 글자, 나머지는 흰 바탕 (부드럽게 바뀜)
+  // (11/19 Headspace) 둥근 알약 4개 — 고른 것은 남색 바탕 · 흰 글자, 나머지는 흰 바탕
+  // (12/30 사용자 요청 · 애플식) 모양은 그대로, 다른 알약을 누르면 남색 알약이 그 자리로 부드럽게 미끄러져 감
+  //   아래층: 흰 알약 4개 · 가운데층: 움직이는 남색 알약 1개 · 위층: 글자 (색이 함께 바뀜)
   @override
   Widget build(BuildContext context) {
     final labels = ['전체', for (final s in stages) const ['정상', '주의', '휴식 권고', '긴급'][s]]; // (11/23) 단계 이름
     final index = selected == null ? 0 : stages.indexOf(selected!) + 1;
-    return Row(children: [
-      for (var i = 0; i < labels.length; i++) ...[
-        if (i > 0) const SizedBox(width: 8),
-        Expanded(
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: () => onSelected(i == 0 ? null : stages[i - 1]),
-            child: AnimatedContainer(
-              duration: AppMotion.normal,
-              curve: AppMotion.curve,
-              height: 32, // (11/23 사용자 요청) 작게
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: i == index ? AppColors.navy : AppColors.card,
-                borderRadius: BorderRadius.circular(999),
-                boxShadow: i == index ? AppShadow.button : AppShadow.card, // (사용자 요청) 고른 것만 납작 그림자 — 다시 살림
+    const gap = 8.0;
+    const h = 32.0; // (11/23 사용자 요청) 작게
+    const move = Duration(milliseconds: 320);
+    const curve = Curves.easeOutCubic; // 애플처럼 빠르게 출발해서 살며시 멈춤
+    return SizedBox(
+      height: h,
+      child: LayoutBuilder(builder: (context, c) {
+        final w = (c.maxWidth - gap * (labels.length - 1)) / labels.length;
+        return Stack(children: [
+          // 흰 알약 4개
+          Row(children: [
+            for (var i = 0; i < labels.length; i++) ...[
+              if (i > 0) const SizedBox(width: gap),
+              Container(
+                width: w,
+                height: h,
+                decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(999), boxShadow: AppShadow.card),
               ),
-              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                // (11/23 사용자 요청) 틀 없는 색 점 // (사용자 요청) 점 = 글자의 45% · 사이 = 40% · 점 가운데 = 글자 가운데 (앱 전체 규칙)
-                if (i > 0)
-                  DotLabel(labels[i],
-                      dot: AppColors.stage(stages[i - 1]),
-                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: i == index ? Colors.white : AppColors.textSecondary))
-                else
-                  Text(labels[i],
-                      style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: i == index ? Colors.white : AppColors.textSecondary)),
-              ]),
+            ],
+          ]),
+          // 움직이는 남색 알약
+          AnimatedPositioned(
+            duration: move,
+            curve: curve,
+            left: (w + gap) * index,
+            top: 0,
+            width: w,
+            height: h,
+            child: Container(
+              decoration: BoxDecoration(color: AppColors.navy, borderRadius: BorderRadius.circular(999), boxShadow: AppShadow.button), // (사용자 요청) 고른 것만 납작 그림자
             ),
           ),
-        ),
-      ],
-    ]);
+          // 글자 — 누르는 칸
+          Row(children: [
+            for (var i = 0; i < labels.length; i++) ...[
+              if (i > 0) const SizedBox(width: gap),
+              SizedBox(
+                width: w,
+                height: h,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => onSelected(i == 0 ? null : stages[i - 1]),
+                  child: Center(
+                    child: AnimatedDefaultTextStyle(
+                      duration: move,
+                      curve: curve,
+                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: i == index ? Colors.white : AppColors.textSecondary),
+                      child: Builder(builder: (context) {
+                        final st = DefaultTextStyle.of(context).style;
+                        // (11/23 사용자 요청) 틀 없는 색 점 // (사용자 요청) 점 = 글자의 45% · 사이 = 40% · 점 가운데 = 글자 가운데 (앱 전체 규칙)
+                        return i > 0 ? DotLabel(labels[i], dot: AppColors.stage(stages[i - 1]), style: st) : Text(labels[i], style: st);
+                      }),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ]),
+        ]);
+      }),
+    );
   }
 }
 

@@ -11,6 +11,8 @@
 // ═══════════════════════════════════════════════════════════════
 import 'dart:async';
 
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 
 import '../services/api_service.dart';
@@ -123,30 +125,37 @@ class _DriveReportScreenState extends State<DriveReportScreen> {
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(AppRadius.card),
                       border: Border.all(color: AppleGray.separator),
-                      gradient: LinearGradient(colors: [Colors.white, AppIllust.softTint[2]]),
+                      // (12/30 사용자 요청) 홈 0단계 카드와 같게 — 흰색 → 연한 파랑 그라데이션 · 같은 그림자
+                      gradient: LinearGradient(begin: Alignment.centerLeft, end: Alignment.centerRight, colors: [Colors.white, AppIllust.softTint[0]]),
+                      boxShadow: AppShadow.card,
                     ),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text('${DateTime.now().month}/${DateTime.now().day}',
                           style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
                       const SizedBox(height: 10),
-                      Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                        Flexible(
-                          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            const Text('수고하셨어요',
-                                style: TextStyle(fontSize: 24, height: 1.25, fontWeight: FontWeight.w700, letterSpacing: -0.7, color: AppColors.textPrimary)),
-                            const SizedBox(height: 4),
-                            FittedBox(
-                              fit: BoxFit.scaleDown,
-                              alignment: Alignment.centerLeft,
-                              child: Text(_callName, // (11/25) 문장 끝 마침표 없앰
-                                  maxLines: 1,
-                                  style: const TextStyle(fontSize: 24, height: 1.25, fontWeight: FontWeight.w700, letterSpacing: -0.7, color: AppColors.textPrimary)),
-                            ),
-                          ]),
-                        ),
-                        const SizedBox(width: 10),
-                        const Buddy(stage: 2, size: 70, breathe: false), // (11/24 사용자 요청) 옆 두 줄 글 높이에 맞게 · 운행 기록 · MY 카드와 같은 크기
-                      ]),
+                      // (12/30 사용자 요청) 캐릭터 자리 = 운행 화면 카드와 같은 규칙 — 카드 폭 2/3 지점에 캐릭터 가운데 (글이 길면 글 끝 + 12) · 크기 66
+                      LayoutBuilder(builder: (context, box) {
+                        const big = TextStyle(fontSize: 24, height: 1.25, fontWeight: FontWeight.w700, letterSpacing: -0.7, color: AppColors.textPrimary);
+                        double widthOf(String t) => (TextPainter(text: TextSpan(text: t, style: big), textDirection: TextDirection.ltr, textScaler: MediaQuery.textScalerOf(context))..layout()).width;
+                        final longest = max(widthOf('수고하셨어요'), widthOf(_callName));
+                        const size = 66.0;
+                        final left = max(box.maxWidth * 2 / 3 - size / 2, longest + 12).clamp(0.0, box.maxWidth - size);
+                        return Row(children: [
+                          SizedBox(
+                            width: left,
+                            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                              const Text('수고하셨어요', style: big),
+                              const SizedBox(height: 4),
+                              FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: Alignment.centerLeft,
+                                child: Text(_callName, maxLines: 1, style: big), // (11/25) 문장 끝 마침표 없앰
+                              ),
+                            ]),
+                          ),
+                          const Buddy(stage: 0, size: size, breathe: false), // (12/30 사용자 요청) 0단계(초록) 캐릭터 · 운행 화면과 같은 66
+                        ]);
+                      }),
                     ]),
                   ),
                   const SizedBox(height: 22),
@@ -170,9 +179,9 @@ class _DriveReportScreenState extends State<DriveReportScreen> {
                   // ④ 오늘 있었던 일
                   const _Heading(icon: Icons.schedule_rounded, text: '오늘 있었던 일'),
                   WebCard(
-                    padding: const EdgeInsets.fromLTRB(18, 20, 18, 20),
+                    padding: const EdgeInsets.fromLTRB(18, 16, 18, 16), // (12/30 사용자 요청) 칸은 조금만 줄이고(위아래 20 → 16) 글씨를 한 단계 키움
                     child: timeline.isEmpty
-                        ? const Text('경고 없이 운행했어요 👍', style: TextStyle(fontSize: 15, color: AppColors.textSecondary))
+                        ? const Text('경고 없이 운행했어요 👍', style: TextStyle(fontSize: 16, height: 1.5, color: AppColors.textSecondary)) // (12/30 사용자 요청) 👍 다시 넣음 · 줄 높이는 조언 칸과 같게
                         : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             for (var i = 0; i < timeline.length; i++)
                               InkWell(
@@ -190,9 +199,9 @@ class _DriveReportScreenState extends State<DriveReportScreen> {
                   // ⑤ 다음 운행 조언
                   const _Heading(icon: Icons.lightbulb_outline_rounded, text: '다음 운행 조언'),
                   WebCard(
-                    padding: const EdgeInsets.fromLTRB(18, 20, 18, 20),
+                    padding: const EdgeInsets.fromLTRB(18, 16, 18, 16), // (12/30 사용자 요청) 칸은 조금만 줄이고(위아래 20 → 16) 글씨를 한 단계 키움
                     child: Text(keepWords(noDot(_s('advice'))),
-                        style: const TextStyle(fontSize: 15.5, height: 1.55, color: AppColors.textPrimary)),
+                        style: const TextStyle(fontSize: 16, height: 1.5, color: AppColors.textPrimary)), // (12/30) 16 = 애플 본문 단계 · 위 칸과 같은 글씨
                   ),
                 ],
               ),
