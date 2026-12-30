@@ -63,14 +63,14 @@ CHROMA_DIR = BASE_DIR / "chroma_db"
 COLLECTION = "sleep_regulations"
 EMBED_BATCH = 90       # 색인 만들 때 한 번에 임베딩할 문단 수 (무료 한도 분당 100 아래)
 EMBED_WAIT_SEC = 61
-CHUNKER_VERSION = "v4"  # 자르는 규칙을 바꾸면 올린다 → 색인 다시 만들기 (v4: 벌칙 · 처벌 조문 topic "penalty")
+CHUNKER_VERSION = "v5"  # 자르는 규칙을 바꾸면 올린다 → 색인 다시 만들기 (v4: 벌칙 · 처벌 조문 topic "penalty", v5: 범칙금 · 과태료 별표도 "penalty" · 별표 제목)
 
 CORE_QUERY = "졸음운전 휴게시간 휴식 규정"
 
 # 질문 단어로 법령 / 일반 자료를 고른다 (노션 「문제 1」, 12개 질의 중 12개가 정답 유형을 놓치지 않음)
 LAW_WORDS = ("규정", "법", "조항", "의무", "위반", "허용", "금지", "되나", "근거", "보장",
              # 11/02: 규정을 묻는 낱말 — '연장 운행하면 쉬는 시간은 어떻게 돼?' 가 '어떻게' 때문에 일반 자료로만 가서 법령을 못 찾았음
-             "쉬는 시간", "휴게시간", "휴식시간", "연장", "처벌", "벌금", "벌칙", "과태료", "정해져")
+             "쉬는 시간", "휴게시간", "휴식시간", "연장", "처벌", "벌금", "벌칙", "과태료", "범칙금", "정해져")
 GUIDE_WORDS = ("통계", "치사율", "예방", "방법", "주기", "어떻게", "찾", "요령", "건수", "대처", "해소")
 # '-법' 이지만 법령이 아닌 낱말 (11/05) — LAW_WORDS 의 "법" 을 셀 때 빼고, 일반 자료 낱말로 셈
 #   '졸음 대처법' 이 "법" 에 걸려 법령으로만 가던 것 고침. '처벌하는 법' · '법적으로' 는 그대로 법령
@@ -95,6 +95,8 @@ NEW_PARA = re.compile(r"(?:[①-⑳]|제\d+조)")
 ITEM = re.compile(r"(\d+(?:의\d+)?)\.\s")                         # 호 "23." · "11의2."
 PARA = re.compile(r"[①-⑳]")
 ARTICLE = re.compile(r"제\d+조(?:의\d+)?(?:\([^)]*\))?")
+ANNEX = re.compile(r"별표\s*(\d+(?:의\d+)?)")                     # 조항 칸 "[별표 8] 범칙행위 및 범칙금액(운전자)…"
+PENALTY_WORDS = ("벌칙", "처벌", "범칙금", "과태료")
 SECTION = re.compile(r"\[([^\]]+)\]")
 
 
@@ -149,8 +151,8 @@ def _with_meta(c):
     d, text, parent = c["doc"], c["text"], c["parent"]
     whole = f"{parent}\n{text}"
     if d["doc_type"] == "law":
-        if "벌칙" in d["article"] or "처벌" in d["article"]:
-            topic = "penalty"  # 도로교통법 제154조 제3호도 '과로' 를 담고 있어서, 졸음 근거(drowsy = 제45조) 고정에 섞이지 않게 먼저 가름
+        if any(w in d["article"] for w in PENALTY_WORDS):
+            topic = "penalty"  # 범칙금 · 과태료 표도 여기로 (화물 과태료 줄의 '준수사항' 이 휴게 규정에 섞이지 않게). 도로교통법 제154조 제3호도 '과로' 를 담고 있어서, 졸음 근거(drowsy = 제45조) 고정에 섞이지 않게 먼저 가름
         elif "휴대용 전화" in text or "영상표시장치" in text:
             topic = "phone"
         elif "휴게시간" in text or "휴식" in whole:  # '휴게' 만 보면 제21조 제3호 '화물자동차 휴게소'(밤샘주차) 까지 휴게 규정이 됨
@@ -188,9 +190,13 @@ def _with_meta(c):
 
 
 def _law_title(d, text, parent):
-    """호 단위 제목: '화물자동차 운수사업법 시행규칙 제22조(운수종사자의 준수사항) 제6호'."""
-    m = ARTICLE.search(d["article"]) or ARTICLE.search(text)
-    title = f"{d['name']} {m.group(0) if m else d['article']}"
+    """호 단위 제목: '화물자동차 운수사업법 시행규칙 제22조(운수종사자의 준수사항) 제6호' · '도로교통법 시행령 별표 8 제15호'."""
+    annex = ANNEX.match(d["article"].lstrip("["))
+    if annex:  # 별표는 본문의 '근거 법조문: 제49조…' 를 조 번호로 잘못 집지 않게 따로
+        title = f"{d['name']} 별표 {annex.group(1)}"
+    else:
+        m = ARTICLE.search(d["article"]) or ARTICLE.search(text)
+        title = f"{d['name']} {m.group(0) if m else d['article']}"
     para = PARA.search((parent or text)[:80])
     if para:
         title += f" 제{ord(para.group(0)) - ord('①') + 1}항"

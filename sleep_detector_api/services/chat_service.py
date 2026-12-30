@@ -293,7 +293,8 @@ def _unsupported_units(text, question, sources):
 
 def _unsupported_risk(text, sources):
     """근거에 없는데 답에 나온 위험한 정차 안내 낱말. 도로 위 정차를 말리기만 하는 답은 빈 목록 (RISK_WARNING 설명 참고)"""
-    found = " ".join(s["content"] for s in sources if not _is_stop_ban(s))
+    # 범칙금 · 과태료 표(별표)의 '갓길 통행' · '정차ㆍ주차 금지 위반' 은 금지 행위 목록이라 갓길 안내의 근거로 치지 않음
+    found = " ".join(s["content"] for s in sources if not _is_stop_ban(s) and not _is_fine_table(s))
     words = [w for w in RISK_WORDS if w in text and w not in found]
     if not words:
         return []
@@ -317,6 +318,10 @@ def _unsupported_risk(text, sources):
 
 def _is_stop_ban(source):
     return bool(STOP_BAN.search(source["title"]))
+
+
+def _is_fine_table(source):
+    return "별표" in source["title"]
 
 
 def _rest_sources(sources):
