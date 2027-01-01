@@ -293,7 +293,8 @@ class _CalibrationScreenState extends State<CalibrationScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final canLeave = _phase == _Phase.preparing || _phase == _Phase.cameraFailed || _phase == _Phase.ready;
+    // (1/2 사용자 요청) 측정 완료 화면에서도 '<' 로 홈에 돌아갈 수 있게 — 막는 건 5초 측정 중일 때만
+    final canLeave = _phase == _Phase.preparing || _phase == _Phase.cameraFailed || _phase == _Phase.ready || _phase == _Phase.finishing;
     return PopScope(
       canPop: canLeave, // 측정 중에는 뒤로 가기로 나갈 수 없다
       child: Scaffold(
