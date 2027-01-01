@@ -804,7 +804,7 @@ class _WarningScreenState extends State<WarningScreen> {
                         disabledBackgroundColor: const Color(0xFF7A4A24),
                         disabledForegroundColor: Colors.white,
                         elevation: 0,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)), // (사용자 요청) 다른 단계 버튼과 같은 둥글기 10
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)), // (1/2 정합성 12) (사용자 요청) 다른 단계 버튼과 같은 둥글기 10
                       ),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,

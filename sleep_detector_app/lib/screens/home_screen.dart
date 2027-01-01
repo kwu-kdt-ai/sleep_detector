@@ -831,14 +831,14 @@ class _OldResumeInCard extends StatelessWidget {
             icon: const Icon(Icons.play_arrow_rounded),
             label: const Text(
               '이어서 운행',
-              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+              style: TextStyle(fontSize: 19, fontWeight: FontWeight.w600), // (1/2 정합성) 홈 [운행 시작] 버튼과 같은 글씨 (19 · 굵기 600)
             ),
             style: FilledButton.styleFrom(
               backgroundColor: AppColors.navy,
               foregroundColor: Colors.white,
-              minimumSize: const Size.fromHeight(52),
+              minimumSize: const Size.fromHeight(AppSize.button), // (1/2 정합성) 홈 [운행 시작] 과 같은 높이 56
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppRadius.card),
+                borderRadius: BorderRadius.circular(12), // (1/2 정합성) 버튼 둥글기 12 — 홈 다른 버튼과 같게
               ),
             ),
           ),

@@ -426,8 +426,11 @@ class _MapScreenState extends State<MapScreen> {
                   child: InkWell(
                     customBorder: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     onTap: () => _openRoute(a),
-                    child: Padding(
-                      padding: _big ? const EdgeInsets.fromLTRB(16, 14, 20, 14) : const EdgeInsets.fromLTRB(11, 8, 14, 8),
+                    // (1/2 정합성) 높이 = 위 [거리순 | 시간순] 칸과 같게 (36 · 큰 글씨 모드 52)
+                    child: Container(
+                      height: _big ? 52 : 36,
+                      alignment: Alignment.center,
+                      padding: _big ? const EdgeInsets.fromLTRB(16, 0, 20, 0) : const EdgeInsets.fromLTRB(11, 0, 14, 0),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
                         Transform.rotate(
                             angle: 0.6,
@@ -463,7 +466,7 @@ class _Segment extends StatelessWidget {
     return Container(
       height: big ? 52 : 36,
       padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(color: const Color(0x0F1F2A5C), borderRadius: BorderRadius.circular(10)), // (11/24) 운행 기록 맨 위 바탕 파랑
+      decoration: BoxDecoration(color: const Color(0x0F1F2A5C), borderRadius: BorderRadius.circular(12)), // (1/2 정합성) [길찾기] 와 같은 둥글기 12 // (11/24) 운행 기록 맨 위 바탕 파랑
       child: LayoutBuilder(builder: (context, c) {
         final w = c.maxWidth / labels.length;
         return Stack(children: [
@@ -477,7 +480,7 @@ class _Segment extends StatelessWidget {
             child: Container(
               decoration: BoxDecoration(
                 color: AppColors.card,
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(9), // 바깥 12 − 틈 3 = 9 → 바깥과 같은 둥글기로 보임
                 boxShadow: const [BoxShadow(color: Color(0x1A000000), blurRadius: 4, offset: Offset(0, 1))],
               ),
             ),
@@ -542,8 +545,8 @@ class _ErrorView extends StatelessWidget {
           children: [
             const Icon(Icons.location_off_outlined, size: 48, color: AppColors.textMuted),
             const SizedBox(height: 12),
-            Text(message, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textSecondary)),
-            const SizedBox(height: 16),
+            Text(message, textAlign: TextAlign.center, style: const TextStyle(fontSize: 15, color: AppColors.textSecondary)), // (1/2 정합성) 다른 안내 화면과 같은 15
+            const SizedBox(height: 20),
             FilledButton(onPressed: onRetry, child: const Text('다시 시도')),
           ],
         ),

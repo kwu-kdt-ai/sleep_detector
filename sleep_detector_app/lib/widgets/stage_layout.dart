@@ -296,7 +296,7 @@ ButtonStyle stageButton(String kind, {double height = AppSize.button}) => Filled
       elevation: 0,
       side: kind == 'navy' ? null : const BorderSide(color: AppleGray.separator), // (v2) 흰 버튼은 얇은 테두리
       // (사용자 요청) 카카오 T 픽커처럼 알약 대신 모서리만 살짝 둥근 네모 버튼 (덜 장난감 같게)
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)), // (1/2 정합성) 버튼 둥글기 앱 전체 12 (홈 · 길찾기와 같게)
       textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700), // (11/23) AuthButton 과 같은 글자
     );
 

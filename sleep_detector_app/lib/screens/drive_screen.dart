@@ -1146,7 +1146,7 @@ class _DriveScreenState extends State<DriveScreen> with WidgetsBindingObserver {
                   FilledButton(
                     onPressed: _confirmEnd, // 한 번 묻고 끝냄
                     // (사용자 요청) [운행 종료] 는 늘 남색 · 흰 글 · 2단계 버튼과 같은 높이 · 넓은 버튼이라 글자는 24 (휑하지 않게 — 2단계 반쪽 버튼 19 와 비율 맞춤)
-                    style: stageButtonBig('navy').copyWith(textStyle: const WidgetStatePropertyAll(TextStyle(fontSize: 24, fontWeight: FontWeight.w700))),
+                    style: stageButtonBig('navy').copyWith(textStyle: const WidgetStatePropertyAll(TextStyle(fontSize: 24, fontWeight: FontWeight.w700))), // (1/2 사용자 요청) 눈 기준 측정 버튼과 같은 24 · 높이 68 · 둥글기 12
                     child: const Text('운행 종료'),
                   ),
               ],

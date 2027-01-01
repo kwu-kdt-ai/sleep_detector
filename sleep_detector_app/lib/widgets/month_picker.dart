@@ -15,7 +15,7 @@ Future<DateTime?> showMonthPicker(BuildContext context, {required DateTime initi
   return showModalBottomSheet<DateTime>(
     context: context,
     backgroundColor: Colors.white,
-    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.card + 4))),
+    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.sheet) /* (1/2 정합성) 다른 시트와 같은 16 */)),
     builder: (ctx) => StatefulBuilder(
       builder: (ctx, setSheet) => SafeArea(
         top: false,
@@ -150,7 +150,7 @@ class _MonthWheelState extends State<MonthWheel> {
         child: Stack(alignment: Alignment.center, children: [
           Container(
             height: 36,
-            decoration: BoxDecoration(color: const Color(0xFFEFF0F4), borderRadius: BorderRadius.circular(9)),
+            decoration: BoxDecoration(color: const Color(0xFFEFF0F4), borderRadius: BorderRadius.circular(10)), // (1/2 정합성) 세그먼트 바탕과 같은 10
           ),
           Row(children: [
             _wheel(_yc, _now.year - _firstYear + 1, (i) => '${_firstYear + i}년', (i) {

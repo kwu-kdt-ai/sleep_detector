@@ -321,10 +321,10 @@ class _ChatScreenState extends State<ChatScreen> {
             decoration: const BoxDecoration(
               color: AppColors.navy,
               borderRadius: BorderRadius.only(
-                topLeft: Radius.circular(22),
+                topLeft: Radius.circular(20), // (1/2 정합성) 봇 말풍선과 같은 20
                 topRight: Radius.circular(6),
-                bottomLeft: Radius.circular(22),
-                bottomRight: Radius.circular(22),
+                bottomLeft: Radius.circular(20),
+                bottomRight: Radius.circular(20),
               ),
             ),
             child: Text(m.text, style: const TextStyle(fontSize: 15, height: 1.45, color: Colors.white)),
