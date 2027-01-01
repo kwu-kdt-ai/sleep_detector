@@ -82,7 +82,7 @@ class AuthTabs extends StatelessWidget {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: on ? AppColors.card : Colors.transparent,
-                borderRadius: BorderRadius.circular(999),
+                borderRadius: BorderRadius.circular(8), // (1/2 정합성) 바깥 12 − 틈 4 = 8 → 바깥과 같은 모양
                 boxShadow: on ? const [BoxShadow(color: Color(0x141F2A5C), blurRadius: 6, offset: Offset(0, 1))] : null),
               child: Text(t,
                   style: TextStyle(
@@ -94,7 +94,7 @@ class AuthTabs extends StatelessWidget {
         );
     return Container(
       padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(color: AppColors.field, borderRadius: BorderRadius.circular(999)),
+      decoration: BoxDecoration(color: AppColors.field, borderRadius: BorderRadius.circular(12)), // (1/2 정합성) 입력칸 · 버튼과 같은 12
       child: Row(children: [tab('로그인', !signup, onLogin), tab('회원가입', signup, onSignup)]),
     );
   }
@@ -302,21 +302,27 @@ class AuthButton extends StatelessWidget {
   final double? contentWidth; // (11/18) 주면 아이콘 + 글자를 이 폭 안에서 왼쪽부터 — 위아래 버튼 글자 시작점 맞춤
   final double height; // (11/18) 홈 운행 버튼은 조금 낮게 (48)
   final bool square; // (사용자 요청) 눈 기준 측정 화면만 운행 화면처럼 모서리 살짝 둥근 네모 (나머지 화면은 알약 그대로)
+  // (사용자 요청 · 홈 카드) 둥글기 · 글자 크기 · 굵기 · 아이콘과 글자 사이 — 안 주면 예전 그대로
+  final double? radius;
+  final double? fontSize;
+  final FontWeight? fontWeight;
+  final double gap;
 
   const AuthButton(
-      {super.key, required this.text, this.onPressed, this.primary = true, this.leading, this.contentWidth, this.height = AuthUi.controlHeight, this.color, this.square = false});
+      {super.key, required this.text, this.onPressed, this.primary = true, this.leading, this.contentWidth, this.height = AuthUi.controlHeight, this.color, this.square = false,
+      this.radius, this.fontSize, this.fontWeight, this.gap = 9});
 
   @override
   Widget build(BuildContext context) {
     // (11/17 관리자 웹) 남색 알약 (primary) · 흰 알약 + 회색 테두리 (secondary)
-    final radius = BorderRadius.circular(square ? 10 : 999); // (Headspace 토큰) 알약 · 눈 기준 측정은 네모
+    final radius = BorderRadius.circular(this.radius ?? (square ? 10 : 12)); // (1/2 정합성) 알약 → 12 — 로그인 화면 입력칸(12)과 같은 둥글기 · (Headspace 토큰) 눈 기준 측정은 네모
     final shape = RoundedRectangleBorder(borderRadius: radius);
     // (11/17 사용자 요청) [Google로 계속하기] 글씨 굵기를 [로그인] 과 같게 보이게 — 흰 바탕 검은 글씨는 같은 굵기여도 더 굵어 보여서 한 단계 가볍게
-    final textStyle = TextStyle(fontSize: 16, fontWeight: primary ? FontWeight.w600 : FontWeight.w500);
+    final textStyle = TextStyle(fontSize: fontSize ?? 16, fontWeight: fontWeight ?? (primary ? FontWeight.w600 : FontWeight.w500));
     final Widget row = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (leading != null) ...[leading!, const SizedBox(width: 9)],
+        if (leading != null) ...[leading!, SizedBox(width: gap)],
         Text(text, style: textStyle),
       ],
     );

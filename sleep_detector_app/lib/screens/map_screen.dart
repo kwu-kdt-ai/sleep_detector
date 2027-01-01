@@ -199,9 +199,9 @@ class _MapScreenState extends State<MapScreen> {
 
   // ── 화면 (11/18 사용자 요청 · 애플 스타일) ───────────────────────────────
   //   제목 '가까운 쉼터' · 아래 시트: [거리순 | 시간순] 탭 → 한 줄 설명 → 쉼터 목록 (모두 같은 좌우 여백 20)
-  //   쉼터 한 줄: 순번 · 이름 · '거리 9.3km · 12분' · 오른쪽 [길찾기] (연한 남색 알약)
+  //   쉼터 한 줄: 순번 · 이름 · '거리 9.3km · 12분' · 오른쪽 [길찾기] (연한 남색 · 둥글기 12)
   //   시간 = 장수연의 도로 거리 로직 (서버 /rest-areas/road-distance → 카카오모빌리티). 못 구하면 거리만
-  static const Color _bg = Color(0xFFF9F5F1); // (11/24 사용자 요청) 가까운 쉼터는 처음 크림색으로 되돌림
+  static const Color _bg = Color(0xFFF2F2F2); // (12/29 사용자 요청) 크림 → 오호라 포폴과 같은 연한 회색
   static const double _side = 16; // (11/23) 제목 · 지도 · 목록 공통 시작선
   int _sort = 0; // 0 거리순 · 1 시간순
   // (11/18 사용자 요청) 위 손잡이(선)를 누르거나 아래로 끌면 목록 시트가 내려감 · 다시 누르거나 위로 끌면 올라옴
@@ -418,16 +418,19 @@ class _MapScreenState extends State<MapScreen> {
                   curve: AppMotion.curve,
                   decoration: ShapeDecoration(
                     color: selected ? AppColors.navy : const Color(0x0F1F2A5C), // (11/24) 운행 기록 맨 위 바탕 파랑 // 누르면 숫자 동그라미처럼 남색
-                    shape: const StadiumBorder(),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)) /* (12/29) 홈 버튼과 같은 둥글기 */,
                   ),
                   child: Material(
                   color: Colors.transparent,
-                  shape: const StadiumBorder(),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   child: InkWell(
-                    customBorder: const StadiumBorder(),
+                    customBorder: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     onTap: () => _openRoute(a),
-                    child: Padding(
-                      padding: _big ? const EdgeInsets.fromLTRB(16, 14, 20, 14) : const EdgeInsets.fromLTRB(11, 8, 14, 8),
+                    // (1/2 정합성) 높이 = 위 [거리순 | 시간순] 칸과 같게 (36 · 큰 글씨 모드 52)
+                    child: Container(
+                      height: _big ? 52 : 36,
+                      alignment: Alignment.center,
+                      padding: _big ? const EdgeInsets.fromLTRB(16, 0, 20, 0) : const EdgeInsets.fromLTRB(11, 0, 14, 0),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
                         Transform.rotate(
                             angle: 0.6,
@@ -463,7 +466,7 @@ class _Segment extends StatelessWidget {
     return Container(
       height: big ? 52 : 36,
       padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(color: const Color(0x0F1F2A5C), borderRadius: BorderRadius.circular(10)), // (11/24) 운행 기록 맨 위 바탕 파랑
+      decoration: BoxDecoration(color: const Color(0x0F1F2A5C), borderRadius: BorderRadius.circular(12)), // (1/2 정합성) [길찾기] 와 같은 둥글기 12 // (11/24) 운행 기록 맨 위 바탕 파랑
       child: LayoutBuilder(builder: (context, c) {
         final w = c.maxWidth / labels.length;
         return Stack(children: [
@@ -477,7 +480,7 @@ class _Segment extends StatelessWidget {
             child: Container(
               decoration: BoxDecoration(
                 color: AppColors.card,
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(9), // 바깥 12 − 틈 3 = 9 → 바깥과 같은 둥글기로 보임
                 boxShadow: const [BoxShadow(color: Color(0x1A000000), blurRadius: 4, offset: Offset(0, 1))],
               ),
             ),
@@ -542,8 +545,8 @@ class _ErrorView extends StatelessWidget {
           children: [
             const Icon(Icons.location_off_outlined, size: 48, color: AppColors.textMuted),
             const SizedBox(height: 12),
-            Text(message, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textSecondary)),
-            const SizedBox(height: 16),
+            Text(message, textAlign: TextAlign.center, style: const TextStyle(fontSize: 15, color: AppColors.textSecondary)), // (1/2 정합성) 다른 안내 화면과 같은 15
+            const SizedBox(height: 20),
             FilledButton(onPressed: onRetry, child: const Text('다시 시도')),
           ],
         ),

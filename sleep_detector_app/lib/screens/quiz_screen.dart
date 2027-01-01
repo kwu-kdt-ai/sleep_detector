@@ -24,16 +24,19 @@
 // 자세한 내용: 「파일 구조」 문서 · 「파이널 프로젝트 최종 기획안 10.13」 8-2
 // ═══════════════════════════════════════════════════════════════
 import 'dart:async';
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
 import '../models/sleep_response.dart';
+import '../quiz_line_breaks.dart';
 import '../services/api_service.dart';
 import '../services/voice_service.dart';
 import '../design_tokens.dart';
 import '../theme.dart';
 import '../widgets/buddy.dart';
+import '../widgets/dot_label.dart';
 
 class QuizScreen extends StatefulWidget {
   final VoiceQuiz quiz;
@@ -48,7 +51,11 @@ class QuizScreen extends StatefulWidget {
   final String? previewGuide;
   final String? previewHeard;
 
-  const QuizScreen({super.key, required this.quiz, required this.stage, this.takePhoto, this.previewGuide, this.previewHeard});
+  /// (사용자 요청) 2단계로 넘어갈 때 운행 화면에서 알람 · 음성을 다 듣고 나서 퀴즈가 뜨면 그 몇 초가 어색함 →
+  ///   퀴즈를 바로 띄우고, 그 알람 · 음성은 퀴즈 화면이 처음에 한 번 들려준다 (없으면 바로 퀴즈)
+  final Future<void> Function()? intro;
+
+  const QuizScreen({super.key, required this.quiz, required this.stage, this.takePhoto, this.intro, this.previewGuide, this.previewHeard});
 
   @override
   State<QuizScreen> createState() => _QuizScreenState();
@@ -58,7 +65,6 @@ class _QuizScreenState extends State<QuizScreen> {
   late VoiceQuiz _quiz = widget.quiz;
   late int _stage = widget.stage;
   String _guide = '';
-  String _heard = '';
   String _message = '';
 
   @override
@@ -66,7 +72,6 @@ class _QuizScreenState extends State<QuizScreen> {
     super.initState();
     if (widget.previewGuide != null || widget.previewHeard != null) {
       _guide = widget.previewGuide ?? '';
-      _heard = widget.previewHeard ?? '';
       return;
     }
     _run();
@@ -74,10 +79,13 @@ class _QuizScreenState extends State<QuizScreen> {
 
   Future<void> _run() async {
     var tries = 0;
+    if (widget.intro != null) {
+      await widget.intro!();
+      if (!mounted) return;
+    }
     while (mounted) {
       setState(() {
         _guide = '';
-        _heard = '';
         _message = '';
       });
       await VoiceService.speak(_quiz.speak);
@@ -86,9 +94,7 @@ class _QuizScreenState extends State<QuizScreen> {
         type: _quiz.type,
         display: _quiz.display,
         listenSec: _quiz.listenSec,
-        onPartial: (t) {
-          if (mounted) setState(() => _heard = t);
-        },
+        onPartial: (_) {}, // (사용자 요청) 들은 문장은 화면에 안 띄움 ('…' 만)
         onGuide: (g) {
           if (mounted) setState(() => _guide = g);
         },
@@ -144,24 +150,68 @@ class _QuizScreenState extends State<QuizScreen> {
 
   /// (사용자 요청) 따라 말할 문장 — 4~5글자씩 끊기 · 모든 줄 같은 크기 · 줄 시작선 맞춤 · 글 덩어리는 카드 가운데
   ///   여는 따옴표 “ 는 시작선 바깥으로 살짝 내밀어서(애플식) 글자 시작선이 줄마다 똑같이 맞게
-  static const TextStyle _sayStyle = TextStyle(fontSize: 46, height: 1.3, fontWeight: FontWeight.w800, letterSpacing: -1.2, color: AppColors.textPrimary); // (사용자 요청) 더 크게 (38 → 최대 46)
+  static const TextStyle _sayStyle = TextStyle(fontSize: 43, height: 1.3, fontWeight: FontWeight.w800, letterSpacing: -1.2, color: AppColors.textPrimary); // (사용자 요청) 크게 · 어떤 문장이든 같은 크기 (모든 문장이 43 그대로 들어가게 줄을 나눔 · 왼쪽 여백 20 에 맞춰 44 → 43)
+  /// (사용자 요청) 결과는 정보 위계로 — (해야 할 일: 굵고 크게, 이유: 아래 작게). 서버가 보내는 결과 문장은 아래처럼 정해 둠
+  ///   여기 없는 문장은 마지막 문장을 크게, 그 앞 문장들을 작게 (마침표는 뺌 · 읽어 주는 음성은 그대로)
+  static const Map<String, (String, String?)> _resultBreaks = {
+    '확인했어요. 안전 운행하세요.': ('안전 운행하세요', '확인했어요'),
+    '확인했어요. 쉼터까지 조심히 가세요.': ('쉼터까지 조심히 가세요', '확인했어요'),
+    '확인했어요. 안전한 곳에 정차해 주세요.': ('안전한 곳에 정차해 주세요', '확인했어요'),
+    '다시 한 번 말씀해 주세요.': ('다시 한 번 말씀해 주세요', null),
+    '응답이 없어 관리자에게 알렸어요. 안전한 곳에 정차해 주세요.': ('안전한 곳에 정차해 주세요', '응답이 없어 관리자에게 알렸어요'),
+  };
+  static (String, String?) _resultParts(String m) {
+    final known = _resultBreaks[m.trim()];
+    if (known != null) return known;
+    final parts = m.trim().split(RegExp(r'\.\s*')).where((p) => p.trim().isNotEmpty).toList();
+    if (parts.isEmpty) return (m.trim(), null);
+    return (parts.last.trim(), parts.length > 1 ? parts.sublist(0, parts.length - 1).join(' ') : null);
+  }
+
+  /// (사용자 요청) 따라 말할 문장은 4 ~ 6글자씩 짧게(글씨 크게) + 뜻이 이어지게 끊기 — 문장 100개는 quiz_line_breaks.dart 에 나눠 둔 대로.
+  ///   거기 없는 문장만 띄어쓰기 자리에서 알아서 ('참지 말고' 같은 말은 안 끊음)
+  static List<String> _meaningLines(String text) {
+    if (text.contains('\n')) return text.split('\n').map((l) => l.trim()).where((l) => l.isNotEmpty).toList(); // 문장에 줄바꿈이 있으면 그대로
+    final w = text.split(RegExp(r'\s+')).where((x) => x.isNotEmpty).toList();
+    final fixed = quizLineBreaks[w.join(' ')]; // 문장 100개는 사람이 직접 나눠 둔 대로
+    if (fixed != null) return fixed;
+    if (w.length <= 1) return w;
+    int len(int a, int b) => w.sublist(a, b).join().length;
+    bool glued(int i) => w[i - 1].endsWith('지') && RegExp(r'^(말|않|못)').hasMatch(w[i]); // i 앞에서 끊으면 어색한 곳
+    // 한 줄 6글자 안(띄어쓰기 빼고, 한 단어가 더 길면 그 단어만 한 줄)으로 가장 적은 줄 수 · 어색한 자리는 피함 · 줄 길이는 고르게
+    List<String>? best;
+    var bestScore = double.infinity;
+    void tryCuts(List<int> cuts) {
+      final b = [0, ...cuts, w.length];
+      final segs = [for (var i = 0; i < b.length - 1; i++) (b[i], b[i + 1])];
+      if (segs.any((s) => len(s.$1, s.$2) > 6 && s.$2 - s.$1 > 1)) return;
+      final lens = segs.map((s) => len(s.$1, s.$2));
+      final score = segs.length * 10 + cuts.where(glued).length * 9 + (lens.reduce(max) - lens.reduce(min)) * 0.2;
+      if (score < bestScore) {
+        bestScore = score;
+        best = [for (final s in segs) w.sublist(s.$1, s.$2).join(' ')];
+      }
+    }
+    void pick(List<int> cuts, int from, int left) {
+      if (left == 0) {
+        tryCuts(cuts);
+        return;
+      }
+      for (var i = from; i < w.length; i++) {
+        pick([...cuts, i], i + 1, left - 1);
+      }
+    }
+    for (var n = 1; n <= w.length; n++) {
+      pick([], 1, n - 1);
+      if (best != null) break;
+    }
+    return best ?? [text.trim()];
+  }
+
   (List<String>, TextStyle, double) _fitLines(BuildContext context, String text, double maxW, double maxH, bool quoted) {
     final scaler = MediaQuery.textScalerOf(context);
     double widthOf(String t, TextStyle st) => (TextPainter(text: TextSpan(text: t, style: st), textDirection: TextDirection.ltr, textScaler: scaler)..layout()).width;
-    // (사용자 요청) 4~5글자 기준으로 끊기 — 띄어쓰기 단위로 이어 붙이다가 글자 수(띄어쓰기 빼고)가 5를 넘으면 다음 줄
-    //   (한 단어가 5글자보다 길면 그 단어만 한 줄). 예: “안전 운전을 / 최우선으로 / 하겠습니다”
-    final lines = <String>[];
-    var cur = '';
-    for (final w in text.split(RegExp(r'\s+')).where((w) => w.isNotEmpty)) {
-      final next = cur.isEmpty ? w : '$cur $w';
-      if (cur.isNotEmpty && next.replaceAll(' ', '').length > 5) {
-        lines.add(cur);
-        cur = w;
-      } else {
-        cur = next;
-      }
-    }
-    if (cur.isNotEmpty) lines.add(cur);
+    final lines = quoted ? _meaningLines(text) : [text.trim()]; // 계산 문제(23 + 14 = ?)는 한 줄 그대로
     final shown = [for (final (i, l) in lines.indexed) '$l${quoted && i == lines.length - 1 ? '”' : ''}'];
     final q = quoted ? widthOf('“', _sayStyle) : 0.0;
     final widest = shown.map((l) => widthOf(l, _sayStyle)).reduce((a, b) => a > b ? a : b) + q;
@@ -192,13 +242,15 @@ class _QuizScreenState extends State<QuizScreen> {
           foregroundColor: AppColors.textPrimary,
           elevation: 0,
           centerTitle: true,
+          toolbarHeight: 34, // (사용자 요청) 제목 줄 위치 · 크기는 운행 · 경고 · 눈 기준 측정 화면과 똑같이
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 22),
             tooltip: '닫기',
             onPressed: () => Navigator.of(context).pop(_stage),
           ),
           // (사용자 요청) 제목 '음성 퀴즈' 대신 지금 단계 — 예: '2단계 · 휴식 권고'
-          title: Text('${_stage.clamp(0, 3)}단계 · ${const ['정상', '주의', '휴식 권고', '긴급'][_stage.clamp(0, 3)]}'),
+          title: Text('${_stage.clamp(0, 3)}단계 · ${const ['정상', '주의', '휴식 권고', '긴급'][_stage.clamp(0, 3)]}',
+              style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: AppColors.textPrimary)), // (사용자 요청) 운행 · 경고 화면 제목('운행 중')과 같은 크기
         ),
         // (사용자 요청) 어떤 폰에서든 이 화면 비율 그대로 — 폭 390 기준으로 그린 화면을 폰 크기에 맞게 통째로 키우거나 줄임
         //   (키 작은 폰이라 세로가 모자라면 세로 기준으로 줄임 → 글자 · 카드 · 마이크가 같은 비율로 같이 작아져서 넘치지 않음)
@@ -225,11 +277,11 @@ class _QuizScreenState extends State<QuizScreen> {
                   const Text('크게 말하세요', style: TextStyle(fontSize: 24, height: 1.3, fontWeight: FontWeight.w700, letterSpacing: -0.5, color: AppColors.textPrimary)),
                 ]),
                 const SizedBox(height: 28), // '크게 말하세요'만 올리고 문장 카드는 그 자리 그대로 (16 → 28)
-                // (사용자 요청) 카드에는 따라 말할 문장만 — “ ” 안에, 카드 정가운데(가로 · 세로), 글씨 크게, 줄마다 크기 똑같이
-                //   자연스러운 두 줄 (예: “안전 운전을 / 최우선으로 하겠습니다”) · 글자 시작선 맞춤 · 글 덩어리는 카드 가운데
+                // (사용자 요청) 카드에는 따라 말할 문장만 — “ ” 안에, 글씨 크게, 줄마다 크기 똑같이
+                //   모든 문장 왼쪽 정렬로 고정 (세로는 카드 가운데) · 글자 시작선 맞춤
                 Container(
-                  height: 250, // (사용자 요청) 4~5글자씩 세 줄도 글씨 크게 들어가게 (212 → 250)
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 18), // (사용자 요청) 왼쪽 정렬은 안 예뻐서 다시 가운데
+                  height: 250, // (사용자 요청) 세 줄이 되어도 글씨 크게 들어가게 (212 → 250)
+                  padding: const EdgeInsets.fromLTRB(20, 18, 6, 18), // (사용자 요청) 모든 문장 왼쪽 정렬로 고정 · 왼쪽 여백 20 — 아래 칸 글자와 시작선 맞춤 (애플식 정렬)
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(AppRadius.card),
                     color: Colors.white, // (신한 슈퍼SOL) 흰 카드 · 테두리 없이 부드러운 그림자
@@ -239,8 +291,9 @@ class _QuizScreenState extends State<QuizScreen> {
                     final plain = question.replaceAll('"', '').replaceAll('“', '').replaceAll('”', '').trim();
                     final quoted = _quiz.type != 'add'; // 계산 문제는 따옴표 없이
                     final (lines, style, quoteW) = _fitLines(context, plain, box.maxWidth, box.maxHeight, quoted);
-                    // (사용자 요청) 글 덩어리는 카드 정가운데 · 줄끼리는 시작선 맞춤 (여는 따옴표만 바깥으로)
-                    return Center(
+                    // (사용자 요청) 글 덩어리는 카드 왼쪽에 붙임(세로만 가운데) · 줄끼리는 시작선 맞춤 (여는 따옴표만 바깥으로)
+                    return Align(
+                      alignment: Alignment.centerLeft,
                       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
                         for (final (i, line) in lines.indexed) ...[
                           if (i > 0) const SizedBox(height: 12), // (사용자 요청) 줄 사이 숨 쉴 틈 · 모든 줄 같은 글씨 크기
@@ -270,35 +323,33 @@ class _QuizScreenState extends State<QuizScreen> {
                 // 들은 글자 · 결과 (11/24 사용자 요청으로 다시 넣음)
                 // (11/24 사용자 요청) 조금 위로 · 크게
                 Container(
-                  constraints: const BoxConstraints(minHeight: 110),
-                  padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
+                  height: 120, // (사용자 요청) 칸 크기 · 글 자리는 처음대로 + 듣는 중 · 결과 모두 똑같은 크기로 고정 (머리말 + 큰 글 한 줄)
+                  padding: const EdgeInsets.all(20), // (사용자 요청) 애플식 — 위 · 아래 · 양옆 여백 모두 20
                   decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(AppRadius.card), boxShadow: AppShadow.card),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       // (사용자 요청) '들은 문장' 대신 남색 점 + '듣는 중' (마이크 밑에 따로 있던 '듣는 중' 줄은 이 칸으로 합침)
-                      _message.isNotEmpty
-                          ? const Text('결과', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.textPrimary))
-                          : Row(children: [
-                              Container(width: 9, height: 9, decoration: const BoxDecoration(color: AppColors.navy, shape: BoxShape.circle)),
-                              const SizedBox(width: 8),
-                              Flexible(
-                                child: Text(again ? '다시 한번 말씀해 주세요' : '듣는 중',
-                                    maxLines: 1, overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
-                              ),
-                            ]),
-                      const SizedBox(height: 18), // (사용자 요청) '…' 만 조금 아래로 (8 → 18)
+                      // (사용자 요청) 머리말은 '듣는 중' · '결과' 둘 다 같은 모양(점 + 이름) — 큰 글보다 한 단계 약하게(회색 · 조금 작게) 해서 정보 위계
+                      Row(children: [
+                        Flexible(
+                          // (사용자 요청) 운행 화면 카드의 '● 주의' 와 같은 모양 · 크기 (점 9 · 글 20) · 점 가운데 = 글자 가운데 (앱 전체 규칙)
+                          child: DotLabel(_message.isNotEmpty ? '결과' : (again ? '다시 한 번 말씀해 주세요' : '듣는 중'),
+                              dot: AppColors.navy,
+                              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
+                        ),
+                      ]),
+                      const SizedBox(height: 16), // 머리말 아래 16 — 칸 안 위 · 아래 여백이 거의 같게 (20 + 머리말 25 + 16 + 큰 글 36 + 20 ≈ 120)
+                      // (사용자 요청) 듣는 동안은 들은 문장 대신 '…' 만 · 결과는 해야 할 일 한 문장만 크고 굵게 ('확인했어요' · '응답이 없어 …' 같은 덧붙임은 뺌)
                       Text(
-                        _message.isNotEmpty ? _message : (_heard.isEmpty ? '…' : _heard),
-                        // (사용자 요청) 아직 못 들었을 때 '…' 는 회색
-                        style: TextStyle(fontSize: 24, height: 1.35, fontWeight: FontWeight.w700,
-                            color: _message.isEmpty && _heard.isEmpty ? AppColors.textMuted : AppColors.textPrimary),
+                        _message.isNotEmpty ? _resultParts(_message).$1 : '…',
+                        style: TextStyle(fontSize: 27, height: 1.2, fontWeight: _message.isNotEmpty ? FontWeight.w800 : FontWeight.w700, letterSpacing: -0.6, // (사용자 요청) '안전한 곳에 정차해 주세요' 가 한 줄에 들어가게 30 → 27
+                            color: _message.isNotEmpty ? AppColors.textPrimary : AppColors.textMuted),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 28), // (11/24) 아래 여백 — 칸을 조금 위로
+                const SizedBox(height: 28), // (사용자 요청) 아래 여백 28 — 거치대에 화면 아래가 가려져도 칸이 보이게
               ],
             ),
           )),

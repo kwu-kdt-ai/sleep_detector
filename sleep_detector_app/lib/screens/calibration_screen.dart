@@ -48,6 +48,7 @@ import '../widgets/stage_layout.dart';
 import '../widgets/buddy.dart';
 import 'warning_screen.dart' show ServerCancelText, noCancel;
 import '../widgets/dots_loader.dart';
+import '../widgets/dot_label.dart';
 
 class CalibrationScreen extends StatefulWidget {
   /// 사진 1장 찍고 파일 경로를 돌려준다. 비우면 전면 카메라로 찍는다 (이때만 카메라를 열고 미리보기를 보여 준다).
@@ -292,7 +293,8 @@ class _CalibrationScreenState extends State<CalibrationScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final canLeave = _phase == _Phase.preparing || _phase == _Phase.cameraFailed || _phase == _Phase.ready;
+    // (1/2 사용자 요청) 측정 완료 화면에서도 '<' 로 홈에 돌아갈 수 있게 — 막는 건 5초 측정 중일 때만
+    final canLeave = _phase == _Phase.preparing || _phase == _Phase.cameraFailed || _phase == _Phase.ready || _phase == _Phase.finishing;
     return PopScope(
       canPop: canLeave, // 측정 중에는 뒤로 가기로 나갈 수 없다
       child: Scaffold(
@@ -349,6 +351,7 @@ class _CalibrationScreenState extends State<CalibrationScreen> {
   Widget _calCard(String title, {Color? color}) => StageMessage(title,
       stage: 0,
       label: _phase == _Phase.ready ? '측정 전' : (_phase == _Phase.measuring ? '측정 중' : '측정 완료'),
+      labelSize: 17, // (사용자 요청) 측정 화면은 점 · 이름만 조금 작게 (점 8 · 사이 7)
       titleColor: color);
 
   List<Widget> _message() {
@@ -371,16 +374,19 @@ class _CalibrationScreenState extends State<CalibrationScreen> {
   }
 
   // 아래 버튼 자리 (운행 화면과 같은 곳)
+  // (사용자 요청) 운행 화면 0 · 1단계 [운행 종료] 와 같은 버튼 (높이 · 둥글기 · 남색) — 측정 화면은 글자만 조금 작게 21 · 아이콘 없이
+  //   [측정 시작] · [다시 측정] · [운행 시작] · [저장하기] 모두 똑같은 버튼
+  static final ButtonStyle _bigButton =
+      stageButtonBig('navy').copyWith(textStyle: const WidgetStatePropertyAll(TextStyle(fontSize: 20, fontWeight: FontWeight.w700))); // (1/2 사용자 요청) 카드 글(26)보다 한 단계 작게 20 · 운행 화면 버튼과 같게
+
   List<Widget> _actions() => _phase == _Phase.ready
-      ? [AuthButton(text: _failures > 0 ? '다시 측정' : '측정 시작', onPressed: _measure, height: AppSize.button, square: true)]
+      ? [FilledButton(onPressed: _measure, style: _bigButton, child: Text(_failures > 0 ? '다시 측정' : '측정 시작'))]
       : _phase == _Phase.finishing
           ? [
-              AuthButton(
-                text: widget.doneLabel,
-                height: AppSize.button,
-                square: true,
-                leading: Icon(widget.doneLabel == '운행 시작' ? Icons.play_arrow_rounded : Icons.check_rounded, size: 22, color: Colors.white),
+              FilledButton(
                 onPressed: () => Navigator.of(context).pop<double>(_value ?? AppConfig.eyeClosedProb),
+                style: _bigButton,
+                child: Text(widget.doneLabel),
               ),
             ]
           : const [];
@@ -526,13 +532,12 @@ class _CalStrip extends StatelessWidget {
         height: 26,
         padding: const EdgeInsets.symmetric(horizontal: 12),
         decoration: BoxDecoration(
-          color: const Color(0xFFF1F1F5),
+          // (사용자 요청) 운행 화면 상태 줄과 같아 보이게 — 운행 화면은 단계 색 바탕 위라 회색 칸이 희게 보임, 측정 화면은 바탕이 연해서 흰색이어야 같은 느낌
+          color: Colors.white,
           borderRadius: BorderRadius.circular(8),
         ),
         child: Row(children: [
-          Container(width: 6, height: 6, decoration: const BoxDecoration(color: AppColors.normal, shape: BoxShape.circle)),
-          const SizedBox(width: 7),
-          const Text('운행 전 준비', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
+          const DotLabel('운행 전 준비', dot: AppColors.normal, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppColors.textSecondary)), // (사용자 요청) 점 = 글자의 45% · 사이 = 40% · 점 가운데 = 글자 가운데 (앱 전체 규칙)
           const Spacer(),
           for (var i = 0; i < total; i++) ...[
             if (i > 0)

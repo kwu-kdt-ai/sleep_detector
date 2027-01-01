@@ -12,6 +12,7 @@ import 'package:flutter/material.dart';
 import '../design_tokens.dart';
 import '../theme.dart';
 import 'stage_layout.dart' show DriveClock;
+import 'dot_label.dart';
 
 /// 점검 한 칸 — ok: true 정상 / false 문제 / null 확인 중
 class SystemCheck {
@@ -36,11 +37,12 @@ class StatusPill extends StatelessWidget {
         decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(4)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           if (dot)
-            Container(width: 7, height: 7, decoration: BoxDecoration(color: color, shape: BoxShape.circle))
-          else if (icon != null)
-            Icon(icon, size: 14, color: color),
-          const SizedBox(width: 5),
-          Text(text, style: AppType.footnote.copyWith(fontWeight: FontWeight.w700, color: AppStatus.ink(color))),
+            DotLabel(text, dot: color, style: AppType.footnote.copyWith(fontWeight: FontWeight.w700, color: AppStatus.ink(color))) // (사용자 요청) 점 = 글자의 45% · 사이 = 40% · 점 가운데 = 글자 가운데 (앱 전체 규칙)
+          else ...[
+            if (icon != null) Icon(icon, size: 14, color: color),
+            const SizedBox(width: 5),
+            Text(text, style: AppType.footnote.copyWith(fontWeight: FontWeight.w700, color: AppStatus.ink(color))),
+          ],
         ]),
       );
 }
@@ -81,7 +83,7 @@ class SystemStatusCard extends StatelessWidget {
         height: 40,
         padding: const EdgeInsets.symmetric(horizontal: 8),
         decoration: BoxDecoration(
-          color: AppColors.card,
+          color: const Color(0xFFF6F7FA), // (사용자 요청) 흰색 → 아주 연한 회색 (운행 화면 상태 줄 느낌) · 테두리 · 초록 체크는 그대로
           borderRadius: BorderRadius.circular(10),
           border: Border.all(color: AppleGray.separator),
         ),
@@ -143,14 +145,11 @@ class DriveStatusStrip extends StatelessWidget {
   const DriveStatusStrip({super.key, this.online = true, this.stage = 0, this.reportedAt, this.faceLost});
 
 
-  Widget _value(String text, {Color? dot, Color? color}) => Row(mainAxisSize: MainAxisSize.min, children: [
-        if (dot != null) ...[
-          Container(width: 6, height: 6, decoration: BoxDecoration(color: dot, shape: BoxShape.circle)),
-          const SizedBox(width: 4),
-        ],
-        Text(text,
-            style: AppType.caption.copyWith(fontSize: 12.5, fontWeight: FontWeight.w600, color: color ?? AppColors.textPrimary, fontFeatures: AppStatus.figures)),
-      ]);
+  Widget _value(String text, {Color? dot, Color? color}) {
+    final style = AppType.caption.copyWith(fontSize: 12.5, fontWeight: FontWeight.w600, color: color ?? AppColors.textPrimary, fontFeatures: AppStatus.figures);
+    // (사용자 요청) 점 = 글자의 45% · 사이 = 40% · 점 가운데 = 글자 가운데 (앱 전체 규칙)
+    return dot != null ? DotLabel(text, dot: dot, style: style) : Text(text, style: style);
+  }
 
   @override
   Widget build(BuildContext context) {

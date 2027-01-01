@@ -39,6 +39,7 @@ import '../widgets/system_status.dart';
 import '../widgets/month_picker.dart';
 import 'privacy_screen.dart' show AppFooter;
 import '../widgets/dots_loader.dart';
+import '../widgets/dot_label.dart';
 
 // (사진 1장 테스트 · 개발용 숨김은 main_screen 의 ≡ 메뉴로 옮김 — SHOW_DEV_TOOLS, 11/11)
 
@@ -80,9 +81,9 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   DateTime? _homeDay; // (11/24) 기록 칸에서 고른 날 (null = 오늘)
   int _tab = 0; // 0 오늘 경고 · 1 이번 주 · 2 긴급
-  static const int _driveCount = 3; // (11/19) 처음에 보이는 운행 카드 수
+  static const int _driveCount = 3; // (11/19) 처음에 보이는 운행 카드 수 — 넘으면 카드 안에서 스크롤 (3개 반만 보임)
+  static const double _rowHeight = 84; // 운행 한 줄 높이 (64 + 위아래 10)
   bool _scrolled = false; // (11/19) 아래로 내렸는지 — 내렸을 때만 위쪽을 흐리게
-  bool _expanded = false; // (11/18 피드백) [n건 전체 보기] 를 누르면 그 자리에서 아래로 펼침 (운행 기록 탭으로 가지 않음)
 
   // (11/16 박은비) 홈의 '출발 준비 (카메라 · 음성 안내)' 줄은 뺐다 — 권한은 [운행 시작] 때 안내창 → 휴대폰 권한 창으로 받음
 
@@ -295,6 +296,11 @@ class _HomeScreenState extends State<HomeScreen> {
     if (mounted) _reload();
   }
 
+  static String _resumeNote(DriveState st) {
+    final t = DateTime.now().subtract(Duration(minutes: st.driveMin));
+    return '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}에 시작한 운행이 있어요';
+  }
+
   // ── 화면 (Figma 시안 '졸음운전 감지 앱2' 홈 — 디자인만 바꿈. 배너 · 단계 계산 · 최근 경고 불러오기는 위 함수 그대로) ──
   @override
   Widget build(BuildContext context) {
@@ -337,6 +343,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   stage: st?.stage ?? currentStage(snapshot.data),
                   onStart: _startDrive,
                   idle: !active, // 운행 전이면 '정상' · '안전 운전 중이에요' 없이
+                  // (사용자 요청) 이어서 할 운행이 있으면 0단계 작은 글 — 'HH:MM에 시작한 운행이 있어요'
+                  resumeNote: active ? _resumeNote(st!) : null,
 
                   // 진행 중인 운행이 있으면 운행 시간 · 오늘 졸음 · 휴식 숫자 (readdy 운행 요약)
                   stats: active ? _stats(st!, snapshot.data) : const [],
@@ -445,7 +453,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ];
                   weekN = totalMin; // 아래 칸 글에 씀
                   urgentN = rests.length;
-                  final visible = _expanded ? rows.length : rows.length.clamp(0, _driveCount);
+                  final visible = rows.length; // (사용자 요청) 전체 보기 대신 카드 안 목록만 따로 스크롤
                   // (11/23 사용자 요청) 안내는 카드 밖 아래 — 카드 안 글과 같은 시작선
                   return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                     _recordCard(context, rows, visible, shown, now, todayN, weekN, urgentN),
@@ -483,10 +491,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               showWheelPopup(context, initial: now, withDay: true, onChanged: (d) => setState(() => _homeDay = d));
                               return;
                             }
-                            setState(() {
-                              _tab = i;
-                              _expanded = false;
-                            });
+                            setState(() => _tab = i);
                           },
                           items: [
                             // (11/23 사용자 요청) 숫자 없이 제목만 · (11/24) ▾ = 날짜 고르기
@@ -508,24 +513,11 @@ class _HomeScreenState extends State<HomeScreen> {
                                   child: Center(
                                       child: Text(empties[_tab], style: const TextStyle(fontSize: 14, color: AppColors.textMuted))),
                                 ),
-                              for (var i = 0; i < visible; i++) rows[i], // (11/19) 줄 사이 선 없음
-                              // [n개 운행 전체 보기] ↔ [접기] — 그 자리에서 펼치고 접음
-                              if (_tab == 0 && rows.length > _driveCount) ...[
-                                const _CenterLine(),
-                                TextButton(
-                                  onPressed: () => setState(() => _expanded = !_expanded),
-                                  style: TextButton.styleFrom(
-                                    foregroundColor: AppColors.textPrimary, // (11/23) 검정(블랙 네이비) 글씨
-                                    minimumSize: const Size.fromHeight(44),
-                                  ),
-                                  child: Row(mainAxisSize: MainAxisSize.min, children: [
-                                    Text(_expanded ? '접기' : (_tab == 1 ? '${rows.length}일 전체 보기' : '운행 ${rows.length}번 전체 보기'),
-                                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                                    const SizedBox(width: 2),
-                                    Icon(_expanded ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded, size: 20),
-                                  ]),
-                                ),
-                              ],
+                              // (사용자 요청 · 애플식) 운행이 3개 반보다 많으면 카드 안 목록만 따로 스크롤 — 아래쪽은 흐리게 사라짐 · 오른쪽 얇은 막대(2)
+                              if (visible <= _driveCount)
+                                for (var i = 0; i < visible; i++) rows[i]
+                              else
+                                _ScrollList(maxHeight: _rowHeight * (_driveCount + 0.5), children: [for (var i = 0; i < visible; i++) rows[i]]),
                             ]),
                           ),
                         ),
@@ -624,12 +616,8 @@ class _StageCount extends StatelessWidget {
     return Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.center, children: [
       FittedBox(
         fit: BoxFit.scaleDown,
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Container(width: 7, height: 7, decoration: BoxDecoration(color: zero ? c.withValues(alpha: 0.4) : c, shape: BoxShape.circle)),
-          const SizedBox(width: 5),
-          Text(names[stage],
-              style: AppType.caption.copyWith(fontWeight: FontWeight.w600, color: zero ? AppleGray.tertiaryLabel : AppColors.textSecondary)), // (11/23 사용자 요청) 글자 색 뺌
-        ]),
+        child: DotLabel(names[stage], dot: zero ? c.withValues(alpha: 0.4) : c, // (사용자 요청) 점 = 글자의 45% · 사이 = 40% · 점 가운데 = 글자 가운데 (앱 전체 규칙)
+            style: AppType.caption.copyWith(fontWeight: FontWeight.w600, color: zero ? AppleGray.tertiaryLabel : AppColors.textSecondary)), // (11/23 사용자 요청) 글자 색 뺌
       ),
       const SizedBox(height: 6),
       Text.rich(
@@ -729,6 +717,7 @@ List<(String, String)> _stats(DriveState st, List<SleepEvent>? events) {
 
 /// [이어서 운행] (남색) + [새로운 운행 시작] (회색) — 상태 카드 맨 아래 (11/16 R안, 사용자 요청 3: 버튼 작게)
 /// 카드 폭의 88% 가운데 얇은 선 (좌우 6%씩 비움)
+// ignore: unused_element
 class _CenterLine extends StatelessWidget {
   const _CenterLine();
   @override
@@ -752,11 +741,17 @@ class _ResumeInCard extends StatelessWidget {
       children: [
         // (11/18 사용자 요청) 운행 전과 같은 자리 — 위 [운행 시작] · 아래 [이어서 운행]. 지금 할 일(이어서 운행)이 남색
         // (11/18 피드백) 순서 바꿈 — 지금 할 일 [이어서 운행] 이 위, [새로운 운행 시작] 이 맨 아래
+        // (사용자 요청 · 시니어 디자이너식) 지금 할 일 [이어서 운행] 남색 · 아래 [새로운 운행 시작] 흰색 테두리
+        //   두 버튼 모두 높이 · 둥글기 16 · 글자 19 · 아이콘 22 · 아이콘과 글자 사이 8 — 아이콘 시작선 · 글자 시작선을 위아래 같은 줄에 (contentWidth 같게)
         AuthButton(
           text: '이어서 운행',
           onPressed: onResume,
           height: AppSize.button,
-          contentWidth: 160,
+          radius: 12, // (사용자 요청) 홈 버튼 둥글기 12
+          fontSize: 19,
+          fontWeight: FontWeight.w700,
+          gap: 8,
+          contentWidth: 182,
           leading: const Icon(Icons.redo_rounded, size: 22, color: Colors.white),
         ),
         const SizedBox(height: 12),
@@ -765,7 +760,11 @@ class _ResumeInCard extends StatelessWidget {
           primary: false,
           onPressed: onNew,
           height: AppSize.button,
-          contentWidth: 160,
+          radius: 12, // (사용자 요청) 홈 버튼 둥글기 12
+          fontSize: 19,
+          fontWeight: FontWeight.w700,
+          gap: 8,
+          contentWidth: 182,
           leading: const Icon(Icons.play_arrow_rounded, size: 22, color: AppColors.textPrimary),
         ),
       ],
@@ -832,14 +831,14 @@ class _OldResumeInCard extends StatelessWidget {
             icon: const Icon(Icons.play_arrow_rounded),
             label: const Text(
               '이어서 운행',
-              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+              style: TextStyle(fontSize: 19, fontWeight: FontWeight.w600), // (1/2 정합성) 홈 [운행 시작] 버튼과 같은 글씨 (19 · 굵기 600)
             ),
             style: FilledButton.styleFrom(
               backgroundColor: AppColors.navy,
               foregroundColor: Colors.white,
-              minimumSize: const Size.fromHeight(52),
+              minimumSize: const Size.fromHeight(AppSize.button), // (1/2 정합성) 홈 [운행 시작] 과 같은 높이 56
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppRadius.card),
+                borderRadius: BorderRadius.circular(12), // (1/2 정합성) 버튼 둥글기 12 — 홈 다른 버튼과 같게
               ),
             ),
           ),
@@ -1059,6 +1058,57 @@ class _RestRow extends StatelessWidget {
           ]),
         ),
       ]),
+    );
+  }
+}
+
+
+/// (사용자 요청 · 애플식) 홈 운행 목록 — 카드 안에서만 위아래로 스크롤 · 아래쪽은 흐리게 · 오른쪽 아주 얇은 막대
+class _ScrollList extends StatefulWidget {
+  final double maxHeight;
+  final List<Widget> children;
+  const _ScrollList({required this.maxHeight, required this.children});
+  @override
+  State<_ScrollList> createState() => _ScrollListState();
+}
+
+class _ScrollListState extends State<_ScrollList> {
+  final _controller = ScrollController();
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: widget.maxHeight,
+      child: ShaderMask(
+        // 아래 28 만큼 부드럽게 사라짐 → '더 있다' 는 걸 알려 줌
+        shaderCallback: (r) => LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: const [Colors.black, Colors.black, Colors.transparent],
+          stops: [0, 1 - 28 / r.height, 1],
+        ).createShader(r),
+        blendMode: BlendMode.dstIn,
+        child: RawScrollbar(
+          controller: _controller,
+          thumbVisibility: true,
+          thickness: 2,
+          radius: const Radius.circular(1),
+          thumbColor: const Color(0x5E000000),
+          mainAxisMargin: 6,
+          crossAxisMargin: 2.5,
+          child: ListView(
+            controller: _controller,
+            padding: EdgeInsets.zero,
+            physics: const ClampingScrollPhysics(),
+            children: widget.children,
+          ),
+        ),
+      ),
     );
   }
 }

@@ -15,6 +15,7 @@ import 'owl_says.dart' show keepWords;
 
 import '../design_tokens.dart';
 import '../theme.dart';
+import 'dot_label.dart';
 
 /// 그림 자리 — 캐릭터 이미지 · 로고가 정해지면 이 자리에 넣는다 (사용자 규칙 11/17)
 class ImageSlot extends StatelessWidget {
@@ -72,14 +73,9 @@ class StageBadge extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: 10, vertical: vPad),
       decoration: BoxDecoration(color: AppColors.stageTint(s), borderRadius: BorderRadius.circular(4)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Container(width: 6, height: 6, decoration: BoxDecoration(color: AppColors.stage(s), shape: BoxShape.circle)),
-        const SizedBox(width: 6),
         // 자리가 좁으면 넘치지 않고 '…' 로 줄임 (긴 이유 이름 · 좁은 화면)
         Flexible(
-          child: Text(name, // (11/23 사용자 요청) 'n단계' 없이 점 + 이름
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              softWrap: false,
+          child: DotLabel(name, dot: AppColors.stage(s), // (사용자 요청) 점 = 글자의 45% · 사이 = 40% · 점 가운데 = 글자 가운데 (앱 전체 규칙)
               style: TextStyle(fontSize: fontSize, fontWeight: FontWeight.w600, color: AppColors.stageInk(s))),
         ),
       ]),
@@ -297,9 +293,7 @@ class WebHeader extends StatelessWidget {
       const Text('졸음가드', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
       if (live) ...[
         const SizedBox(width: 10),
-        Container(width: 6, height: 6, decoration: const BoxDecoration(color: AppColors.live, shape: BoxShape.circle)),
-        const SizedBox(width: 4),
-        const Text('LIVE', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.live)),
+        const DotLabel('LIVE', dot: AppColors.live, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.live)),
       ],
       const Spacer(),
       ?trailing,

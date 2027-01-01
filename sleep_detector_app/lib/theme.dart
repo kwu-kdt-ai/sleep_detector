@@ -130,7 +130,7 @@ ThemeData buildAppTheme() {
         animationDuration: AppMotion.normal, // (11/18) 버튼 색 · 모양이 바뀔 때 부드럽게
         backgroundColor: AppColors.navy,
         minimumSize: const Size.fromHeight(52),
-        shape: const StadiumBorder(), // 관리자 웹처럼 양 끝이 완전히 둥근 알약 버튼
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)), // (1/2 정합성) 알약 → 앱 전체 버튼 둥글기 12
         textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
       ),
     ),

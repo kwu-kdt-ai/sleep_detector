@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
+import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../main.dart' show SleepDetectorApp;
 import '../services/auth_service.dart';
@@ -15,6 +16,7 @@ import 'demo_shell.dart';
 void main() => http.runWithClient(() async {
       WidgetsFlutterBinding.ensureInitialized();
       installDemoDevice();
+      WakelockPlus.enable(); // (12/29 사용자 요청) 앱처럼 시연판도 켜져 있는 동안 화면이 꺼지지 않게
       await _reset();
       runApp(const _DemoApp());
     }, DemoServer.instance.client);

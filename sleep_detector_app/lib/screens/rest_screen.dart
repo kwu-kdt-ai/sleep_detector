@@ -51,6 +51,7 @@ import '../widgets/auth_ui.dart';
 import '../design_tokens.dart';
 import '../widgets/owl_says.dart' show balancedLines;
 import '../widgets/dots_loader.dart';
+import '../widgets/dot_label.dart';
 
 class RestScreen extends StatefulWidget {
   /// 휴식 시작 (POST /drive/rest). 서버 JSON 을 돌려준다.
@@ -240,7 +241,7 @@ class _RestScreenState extends State<RestScreen> {
         ]);
       case _Phase.startFailed:
         return _Centered(children: [
-          const Icon(Icons.error_outline, size: 40, color: AppColors.textMuted),
+          const Icon(Icons.error_outline, size: 48, color: AppColors.textMuted), // (1/2 정합성) 다른 안내 화면 그림과 같은 48
           const SizedBox(height: 12),
           Text(_error ?? '', textAlign: TextAlign.center, style: const TextStyle(fontSize: 15, color: AppColors.textSecondary)),
           const SizedBox(height: 20),
@@ -290,11 +291,7 @@ class _RestScreenState extends State<RestScreen> {
                   Container(
                     padding: const EdgeInsets.fromLTRB(9, 3, 11, 3),
                     decoration: BoxDecoration(color: accent.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(4)),
-                    child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      Container(width: 6, height: 6, decoration: BoxDecoration(color: accent, shape: BoxShape.circle)),
-                      const SizedBox(width: 5),
-                      Text(done ? '휴식 완료' : '휴식 중', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: accent)),
-                    ]),
+                    child: DotLabel(done ? '휴식 완료' : '휴식 중', dot: accent, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: accent)), // (사용자 요청) 점 = 글자의 45% · 사이 = 40% · 점 가운데 = 글자 가운데 (앱 전체 규칙)
                   ),
                   const Spacer(),
                   Buddy(stage: done ? 0 : 2, size: 40, breathe: false),

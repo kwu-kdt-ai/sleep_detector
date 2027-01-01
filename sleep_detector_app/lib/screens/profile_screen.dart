@@ -508,7 +508,7 @@ class _Message extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(text, textAlign: TextAlign.center, style: const TextStyle(fontSize: 15, color: AppColors.textSecondary)),
-            const SizedBox(height: 16),
+            const SizedBox(height: 20), // (1/2 정합성) 글 ↔ 버튼 사이 20 (다른 안내 화면과 같게)
             FilledButton(onPressed: onPressed, child: Text(buttonText)),
           ],
         ),

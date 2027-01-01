@@ -175,12 +175,64 @@ class _DemoLocation extends GeolocatorPlatform {
   Future<Position> getCurrentPosition({LocationSettings? locationSettings}) async => _here;
 }
 
-// ── 화면 꺼짐 방지 (브라우저가 거절하면 오류가 나므로 아무것도 하지 않음) ──
+// ── 화면 꺼짐 방지 ────────────────────────────────────────────
+// (12/29 사용자 요청) 앱처럼 시연판도 켜져 있는 동안 화면이 꺼지지 않게 — 브라우저의 Screen Wake Lock 사용
+//   · 지원 안 하는 브라우저 / 거절되면 조용히 넘어감 (오류 안 냄)
+//   · 다른 탭에 갔다 오면 브라우저가 풀어버리므로, 돌아왔을 때 · 화면을 눌렀을 때 다시 켬
+//   · (12/30) 저전력 모드용 무음 영상 보조는 뺌 — 아이폰에서 음성 · 퀴즈 흐름을 방해해서 2단계 → 3단계가 꼬임
+@JS('navigator.wakeLock')
+external _WakeLockApi? get _wakeLockApi;
+@JS('document.visibilityState')
+external String get _visibility;
+@JS('document.addEventListener')
+external void _docListen(String type, JSFunction fn);
+
+extension type _WakeLockApi(JSObject _) implements JSObject {
+  external JSPromise<_WakeSentinel> request(String type);
+}
+
+extension type _WakeSentinel(JSObject _) implements JSObject {
+  external JSPromise<JSAny?> release();
+  external bool get released;
+}
+
 class _DemoWakelock extends WakelockPlusPlatformInterface {
+  bool _want = false;
+  bool _hooked = false;
+  _WakeSentinel? _lock;
+
+  bool get _held => _lock != null && !_lock!.released;
+
+  Future<void> _acquire() async {
+    if (!_want || _held || _visibility != 'visible') return;
+    final api = _wakeLockApi;
+    if (api == null) return;
+    try {
+      _lock = await api.request('screen').toDart;
+    } catch (_) {}
+  }
+
   @override
-  Future<void> toggle({required bool enable}) async {}
+  Future<void> toggle({required bool enable}) async {
+    _want = enable;
+    if (!_hooked) {
+      _hooked = true;
+      _docListen('visibilitychange', ((JSAny? _) { _acquire(); }).toJS);
+      _docListen('pointerdown', ((JSAny? _) { _acquire(); }).toJS);
+    }
+    if (enable) {
+      await _acquire();
+    }
+    if (!enable && _held) {
+      try {
+        await _lock!.release().toDart;
+      } catch (_) {}
+      _lock = null;
+    }
+  }
+
   @override
-  Future<bool> get enabled async => false;
+  Future<bool> get enabled async => _held;
 }
 
 // ── 마이크 ─────────────────────────────────────────────────────

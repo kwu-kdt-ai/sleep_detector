@@ -9,11 +9,14 @@
 // ═══════════════════════════════════════════════════════════════
 import 'dart:math';
 
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 
 import '../design_tokens.dart';
+import '../stage_texts.dart';
 import '../theme.dart';
 import 'buddy.dart';
+import 'dot_label.dart';
 
 class StageLayout extends StatelessWidget {
   final Widget camera;
@@ -45,6 +48,7 @@ class StageLayout extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(builder: (context, box) {
+      // (12/29) 2단계 쉼터 줄을 큰 글 칸 안으로 옮겨 네 단계 카드 높이가 같아짐 → 카메라는 예전 크기 그대로
       final camH = (box.maxHeight * (camRatio ?? (header == null ? cameraRatio : 0.36))).clamp(180.0, 560.0);
       return Padding(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 0), // (11/24 사용자 요청) 상태 줄 더 위로 · 아래 버튼 조금 더 아래로 (모든 운행 화면 같은 자리) // (11/23 사용자 요청) 상태 줄은 위로 · 맨 아래 버튼은 조금 위로 (세 화면 같은 자리)
@@ -107,14 +111,7 @@ class DriveTopTitle extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(top: 6),
         child: Row(children: [
-          Container(
-            width: 8,
-            height: 8,
-            decoration: const BoxDecoration(color: AppColors.live, shape: BoxShape.circle),
-          ),
-          const SizedBox(width: 8),
-          Text(text,
-              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -0.4, color: AppleGray.label)),
+          DotLabel(text, dot: AppColors.live, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -0.4, color: AppleGray.label)),
         ]),
       );
 }
@@ -131,9 +128,7 @@ class StageHeader extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(children: [
-          Container(width: 10, height: 10, decoration: BoxDecoration(color: AppColors.stage(s), shape: BoxShape.circle)),
-          const SizedBox(width: 8),
-          Text(StageBadge.labels[s],
+          DotLabel(StageBadge.labels[s], dot: AppColors.stage(s), // (사용자 요청) 점 = 글자의 45% · 사이 = 40% · 점 가운데 = 글자 가운데 (앱 전체 규칙)
               style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
           const Spacer(),
           // 오른쪽 위 작은 알약 — '🕒 1시간 20분 운전 중' (반투명 흰 바탕이라 단계 색 바탕 위에서도 잘 보임)
@@ -170,6 +165,9 @@ class StageHeader extends StatelessWidget {
 /// (11/19 사용자 요청 · Headspace '오늘의 명상' 카드) 운행 · 경고 화면 카메라 아래 카드
 ///   왼쪽: 큰 글(두 줄까지) · '● 휴식 권고' · '🕒 1시간 20분 운전 중'  /  오른쪽 가장자리: 경고 표정 캐릭터가 걸쳐 나옴
 ///   info=false 면 큰 글만 (경고 화면은 위 머리줄에 단계가 이미 있음)
+/// 0 ~ 3단계 카드 큰 글의 모든 줄 — 글자 크기 · 캐릭터 자리를 정하는 기준
+final List<String> _allStageLines = [for (var s = 0; s <= 3; s++) ...StageTexts.headline(s).split('\n')];
+
 class StageMessage extends StatelessWidget {
   final String text;
   final int stage;
@@ -177,7 +175,14 @@ class StageMessage extends StatelessWidget {
   final String? sub; // (11/24 사용자 요청) 2단계 — 카드 안 아래 작은 한 줄 (가까운 졸음쉼터)
   final String? label; // 점 옆 이름 (없으면 단계 이름) — 눈 기준 측정 화면도 같은 카드
   final Color? titleColor; // 큰 글 색 (없으면 검정)
-  const StageMessage(this.text, {super.key, this.stage = 0, this.info = false, this.sub, this.label, this.titleColor});
+  final double labelSize; // (사용자 요청) 점 옆 이름 글자 크기 — 운행 · 퀴즈 20, 눈 기준 측정 17
+  // (12/29 사용자 요청) 눈 기준 측정: 캐릭터를 글 바로 옆에 · 크기는 큰 글 두 줄 높이에 맞춤
+  //   지금 보이는 글의 긴 줄 끝 + 16 에 캐릭터가 붙음 (홈 카드처럼 글과 한 덩어리)
+  final bool besideText;
+  final double buddySize; // (12/29 사용자 요청) 캐릭터 크기 — 운행 66, 눈 기준 측정은 홈과 같은 64
+  final ValueListenable<bool>? checking; // (11/12 팀장 UX · 12/29) 서버 확인 중이면 이름 자리에 '졸음 확인 중'
+  static final ValueNotifier<bool> _off = ValueNotifier<bool>(false);
+  const StageMessage(this.text, {super.key, this.stage = 0, this.info = false, this.sub, this.label, this.titleColor, this.labelSize = 20, this.checking, this.buddySize = 66, this.besideText = false});
 
   @override
   Widget build(BuildContext context) {
@@ -187,77 +192,89 @@ class StageMessage extends StatelessWidget {
     //   흰색 → 아주 연한 단계 색 · 얇은 테두리 / 왼쪽 위 상태 알약 · 큰 글 / 오른쪽 캐릭터
     final c = AppIllust.stageSolid[s]; // (11/23 사용자 요청) 0단계는 초록 (3단계 빨강처럼)
     const names = ['정상', '주의', '휴식 권고', '긴급'];
-    const title = TextStyle(fontSize: 24, height: 1.3, // (사용자 요청) 22 → 24 조금 크게
+    const title = TextStyle(fontSize: 26, height: 1.3, // (사용자 요청) 22 → 24 → 운행 중 읽기 쉽게 26
         fontWeight: FontWeight.w700, letterSpacing: -0.6, color: AppleGray.label);
+    // (사용자 요청) 카드 높이는 내용에 맞춤 (애플 알림처럼) — 위 · 아래 여백 16 은 네 단계 모두 같고, 두 줄 문장 · 쉼터 줄이 있으면 그만큼만 길어짐
+    //   위에서부터 '● 이름' → 8 → [큰 글 | 캐릭터] → (2단계만) 8 → 쉼터 줄
     return Container(
-      height: 132, // (11/23 사용자 요청) 0 · 1 · 2 · 3단계 카드 크기 모두 같게
-      padding: const EdgeInsets.fromLTRB(20, 14, 16, 14), // (11/24) 알약이 카드 맨 위에 붙게
+      padding: const EdgeInsets.fromLTRB(20, 16, 16, 16),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AppRadius.card),
         // (11/24) 흰 카드 · 테두리 없이 부드러운 그림자
         color: Colors.white,
         boxShadow: AppShadow.card,
       ),
-      // (11/25 사용자 요청) 캐릭터를 큰 글 두 줄 바로 옆에 — 캐릭터 세로 길이 = 두 줄 높이, 두 줄과 같은 가운데
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            // (사용자 요청) 알약 배경 없이 점 + 이름만 — 애플처럼 깔끔하게
-            // (사용자 요청) 알약 배경 없이 점 + 이름만 — 애플처럼 깔끔하게 (딱지로 바꿨다가 다시 이걸로)
-            Row(mainAxisSize: MainAxisSize.min, children: [
-              Container(width: 8, height: 8, decoration: BoxDecoration(color: c, shape: BoxShape.circle)),
-              const SizedBox(width: 6),
-              Text(label ?? names[s], // (사용자 요청) '2단계' 없이 점 + 이름 · (사용자 요청) 잘 보이게 13 → 15
-                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppleGray.secondaryLabel)),
+      child: LayoutBuilder(builder: (context, box) {
+        const size = 66.0; // (사용자 요청) 네 단계 모두 같은 캐릭터 크기
+        double widthOf(String t) => (TextPainter(text: TextSpan(text: t, style: title), textDirection: TextDirection.ltr, textScaler: MediaQuery.textScalerOf(context))..layout()).width;
+        // (사용자 요청) 캐릭터 가로 자리는 네 단계 모두 하나 — 가장 긴 줄 끝 + 12 보다 왼쪽으로는 안 감
+        final longest = _allStageLines.map(widthOf).reduce(max);
+        final twoLines = title.fontSize! * 1.3 * 2 + 4; // 큰 글 두 줄 높이
+        final bSize = !besideText ? buddySize : twoLines;
+        final ownLongest = !besideText ? 0.0 : lines.map(widthOf).reduce(max);
+        final left = !besideText
+            ? max(box.maxWidth * 2 / 3 - 33, longest + 12).clamp(0.0, box.maxWidth - 66)
+            : (ownLongest + 16).clamp(0.0, box.maxWidth - bSize);
+        // 좁은 폰이라 모자라면 네 단계가 같은 비율로 함께 줄어듦
+        final k = !besideText ? min(1.0, max(0.0, left - 12) / longest) : min(1.0, max(0.0, left - 16) / ownLongest);
+        final style = title.copyWith(fontSize: title.fontSize! * k, color: titleColor);
+        return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          // (사용자 요청) 알약 배경 없이 점 + 이름만 — 애플처럼 깔끔하게 · 퀴즈 화면 '● 듣는 중 · 결과' 와 같은 모양 · 크기 (점 9 · 글 20)
+          // (사용자 요청 · 앱 전체 규칙) 점 가운데 = 글자 가운데 (DotLabel)
+          // (사용자 요청) 눈 기준 측정은 이름만 조금 작게(17) — 줄 자리는 20 그대로 둬서 큰 글 · 캐릭터 자리는 운행 화면과 똑같이
+          // (12/29) 서버가 졸음인지 확인하는 1~2초 동안은 같은 자리 · 같은 크기 그대로 이름만 '● 졸음 확인 중' (점은 짙은 회색)
+          //   새 글자 · 알약을 따로 얹지 않아서 카드 모습이 그대로 (11/12 팀장 UX)
+          ValueListenableBuilder<bool>(
+            valueListenable: checking ?? _off,
+            builder: (_, on, _) => Stack(alignment: Alignment.centerLeft, children: [
+              const Opacity(opacity: 0, child: Text(' ', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600))),
+              DotLabel(on ? '졸음 확인 중' : (label ?? names[s]),
+                  dot: on ? const Color(0xFF3A3A3C) : c,
+                  style: TextStyle(fontSize: labelSize, fontWeight: FontWeight.w600, color: AppleGray.secondaryLabel)),
             ]),
-            Expanded(
-              // (사용자 요청) 큰 글 · 캐릭터를 카드 남은 칸의 가운데에 — 네 단계 모두 같은 규칙
-              child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                // (사용자 요청) 네 단계 모두 글 · 캐릭터 자리 똑같이 — 글 줄 칸 높이를 두 줄 높이(66)로 고정하고 글은 그 칸 가운데(캐릭터와 같은 가운데),
-                //   캐릭터는 글 끝 바로 옆(12) · 칸 가운데 · 크기 66 (두 줄 높이와 같게, 예전 61). 쉼터 한 줄이 있으면 칸 · 캐릭터 56
-                SizedBox(
-                  height: sub != null ? 56 : 66,
-                  // (사용자 요청) 캐릭터를 카드 가로 2/3 자리쯤에 — 네 단계 모두 같은 자리.
-                  //   단, 가장 긴 문장('지금 바로 정차하세요')과 겹치면 안 되니 그 끝 + 12 보다 왼쪽으로는 안 감
-                  child: LayoutBuilder(builder: (context, box) {
-                    final size = sub != null ? 56.0 : 66.0;
-                    final style = sub != null ? title.copyWith(fontSize: 20) : title;
-                    double widthOf(String t) => (TextPainter(text: TextSpan(text: t, style: style), textDirection: TextDirection.ltr, textScaler: MediaQuery.textScalerOf(context))..layout()).width;
-                    // (사용자 요청) 운행 · 경고 · 눈 기준 측정 모든 카드에서 캐릭터 자리 하나로 고정 — 기준은 가장 긴 문장 하나 (더 긴 글은 글자만 살짝 줄어듦)
-                    final longest = widthOf('지금 바로 정차하세요');
-                    final left = max(box.maxWidth * 2 / 3 - size / 2, longest + 12).clamp(0.0, box.maxWidth - size);
-                    return Stack(children: [
-                      Positioned(left: 0, top: 0, bottom: 0, width: (left - 12).clamp(0.0, box.maxWidth),
-                        child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [ // 한 줄(정상)은 두 줄 칸의 가운데 = 캐릭터 가운데
-                        for (final (i, line) in lines.indexed) ...[
-                          if (i > 0) const SizedBox(height: 4), // 줄 사이 한 칸
-                          FittedBox(
+          ),
+          const SizedBox(height: 8),
+          // 큰 글 | 캐릭터 — 캐릭터는 글 덩어리와 같은 세로 가운데, 가로 자리는 늘 같음 (66 칸의 가운데)
+          // (사용자 요청) 네 단계 모두 큰 글 · 캐릭터 칸 같은 높이 (두 줄 높이) — 한 줄 문장도 그 칸 가운데 · 캐릭터 자리 · 크기 똑같이. 2단계는 그 아래 쉼터 줄만큼 길어짐
+          ConstrainedBox(
+            constraints: BoxConstraints(minHeight: style.fontSize! * 1.3 * 2 + 4),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+            SizedBox(
+              width: left,
+              child: Padding(
+                padding: EdgeInsets.only(right: !besideText ? 12 : 16),
+                child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  for (final (i, line) in lines.indexed) ...[
+                    if (i > 0) const SizedBox(height: 4), // 줄 사이 한 칸
+                    FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(line, maxLines: 1, softWrap: false, style: style)),
+                  ],
+                  // (12/29 사용자 요청) 2단계 쉼터 줄은 큰 글 바로 아래 (작은 회색) — 큰 글 칸 안에 들어가서
+                  //   네 단계 카드 높이가 모두 같음 (예전엔 카드 아래에 한 줄이 더 붙어 2단계만 길어져 버튼에 가려졌음)
+                  if (sub != null) ...[
+                    const SizedBox(height: 6),
+                    AnimatedOpacity(
+                      opacity: sub!.isEmpty ? 0 : 1, // 쉼터 줄이 아직 안 왔으면 자리만 잡고 안 보이게
+                      duration: const Duration(milliseconds: 200),
+                      child: Row(children: [
+                        const Icon(Icons.location_on_rounded, size: 16, color: AppColors.navy),
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: FittedBox(
                             fit: BoxFit.scaleDown,
                             alignment: Alignment.centerLeft,
-                            child: Text(line, maxLines: 1, softWrap: false, style: sub != null ? title.copyWith(fontSize: 20, color: titleColor) : title.copyWith(color: titleColor)), // 쉼터 한 줄이 있으면 20
+                            child: Text(sub!.isEmpty ? ' ' : sub!, maxLines: 1, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
                           ),
-                        ],
-                      ])),
-                      // 두 줄 높이 = 24 × 1.3 × 2 + 줄 사이 4 ≈ 66
-                      Positioned(left: left, top: 0, bottom: 0, child: Center(child: Buddy(stage: s, size: size, breathe: s > 0, alert: true))),
-                    ]);
-                  }),
-                ),
-                if (sub != null) ...[
-                  const SizedBox(height: 4),
-                  Row(children: [
-                    const Icon(Icons.location_on_rounded, size: 16, color: AppColors.navy),
-                    const SizedBox(width: 4),
-                    Expanded(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: Text(sub!, maxLines: 1, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
-                      ),
+                        ),
+                      ]),
                     ),
-                  ]),
-                ],
-              ]),
+                  ],
+                ]),
+              ),
             ),
-          ]),
+            SizedBox(width: !besideText ? 66 : bSize, child: Center(child: Buddy(stage: s, size: bSize, breathe: s > 0, alert: true))),
+          ])),
+        ]);
+      }),
     );
   }
 }
@@ -279,7 +296,7 @@ ButtonStyle stageButton(String kind, {double height = AppSize.button}) => Filled
       elevation: 0,
       side: kind == 'navy' ? null : const BorderSide(color: AppleGray.separator), // (v2) 흰 버튼은 얇은 테두리
       // (사용자 요청) 카카오 T 픽커처럼 알약 대신 모서리만 살짝 둥근 네모 버튼 (덜 장난감 같게)
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)), // (1/2 정합성) 버튼 둥글기 앱 전체 12 (홈 · 길찾기와 같게)
       textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700), // (11/23) AuthButton 과 같은 글자
     );
 
@@ -305,9 +322,7 @@ class StageBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(width: 10, height: 10, decoration: BoxDecoration(color: c, shape: BoxShape.circle)),
-          const SizedBox(width: 6),
-          Text(labels[s],
+          DotLabel(labels[s], dot: c, // (사용자 요청) 점 = 글자의 45% · 사이 = 40% · 점 가운데 = 글자 가운데 (앱 전체 규칙)
               style: TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.w800,

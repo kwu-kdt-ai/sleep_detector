@@ -28,6 +28,7 @@ import '../widgets/buddy.dart';
 import '../widgets/month_picker.dart';
 import 'privacy_screen.dart' show AppFooter;
 import '../widgets/dots_loader.dart';
+import '../widgets/dot_label.dart';
 
 class HistoryScreen extends StatefulWidget {
   /// 경고 목록을 가져오는 함수. 비워 두면 기본(_defaultLoad). null 을 돌려주면 '아직 서버와 연결되지 않음'.
@@ -466,45 +467,74 @@ class _FilterBar extends StatelessWidget {
     required this.onSelected,
   });
 
-  // (11/19 Headspace) 둥근 알약 4개 — 고른 것은 남색 바탕 · 흰 글자, 나머지는 흰 바탕 (부드럽게 바뀜)
+  // (11/19 Headspace) 둥근 알약 4개 — 고른 것은 남색 바탕 · 흰 글자, 나머지는 흰 바탕
+  // (12/30 사용자 요청 · 애플식) 모양은 그대로, 다른 알약을 누르면 남색 알약이 그 자리로 부드럽게 미끄러져 감
+  //   아래층: 흰 알약 4개 · 가운데층: 움직이는 남색 알약 1개 · 위층: 글자 (색이 함께 바뀜)
   @override
   Widget build(BuildContext context) {
     final labels = ['전체', for (final s in stages) const ['정상', '주의', '휴식 권고', '긴급'][s]]; // (11/23) 단계 이름
     final index = selected == null ? 0 : stages.indexOf(selected!) + 1;
-    return Row(children: [
-      for (var i = 0; i < labels.length; i++) ...[
-        if (i > 0) const SizedBox(width: 8),
-        Expanded(
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: () => onSelected(i == 0 ? null : stages[i - 1]),
-            child: AnimatedContainer(
-              duration: AppMotion.normal,
-              curve: AppMotion.curve,
-              height: 32, // (11/23 사용자 요청) 작게
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: i == index ? AppColors.navy : AppColors.card,
-                borderRadius: BorderRadius.circular(999),
-                boxShadow: i == index ? AppShadow.button : AppShadow.card, // (사용자 요청) 고른 것만 납작 그림자 — 다시 살림
+    const gap = 8.0;
+    const h = 32.0; // (11/23 사용자 요청) 작게
+    const move = Duration(milliseconds: 220); // (12/30 사용자 요청) 졸음쉼터 [거리순 | 시간순] 과 똑같은 움직임 — 같은 시간 · 같은 곡선
+    const curve = AppMotion.curve;
+    return SizedBox(
+      height: h,
+      child: LayoutBuilder(builder: (context, c) {
+        final w = (c.maxWidth - gap * (labels.length - 1)) / labels.length;
+        return Stack(children: [
+          // 흰 알약 4개
+          Row(children: [
+            for (var i = 0; i < labels.length; i++) ...[
+              if (i > 0) const SizedBox(width: gap),
+              Container(
+                width: w,
+                height: h,
+                decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(999), boxShadow: AppShadow.card),
               ),
-              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                if (i > 0) ...[
-                  // (11/23 사용자 요청) 틀 없는 색 점
-                  Container(width: 7, height: 7, decoration: BoxDecoration(color: AppColors.stage(stages[i - 1]), shape: BoxShape.circle)),
-                  const SizedBox(width: 6),
-                ],
-                Text(labels[i],
-                    style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: i == index ? Colors.white : AppColors.textSecondary)),
-              ]),
+            ],
+          ]),
+          // 움직이는 남색 알약
+          AnimatedPositioned(
+            duration: move,
+            curve: curve,
+            left: (w + gap) * index,
+            top: 0,
+            width: w,
+            height: h,
+            child: Container(
+              decoration: BoxDecoration(color: AppColors.navy, borderRadius: BorderRadius.circular(999), boxShadow: AppShadow.button), // (사용자 요청) 고른 것만 납작 그림자
             ),
           ),
-        ),
-      ],
-    ]);
+          // 글자 — 누르는 칸
+          Row(children: [
+            for (var i = 0; i < labels.length; i++) ...[
+              if (i > 0) const SizedBox(width: gap),
+              SizedBox(
+                width: w,
+                height: h,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => onSelected(i == 0 ? null : stages[i - 1]),
+                  child: Center(
+                    child: AnimatedDefaultTextStyle(
+                      duration: move,
+                      curve: curve,
+                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: i == index ? Colors.white : AppColors.textSecondary),
+                      child: Builder(builder: (context) {
+                        final st = DefaultTextStyle.of(context).style;
+                        // (11/23 사용자 요청) 틀 없는 색 점 // (사용자 요청) 점 = 글자의 45% · 사이 = 40% · 점 가운데 = 글자 가운데 (앱 전체 규칙)
+                        return i > 0 ? DotLabel(labels[i], dot: AppColors.stage(stages[i - 1]), style: st) : Text(labels[i], style: st);
+                      }),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ]),
+        ]);
+      }),
+    );
   }
 }
 
@@ -956,7 +986,7 @@ class _HsHero extends StatelessWidget {
         ),
         if (d != null) ...[
           const SizedBox(height: 8),
-          Text(d == 0 ? '지난달과 같아요' : '지난달보다 ${d.abs()}건 ${d < 0 ? '줄었어요' : '늘었어요'}.',
+          Text(d == 0 ? '지난달과 같아요' : '지난달보다 ${d.abs()}건 ${d < 0 ? '줄었어요' : '늘었어요'}' /* (팀 규칙) 화면 글자 마침표 없음 */,
               style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xCC1C2033))),
         ],
       ]),
@@ -991,14 +1021,10 @@ class _StageBar extends StatelessWidget {
                 const SizedBox(height: 10),
                 Column(crossAxisAlignment: CrossAxisAlignment.center, children: [
                     Row(mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
-                      // (11/23 사용자 요청) 틀 없는 색 점
-                      Container(width: 8, height: 8, decoration: BoxDecoration(color: AppColors.stage(s), shape: BoxShape.circle)),
-                      const SizedBox(width: 5),
+                      // (11/23 사용자 요청) 틀 없는 색 점 // (사용자 요청) 점 = 글자의 45% · 사이 = 40% · 점 가운데 = 글자 가운데 (앱 전체 규칙)
                       Flexible(
-                        child: Text(stageShortName(s),
-                            maxLines: 1,
-                            overflow: TextOverflow.fade,
-                            softWrap: false,
+                        child: DotLabel(stageShortName(s),
+                            dot: AppColors.stage(s),
                             style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
                       ),
                     ]),
@@ -1090,12 +1116,10 @@ class _MonthDonut extends StatelessWidget {
               Expanded(
                 child: Column(children: [
                   Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                    Container(width: 8, height: 8, decoration: BoxDecoration(color: AppColors.stage(s), shape: BoxShape.circle)),
-                    const SizedBox(width: 5),
-                    Text('$s단계 ${stageShortName(s)}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+                    Flexible(
+                      child: DotLabel('$s단계 ${stageShortName(s)}', dot: AppColors.stage(s), // (사용자 요청) 점 = 글자의 45% · 사이 = 40% · 점 가운데 = 글자 가운데 (앱 전체 규칙)
+                          style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+                    ),
                   ]),
                   const SizedBox(height: 6),
                   Row(

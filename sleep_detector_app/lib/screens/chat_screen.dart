@@ -32,7 +32,6 @@ import '../services/auth_service.dart';
 import '../design_tokens.dart';
 import '../theme.dart';
 import '../widgets/press.dart';
-import '../widgets/owl_says.dart' show keepWords;
 import '../widgets/buddy.dart';
 import 'guide_screen.dart';
 
@@ -171,7 +170,7 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   // ── 화면 (11/16 Figma 시안 '졸음운전 감지 앱5' 규정 도우미 — 디자인만. 서버 호출 · 대화 흐름은 위 그대로) ──
-  static const Color _bg = Color(0xFFF9F5F1); // (11/24 사용자 요청) 규정 도우미는 처음 크림색으로 되돌림
+  static const Color _bg = Color(0xFFF2F2F2); // (12/29 사용자 요청) 크림 → 오호라 포폴과 같은 연한 회색
 
   @override
   Widget build(BuildContext context) {
@@ -181,6 +180,10 @@ class _ChatScreenState extends State<ChatScreen> {
       resizeToAvoidBottomInset: true, // 키보드가 올라올 때 화면을 밀어 올린다
       body: Column(
         children: [
+          // (12/29 사용자 요청 · 애플식 첫 화면) 아직 아무것도 안 물어봤으면 캐릭터 · 인사를 빈 공간 가운데에 — 질문하면 보통 채팅으로
+          if (_messages.length <= 1 && !_isSending)
+            Expanded(child: _emptyHello())
+          else
           Expanded(
             child: ListView(
               controller: _scrollController,
@@ -201,6 +204,18 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
+  // 첫 화면 가운데 인사 — 캐릭터 64 · 인사 20 굵게 · 한 줄 설명 15 회색 (가운데보다 살짝 위가 눈에 편함)
+  Widget _emptyHello() => const Align(
+        alignment: Alignment(0, -0.12),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Buddy(stage: 0, size: 64),
+          SizedBox(height: 16),
+          Text('안녕하세요, 규정 도우미예요', style: TextStyle(fontSize: 20, height: 1.3, fontWeight: FontWeight.w700, letterSpacing: -0.3, color: AppColors.textPrimary)),
+          SizedBox(height: 8),
+          Text('궁금한 규정을 편하게 물어보세요', style: TextStyle(fontSize: 15, height: 1.4, color: AppColors.textSecondary)),
+        ]),
+      );
+
   Widget _avatar() => const Buddy(stage: 0, size: 40, breathe: false); // (11/19) 작은 캐릭터 얼굴
 
   // 첫 인사 — (11/18 사용자 요청) 큰 굵은 제목 + 벽돌 같은 2×2 카드 대신, 보통 채팅앱처럼
@@ -216,13 +231,12 @@ class _ChatScreenState extends State<ChatScreen> {
           child: Container(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
             decoration: _botBox,
-            child: Text.rich(
-              TextSpan(children: [
-                TextSpan(text: '안녕하세요, 규정 도우미예요\n', style: TextStyle(fontWeight: FontWeight.w600)),
-                TextSpan(text: keepWords('운전 시간과 휴식 규정을 쉬운 말로 알려 드릴게요')),
-              ]),
-              style: TextStyle(fontSize: 15, height: 1.5, color: AppColors.textPrimary),
-            ),
+            // (12/29 사용자 요청 · 애플식) 제목 한 줄 + 본문 두 줄 — 뜻 덩어리에서 줄을 나눔 ('알려 / 드릴게요' 처럼 어색하게 안 끊기게)
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: const [
+              Text('안녕하세요, 규정 도우미예요', style: TextStyle(fontSize: 15, height: 1.5, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+              SizedBox(height: 2),
+              Text('궁금한 규정을 편하게 물어보세요', style: TextStyle(fontSize: 15, height: 1.5, color: AppColors.textSecondary)),
+            ]),
           ),
         ),
       ],
@@ -250,7 +264,7 @@ class _ChatScreenState extends State<ChatScreen> {
           onTap: onTap ?? () => _send(q),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
-            child: Text(q, style: AppType.footnote.copyWith(fontWeight: FontWeight.w500, color: AppColors.textPrimary)),
+            child: Text(q, style: AppType.footnote.copyWith(fontWeight: FontWeight.w600, color: AppColors.textPrimary)), // (12/29) 인사 제목과 같은 색 · 굵기
           ),
         ),
       ));
@@ -307,10 +321,10 @@ class _ChatScreenState extends State<ChatScreen> {
             decoration: const BoxDecoration(
               color: AppColors.navy,
               borderRadius: BorderRadius.only(
-                topLeft: Radius.circular(22),
+                topLeft: Radius.circular(20), // (1/2 정합성) 봇 말풍선과 같은 20
                 topRight: Radius.circular(6),
-                bottomLeft: Radius.circular(22),
-                bottomRight: Radius.circular(22),
+                bottomLeft: Radius.circular(20),
+                bottomRight: Radius.circular(20),
               ),
             ),
             child: Text(m.text, style: const TextStyle(fontSize: 15, height: 1.45, color: Colors.white)),

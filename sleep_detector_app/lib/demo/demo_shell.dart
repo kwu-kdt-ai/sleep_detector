@@ -74,14 +74,14 @@ class _Panel extends StatelessWidget {
 
   /// 지금 할 일 (제목 · 설명)
   static (String, String) _guide(DemoDriver d) {
-    if (d.quizSentence != null) return ('퀴즈에 답해 보세요', '두 번 답하지 않으면 3단계로 올라가요.');
-    if (d.stage == 3) return ('관리자 확인을 기다려요', '관리자가 조치완료를 누르면 경고가 풀려요.');
-    if (!d.cameraOn) return ('자유롭게 둘러보세요', '실제 휴대폰처럼 화면을 눌러 볼 수 있어요.');
-    if (d.eyesClosed || d.headDown) return ('졸고 있어요', d.stage == 0 ? '2~3초 뒤 앱이 알아차려요.' : '경고 직후에는 알아차리는 데 10초쯤 걸려요.');
+    if (d.quizSentence != null) return ('퀴즈에 답해 보세요', '두 번 답하지 않으면 3단계로 올라가요');
+    if (d.stage == 3) return ('관리자 확인을 기다려요', '관리자가 조치완료를 누르면 경고가 풀려요');
+    if (!d.cameraOn) return ('자유롭게 둘러보세요', '실제 휴대폰처럼 화면을 눌러 볼 수 있어요');
+    if (d.eyesClosed || d.headDown) return ('졸고 있어요', d.stage == 0 ? '2~3초 뒤 앱이 알아차려요' : '경고 직후에는 알아차리는 데 10초쯤 걸려요');
     return switch (d.stage) {
-      0 => ('졸음을 흉내 내 보세요', '10분 안에 반복하면 단계가 올라가요.'),
-      1 => ('한 번 더 졸면 2단계예요', '음성 퀴즈가 시작돼요.'),
-      _ => ('또 졸면 3단계예요', '쉬려면 앱에서 [정차했어요]를 누르세요. 휴식 15분은 10초로 줄였어요.'),
+      0 => ('졸음을 흉내 내 보세요', '10분 안에 반복하면 단계가 올라가요'),
+      1 => ('한 번 더 졸면 2단계예요', '음성 퀴즈가 시작돼요'),
+      _ => ('또 졸면 3단계예요', '쉬려면 앱에서 [정차했어요]를 누르세요 · 휴식 15분은 10초로 줄였어요'),
     };
   }
 
@@ -124,7 +124,7 @@ class _Panel extends StatelessWidget {
                   height: 44,
                   child: Row(children: [
                     if (!d.cameraOn && d.stage == 0)
-                      const Text('졸음 경고를 보려면 [운행 시작]을 눌러 보세요.', style: TextStyle(fontSize: 14, color: AppColors.textSecondary)),
+                      const Text('졸음 경고를 보려면 [운행 시작]을 눌러 보세요', style: TextStyle(fontSize: 14, color: AppColors.textSecondary)),
                     for (final (i, a) in actions.take(2).indexed)
                       Expanded(child: Padding(padding: const EdgeInsets.only(right: 8), child: _Action(a.$1, a.$2, main: i == 0))),
                   ]),

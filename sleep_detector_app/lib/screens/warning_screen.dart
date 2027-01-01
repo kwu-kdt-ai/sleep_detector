@@ -161,7 +161,6 @@ class FollowFacePreview extends StatelessWidget {
 
   const FollowFacePreview({super.key, required this.controller, this.face});
 
-  static const Rect _center = Rect.fromLTRB(0.25, 0.3, 0.75, 0.7); // 얼굴을 찾기 전 기본 위치
   static const double _faceFill = 0.5; // 얼굴 높이가 칸 높이의 이 비율이 되게 (주변을 넉넉히 보여 얼굴이 덜 잘리게)
   static const double _maxZoom = 2.2; // 너무 커져 흐려지지 않게
 
@@ -175,20 +174,24 @@ class FollowFacePreview extends StatelessWidget {
         return ValueListenableBuilder<Rect?>(
           valueListenable: face ?? _noFace,
           builder: (_, target, child) => TweenAnimationBuilder<Rect?>(
-            tween: RectTween(end: target ?? _center),
+            // (사용자 요청) 운행을 시작하자마자 화면이 아래로 미끄러져 보이던 것 — 얼굴을 처음 찾을 때는 미끄러지지 않고
+            //   바로 그 자리로 (키가 바뀌면 새로 시작해서 움직임 없음). 그다음부터 얼굴이 움직일 때만 부드럽게 따라감
+            key: ValueKey(target == null),
+            tween: RectTween(end: target),
             duration: const Duration(milliseconds: 400), // 흔들리지 않게 부드럽게
             curve: Curves.easeOut,
             child: child,
-            builder: (_, r, child) {
-              final f = r ?? _center;
-              final scale = (bh * _faceFill / (max(f.height, 0.01) * ph)).clamp(minScale, minScale * _maxZoom);
+            builder: (_, f, child) {
+              // 얼굴을 찾기 전에는 확대 없이 카메라 그대로 가운데 (눈 기준 측정 화면과 같은 모습)
+              final scale = f == null ? minScale : (bh * _faceFill / (max(f.height, 0.01) * ph)).clamp(minScale, minScale * _maxZoom);
+              final cx = f?.center.dx ?? 0.5, cy = f?.center.dy ?? 0.5;
               final sw = pw * scale, sh = ph * scale;
               return ClipRect(
                 child: Stack(
                   children: [
                     Positioned(
-                      left: (bw / 2 - f.center.dx * sw).clamp(bw - sw, 0.0),
-                      top: (bh / 2 - f.center.dy * sh).clamp(bh - sh, 0.0),
+                      left: (bw / 2 - cx * sw).clamp(bw - sw, 0.0),
+                      top: (bh / 2 - cy * sh).clamp(bh - sh, 0.0),
                       width: sw,
                       height: sh,
                       child: child!,
@@ -302,7 +305,7 @@ class CameraBanner extends StatelessWidget {
   }
 }
 
-/// 남색 띠 "졸음인지 확인하고 있어요…" — 졸음 의심을 서버에 보내고 답을 기다리는 동안 (운행 · 경고 화면 같이, 11/12 팀장 UX)
+/// 알약 "졸음인지 확인하고 있어요" — 졸음 의심을 서버에 보내고 답을 기다리는 동안 (운행 · 경고 화면 같이, 11/12 팀장 UX)
 ///   서버가 4 ~ 6초 걸리는 동안 화면에 아무 변화가 없어 "안 되나?" 싶던 것을 보여 준다
 class CheckingBanner extends StatelessWidget {
   final ValueListenable<bool> checking;
@@ -311,27 +314,8 @@ class CheckingBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<bool>(
-      valueListenable: checking,
-      builder: (_, on, _) => !on
-          ? const SizedBox.shrink()
-          : Container(
-              margin: const EdgeInsets.only(top: 6),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              decoration: BoxDecoration(color: AppColors.navy, borderRadius: BorderRadius.circular(AppRadius.card)),
-              child: const Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 3, color: Colors.white)),
-                  SizedBox(width: 12),
-                  Flexible(
-                    child: Text('졸음인지 확인하고 있어요…',
-                        style: TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w800)),
-                  ),
-                ],
-              ),
-            ),
-    );
+    // (12/29 사용자 요청) 카메라 위 안내는 안 띄움 — 아래 카드 이름 자리에 '● 졸음 확인 중' (StageMessage.checking)
+    return const SizedBox.shrink();
   }
 }
 
@@ -778,7 +762,7 @@ class _WarningScreenState extends State<WarningScreen> {
             child: StageLayout(
               // (사용자 요청) 위 제목('쉬어 가세요')은 빼고 작은 '● 운행 중' 만 — 단계 · 운전 시간은 아래 카드에
               camRatio: 0.57, // (사용자 요청) 카메라 더 크게 · 모든 운행 · 경고 화면 같은 크기 · // (사용자 요청) 카메라 크기는 운행 0단계와 무조건 같게
-              actionsHeight: _stage >= 3 ? 100 : 76, // 2단계 버튼은 나란히 한 줄 — 한 화면에 다 들어가게
+              actionsHeight: _stage >= 3 && !_wakePressed ? 96 + Theme.of(context).visualDensity.baseSizeAdjustment.dy : 76, // (사용자 요청) 버튼 칸은 2단계와 같게 — 3단계 [깨어 있어요] 만 크게 (칸 = 버튼 높이, 위 카드가 잘리지 않게)
               header: DriveStatusStrip(stage: _stage, reportedAt: _stage >= 3 ? _openedAt : null, faceLost: widget.faceLost), // 관리자에게 알린 시각
               headerInset: 0,
               gap: 32, // (사용자 요청) 카드도 조금 아래로 (28 → 32) · // (사용자 요청) 카드 조금 더 아래로 · 모든 단계 같은 자리
@@ -791,7 +775,7 @@ class _WarningScreenState extends State<WarningScreen> {
               camera: _topVisual(bg, fg),
               // 글은 부엉이 말풍선 하나만 — 요약 · 음성 보고 글 · '지켜보고 있어요' 는 뺌 (음성으로 들려줌)
               message: [
-                StageMessage(_headline, stage: _stage, sub: _stage == 2 ? _shortRest(_restLine) : null), // 쉼터는 카드 안 한 줄
+                StageMessage(_headline, stage: _stage, sub: _stage == 2 ? (_shortRest(_restLine) ?? '') : null), // 쉼터는 카드 안 한 줄
                 // 2단계: 가까운 쉼터 한 줄 (음성으로 자동으로 읽지 않는 대신)
                 if (stageChanged && _restMessage.isNotEmpty) ...[
                   const SizedBox(height: 8),
@@ -806,8 +790,9 @@ class _WarningScreenState extends State<WarningScreen> {
                 // 3단계: 아주 큰 [깨어 있어요] + 남은 시간
                 // (사용자 요청) 누르기 전 = 아주 큰 [깨어 있어요] 하나 / 누른 뒤 = 2단계처럼 [쉼터 안내 | 정차했어요] 나란히
                 if (_stage >= 3 && driving && !_wakePressed) ...[
-                  SizedBox(
-                    height: 94, // 위 카드와 겹치지 않게 살짝 낮춤
+                  // (사용자 요청) 위 카드와 숨 쉴 틈 — 다른 단계 버튼보다 8 아래로
+                  Transform.translate(offset: const Offset(0, 8), child: SizedBox(
+                    height: 96 + Theme.of(context).visualDensity.baseSizeAdjustment.dy, // (사용자 요청) 운전 중에 바로 누르는 버튼 — 다른 단계와 다르게 대놓고 크게 (96) · 위 카드와는 16 이상 띄움
                     child: ElevatedButton(
                       // (사용자 요청) 누른 뒤에는 초록 [정차했어요] 로 바뀜 → '정차하셨나요?' 확인 → 휴식 화면
                       // (사용자 요청) 누른 뒤에는 [가까운 쉼터 안내] 로 바뀜
@@ -819,31 +804,32 @@ class _WarningScreenState extends State<WarningScreen> {
                         disabledBackgroundColor: const Color(0xFF7A4A24),
                         disabledForegroundColor: Colors.white,
                         elevation: 0,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.card)),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)), // (1/2 정합성 12) (사용자 요청) 다른 단계 버튼과 같은 둥글기 10
                       ),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(_wakePressed ? '쉼터 안내' : '깨어 있어요',
-                              style: const TextStyle(fontSize: 32, height: 1.15, fontWeight: FontWeight.w900)),
+                              style: const TextStyle(fontSize: 34, height: 1.1, fontWeight: FontWeight.w800, letterSpacing: -0.5)), // (사용자 요청) 운전 중에 한눈에 — 크고 굵게 34
                           if (_wakePressed) ...[
-                            const SizedBox(height: 4),
-                            const Text('확인했어요 · 가까운 졸음쉼터를 알려 드려요', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                            const SizedBox(height: 2),
+                            const Text('확인했어요 · 가까운 졸음쉼터를 알려 드려요', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
                           ],
                           if (!_wakePressed) ...[
-                            const SizedBox(height: 4),
+                            const SizedBox(height: 6),
+                            // (사용자 요청) 위계는 크기로만 (큰 글 32 · 안내 18) — 안내도 흰색 그대로라 잘 보이게
                             FittedBox(
                               fit: BoxFit.scaleDown,
                               child: Text(
                                   _wakeTimedOut ? '관리자가 곧 연락드려요 · 깨어 있으면 눌러 주세요' : '$_wakeLeft초 안에 눌러 주세요',
                                   maxLines: 1,
-                                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Colors.white)), // (사용자 요청) 잘 보이게 — 흰색 그대로 · 18 · 굵게
                             ),
                           ],
                         ],
                       ),
                     ),
-                  ),
+                  )),
                 ],
                 if (_stage >= 3 && driving && _wakePressed)
                   Row(children: [
@@ -905,6 +891,8 @@ class _WarningScreenState extends State<WarningScreen> {
 /// (11/24) 카드 안 쉼터 한 줄 — '가까운 ○○ 졸음쉼터, ○○방향, 약 ○킬로미터' → '○○ 졸음쉼터 · ○○방향 · 약 ○km'
 String? _shortRest(String? line) {
   if (line == null || line.isEmpty) return null;
-  return line.replaceFirst('가까운 ', '').replaceAll(', ', ' · ').replaceAll('킬로미터', 'km').replaceAll('.', '');
+  final s = line.replaceFirst('가까운 ', '').replaceAll(', ', ' · ').replaceAll('킬로미터', 'km').replaceAll('.', '');
+  // (12/29 사용자 요청) 카드 큰 글 바로 아래 한 줄에 들어가게 짧게 — '구리방향' 같은 방향 · '약' 은 뺌 (자세한 건 [쉼터 안내] · 음성)
+  return s.split(' · ').where((p) => !p.trim().endsWith('방향')).map((p) => p.trim().replaceFirst(RegExp(r'^약 '), '')).join(' · ');
 }
 String? shortRestLine(String? line) => _shortRest(line);
