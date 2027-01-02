@@ -63,7 +63,7 @@ CHROMA_DIR = BASE_DIR / "chroma_db"
 COLLECTION = "sleep_regulations"
 EMBED_BATCH = 90       # 색인 만들 때 한 번에 임베딩할 문단 수 (무료 한도 분당 100 아래)
 EMBED_WAIT_SEC = 61
-CHUNKER_VERSION = "v5"  # 자르는 규칙을 바꾸면 올린다 → 색인 다시 만들기 (v4: 벌칙 · 처벌 조문 topic "penalty", v5: 범칙금 · 과태료 별표도 "penalty" · 별표 제목)
+CHUNKER_VERSION = "v6"  # 자르는 규칙을 바꾸면 올린다 → 색인 다시 만들기 (v4: 벌칙 · 처벌 조문 topic "penalty", v5: 범칙금 · 과태료 별표도 "penalty" · 별표 제목, v6: 별표 비고를 각 줄에)
 
 CORE_QUERY = "졸음운전 휴게시간 휴식 규정"
 
@@ -123,12 +123,22 @@ def _read_docs():
     return docs
 
 
+def _annex_note(d):
+    """별표의 '비고' 문단 (차량 종류 뜻풀이). 표의 한 줄만 근거로 오면 '승합자동차등' 에 4톤 초과 화물차가 든다는 걸 AI 가 모름
+    → 비고를 각 줄 뒤에 붙이고 비고 문단은 따로 자르지 않음"""
+    if not ANNEX.match(d["article"].lstrip("[")):
+        return ""
+    return next((p.strip() for p in d["paras"] if p.startswith("비고")), "")
+
+
 def _chunk(docs):
-    """호 단위(목 · 세목은 앞의 호에 붙임), 연혁 · 메모 제외, '다음 각 호' 머리는 parent 로 보관."""
+    """호 단위(목 · 세목은 앞의 호에 붙임), 연혁 · 메모 제외, '다음 각 호' 머리는 parent 로 보관. 별표는 비고를 각 줄에 붙임."""
     out = []
     for d in docs:
-        mine, parent = [], ""
+        mine, parent, note = [], "", _annex_note(d)
         for p in d["paras"]:
+            if note and p.strip() == note:
+                continue
             if len(p) < 15 and not SUB_ITEM.match(p):
                 continue
             if p[0] in "(※" or p.startswith(MEMO) or HISTORY_ONLY.fullmatch(p):
@@ -143,6 +153,9 @@ def _chunk(docs):
             if NEW_PARA.match(p):
                 parent = ""
             mine.append({"doc": d, "text": p, "parent": parent})
+        if note:
+            for c in mine:
+                c["text"] += "\n" + note
         out += mine
     return [_with_meta(c) for c in out]
 

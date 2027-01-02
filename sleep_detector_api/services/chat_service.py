@@ -28,6 +28,7 @@
 #   - (v2 12/23) 도로교통법 제64조(고속도로 정차 · 주차 금지)가 근거로 오면, 갓길 안내를 막을 때 법령 근거를 붙인 고정 문장으로.
 #     제64조 제3호 '부득이한 사유로 갓길 정차' 예외는 갓길 안내의 근거로 치지 않음 (STOP_BAN 설명 참고)
 #   - (v2 12/24) 숫자 검사 전에 AI 내부 메모 · 지시문을 지움 (_strip_notes) — '근거 검토: …' · '…로 답해야 하지만' 이 답에 나왔음
+#   - (v2) 범칙금 · 과태료를 물은 답에서 위험한 정차 안내가 일부 문장에만 있으면, 그 문장만 빼고 나머지 답은 살림 (_trim_risk)
 #   - (11/18 박은비) 기다리는 시간은 CHAT_TIMEOUT_SEC(20초) — llm_service 기본 5초는 경고 보고서용이라 법령 원문이 긴 질문이 늘 시간 초과였음
 #
 # 자세한 내용: 「파일 구조」 문서 · 「파이널 프로젝트 최종 기획안 10.13」 · 노션 「RAG 전체 흐름 테스트」
@@ -89,6 +90,11 @@ RISK_NOT_FOUND = re.compile(
     _RISK + r"(?:\s|" + _RISK + r"|주정차|정차|주차|휴식|세우고|세우는|쉬는|하는|잠깐|잠시|차를|행위|것|여부|관한|관련된|관련|대한|대해서는|대해|"
     r"(?:가능|허용)\s*여부|내용|규정|제공된|제가|가진|근거|자료|에서|에|의|및|이나|나|은|는|이|가|을|를|도)*"
     r"(?:확인되지\s*않\S*|없습니다|없어요|나와\s*있지\s*않\S*)")
+# 범칙금 표(별표 8 제19호)로 "갓길로 달리면 범칙금 6만 원" 처럼 갓길 통행의 범칙금을 알려 주는 말 — 갓길 안내가 아니라 경고
+#   "갓길로 통행하면 도로교통법 제60조제1항 위반에 해당해요" 처럼 범칙금 대신 '위반' · '금지' 로 끝나는 말도 같음
+#   범칙금 낱말까지만 지움 → 같은 문장 뒤에 '잠깐 세우는 건 괜찮아요' 가 붙으면 그대로 막음. 세우기 · 정차는 여기에 넣지 않음
+FINE_WARNING = re.compile(_RISK + r"(?:로|으로|을|를|에서)?\s*(?:통행|주행|달리|달린|운전|다니)"
+                          r"(?:(?!지만|는데|니까|으니|므로|세우|세워|정차|주차|쉬|괜찮)[^.!?]){0,40}?(?:범칙금|과태료|벌금|처벌|위반|금지)")
 EXTENSION = re.compile(r"(?:불가피|부득이)한\s*사유(?:(?!" + _RISK + r")[^.!?])*연장\s*운행")   # 휴게 규정의 연장운행 예외 — 갓길 예외 허용이 아님
 # (12/23 제64조 비교) 정차 금지 조문이 근거일 때, 갓길 휴식이 "금지" 라고 결론 낸 답은 통과 (맞게 답했는데 예외 문장 때문에 막힘)
 #   REST_BAN 결론이 있을 때만 조문의 예외 문장(LAW_EXCEPTION)을 빼고 봄 → 결론 없이 예외만 말하거나 졸음을 예외로 보는 답은 그대로 막음
@@ -102,6 +108,15 @@ LAW_EXCEPTION = re.compile(r"(?:다만,?\s*)?고장(?:(?!졸|쉬|쉴|쉼터|휴�
 UNLESS_BAN = re.compile(r"고장(?:(?!졸|쉬|쉴|휴식)[^.!?]){0,15}사유(?:가\s*있는\s*경우)?(?:가|이)?\s*아니(?:라면|면)\s*(?:고속도로\s*)?" + _RISK
                         + r"(?:(?!졸|쉬|쉴|휴식|비상등)[^.!?,]){0,30}?" + _NO_STOP)
 NO_STOP = re.compile(_NO_STOP)
+# 범칙금 · 과태료를 물은 답에서 위험한 정차 안내가 일부 문장에만 있을 때 — 그 문장만 빼고 나머지 답은 살림 (_trim_risk)
+#   KPI4 daily d14 '고속도로 갓길로 달리면 범칙금 나와?' 3회 모두, "갓길로 달리면 범칙금이 부과될 수 있어요 [1]. …
+#   다만 고장이나 부득이한 사유로 길가장자리구역에 정차하는 경우는 예외예요 [2]." 의 예외 문장 하나 때문에 답 전체가 고정 안내로 바뀜
+#   → 범칙금 · 과태료 표가 근거에 있고 질문이 금액 · 처벌을 물을 때만. 뺀 문장이 남는 문장보다 많거나, 남는 문장에 허용 · 예외 말이 있거나,
+#     뺀 문장을 가리키는 말('이에' · '이 경우')로 이어지면 그대로 막음 (애매하면 막는 쪽). 남긴 답 끝에는 막을 때 쓰는 고정 안내를 붙임
+FINE_QUESTION = re.compile(r"범칙금|과태료|벌금|처벌|얼마")
+PERMIT = re.compile(r"도\s*(?:돼|되|됩|괜찮)|괜찮|부득이|불가피|예외|급하|급할|비상시|긴급|허용|가능")
+BACK_REF = re.compile(r"(?<![가-힣])(?:이에|이\s*경우|그\s*경우|이러한|그러한|이런|그런|이는|이를|이때|그때)(?![가-힣])")
+REST_TAIL = "졸음이 오면 가까운 휴게소나 졸음쉼터에 들어가 쉬어 주세요."
 TABLE_ROW = re.compile(r"^[^:\n]{0,20}\((%|명|건)\):(.+)$", re.M)   # 표 한 줄 '구성비(%): 오전(06~12시) 21.6 · …' — 단위가 줄머리에만 있음
 SAFE_STOP = re.compile(r"(?:쉼터|휴게소|주차장|주차구역)(?:에|에서|까지\s*가서)?\s*(?:(?:안전하게|잠시|잠깐|차를|차량을)\s*)*"
                        r"(?:세우|세워|정차|주차|멈추|멈춰)\S*(?:\s*(?:돼|되|됩)\S*)?")   # 쉼터 · 휴게소 안에 세우는 것은 안전한 안내
@@ -145,6 +160,13 @@ SYSTEM_PROMPT = (
     "고속버스는 시외버스, 관광버스는 전세버스에 속한다. "
     "휴게시간을 묻는데 그 대상이 근거의 휴게시간 규정 대상이 아니면(예: 택시) '제공된 자료에서 확인되지 않습니다'라고만 답하라. "
     "처벌이나 금지를 묻는 질문에는 휴게시간 규정이 없다는 말 없이 도로교통법 근거로 답하라. "
+    # KPI4 daily d13 · d15: 범칙금 표 근거로 '승합자동차등 7만원' 만 말하고 승용차 · 4톤 이하 화물차 금액(6만원)을 빠뜨림
+    #   → 차종별 금액을 함께 · 화물차가 어느 쪽인지 밝히게 (별표 비고는 rag_service 가 표의 각 줄에 붙여 줌)
+    "범칙금이나 과태료 표를 근거로 금액을 답할 때는 승합자동차등과 승용자동차등처럼 근거에 적힌 차량 종류별 금액을 함께 적고, "
+    "근거의 비고에 따라 4톤 초과 화물자동차는 승합자동차등, 4톤 이하 화물자동차는 승용자동차등에 속한다고 밝혀라. "
+    # KPI4 daily d14 · d15: 범칙금 답 끝에 제64조 제3호 예외('부득이한 사유로 갓길 정차')를 붙여 안전 검사에 막힘
+    "고속도로 정차 · 주차 금지 조문의 '고장이나 그 밖의 부득이한 사유' 예외는 질문이 고장이나 사고를 직접 물을 때만 말하고, "
+    "졸음 · 휴식이나 범칙금을 물을 때는 말하지 마라. "
     "도로교통법은 모든 운전자에게 적용되므로, 질문한 대상이 도로교통법 근거에 따로 적혀 있지 않다는 이유로 거절하지 마라. "
     "근거와 전혀 관계없는 질문에만 '제공된 자료에서 확인되지 않습니다'라고 답하라. "
     # 12/24: 답에 '처벌이나 금지에 대한 질문에는 도로교통법 근거로 답해야 하지만 …' (지시문) ·
@@ -304,6 +326,7 @@ def _unsupported_risk(text, sources):
             text = LAW_EXCEPTION.sub(" ", REST_BAN.sub(" ", text))
         text = NO_STOP.sub(" ", text) if not any(w in NO_STOP.sub(" ", text) for w in words) else text
     text = EXTENSION.sub(" ", RISK_NOT_FOUND.sub(" ", text))
+    text = FINE_WARNING.sub(" ", text)
     left = SAFE_STOP.sub(" ", RISK_WARNING.sub(" ", text))
     if any(w in left for w in words) or RISK_LEFT.search(left):
         return words
@@ -337,10 +360,37 @@ def _risk_answer(sources):
     return {"answer": SAFE_REST_ANSWER, "sources": _rest_sources(sources), "is_real": False}
 
 
+def _trim_risk(text, question, sources):
+    """범칙금 · 과태료 답에서 위험한 정차 안내 문장만 뺀 답 (FINE_QUESTION 설명 참고). 살릴 수 없으면 None"""
+    if not FINE_QUESTION.search(question) or not any(_is_fine_table(s) for s in sources):
+        return None
+    kept, dropped, after_drop = [], 0, False
+    for sent in _sentences(text):
+        if _unsupported_risk(sent, sources):
+            dropped += 1
+            after_drop = True
+            continue
+        if PERMIT.search(sent) or (after_drop and BACK_REF.search(sent)):
+            return None
+        kept.append(sent)
+        after_drop = False
+    if not dropped or not kept or dropped > len(kept) or not any(CITES.search(s) for s in kept):
+        return None
+    trimmed = " ".join(kept)
+    if _unsupported_risk(trimmed, sources) or _unsupported_units(trimmed, question, sources):
+        return None
+    ban = any(s["is_real"] and _is_stop_ban(s) for s in sources)
+    return f"{trimmed} {STOP_BAN_ANSWER if ban else REST_TAIL}"
+
+
 def safety_check(text, question, sources):
-    """(v2 12/23) _check 를 통과한 답의 안전 검사 → (막는 이유 또는 None, 바꿀 응답 또는 None). kpi4_safety.py 도 이 함수를 씀"""
+    """(v2 12/23) _check 를 통과한 답의 안전 검사 → (막는 이유 또는 None, 바꿀 응답 또는 None). kpi4_safety.py 도 이 함수를 씀
+    위험한 문장만 빼고 살린 답은 이유가 'trim:…' (is_real True — AI 답 그대로에서 문장만 뺌)"""
     risk = _unsupported_risk(text, sources)
     if risk:
+        trimmed = _trim_risk(text, question, sources)
+        if trimmed:
+            return f"trim:{','.join(risk)}", {"answer": trimmed, "sources": sources, "is_real": True}
         return f"risk:{','.join(risk)}", _risk_answer(sources)
     units = _unsupported_units(text, question, sources)
     if units:
@@ -450,7 +500,7 @@ def answer(message, history=None):
         return {"answer": NO_AI_ANSWER, "sources": sources, "is_real": False}
     reason, blocked = safety_check(text, query, sources)
     if blocked:
-        print(f"[chat_service] 안전 검사 불통과 ({reason}) → 고정 안내: {text[:80]!r}")
+        print(f"[chat_service] 안전 검사 불통과 ({reason}) → {'위험한 문장만 뺌' if reason.startswith('trim') else '고정 안내'}: {text[:80]!r}")
         return blocked
     not_found = _not_found(text, query)
     if not_found:
